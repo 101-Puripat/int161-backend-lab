@@ -1,0 +1,56 @@
+name: Verify real Express and MySQL
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mysql-integration:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: practice-root
+          MYSQL_DATABASE: world_db
+          MYSQL_USER: practice
+          MYSQL_PASSWORD: practice
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -ppractice-root"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/materialize-practice.mjs --solution
+      - name: Seed isolated training database
+        run: docker exec -i ${{ job.services.mysql.id }} mysql -uroot -ppractice-root < database/init.sql
+      - run: npm ci
+        working-directory: practice-project
+      - name: Start real Express server
+        working-directory: practice-project
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3307
+          DB_USER: practice
+          DB_PASSWORD: practice
+          DB_NAME: world_db
+        run: |
+          npm start > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl --fail --silent 'http://127.0.0.1:3000/api/68130500000/student-info'; then exit 0; fi
+            sleep 1
+          done
+          cat server.log
+          exit 1
+      - run: npm test
+        working-directory: practice-project
+      - run: npm run test:strict
+        working-directory: practice-project

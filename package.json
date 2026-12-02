@@ -1,0 +1,14 @@
+{
+  "name": "int161-backend-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Thai INT161 backend practice workbench with executable projects and API tests",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "deploy": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/publish.ps1"
+  },
+  "engines": { "node": ">=22" }
+}

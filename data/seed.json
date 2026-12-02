@@ -1,0 +1,1028 @@
+{
+  "countries": [
+    {
+      "id": 1,
+      "country_code": "THA",
+      "name": "Thailand",
+      "continent": "Asia",
+      "region": "Southeast Asia",
+      "surface_area": 513120.0,
+      "population": 71600000,
+      "head_of_state": "King Maha Vajiralongkorn",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 2,
+      "country_code": "JPN",
+      "name": "Japan",
+      "continent": "Asia",
+      "region": "Eastern Asia",
+      "surface_area": 377975.0,
+      "population": 125120000,
+      "head_of_state": "Emperor Naruhito",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 3,
+      "country_code": "KOR",
+      "name": "South Korea",
+      "continent": "Asia",
+      "region": "Eastern Asia",
+      "surface_area": 100210.0,
+      "population": 51740000,
+      "head_of_state": "President Yoon Suk-yeol",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 4,
+      "country_code": "SGP",
+      "name": "Singapore",
+      "continent": "Asia",
+      "region": "Southeast Asia",
+      "surface_area": 728.6,
+      "population": 5920000,
+      "head_of_state": "President Tharman Shanmugaratnam",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 5,
+      "country_code": "VNM",
+      "name": "Vietnam",
+      "continent": "Asia",
+      "region": "Southeast Asia",
+      "surface_area": 331212.0,
+      "population": 98180000,
+      "head_of_state": "President To Lam",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 6,
+      "country_code": "MYS",
+      "name": "Malaysia",
+      "continent": "Asia",
+      "region": "Southeast Asia",
+      "surface_area": 330803.0,
+      "population": 33940000,
+      "head_of_state": "King Ibrahim Iskandar",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 7,
+      "country_code": "CHN",
+      "name": "China",
+      "continent": "Asia",
+      "region": "Eastern Asia",
+      "surface_area": 9596961.0,
+      "population": 1409670000,
+      "head_of_state": "President Xi Jinping",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 8,
+      "country_code": "IND",
+      "name": "India",
+      "continent": "Asia",
+      "region": "Southern Asia",
+      "surface_area": 3287263.0,
+      "population": 1428620000,
+      "head_of_state": "President Droupadi Murmu",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 9,
+      "country_code": "GBR",
+      "name": "United Kingdom",
+      "continent": "Europe",
+      "region": "British Islands",
+      "surface_area": 242495.0,
+      "population": 67730000,
+      "head_of_state": "King Charles III",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 10,
+      "country_code": "FRA",
+      "name": "France",
+      "continent": "Europe",
+      "region": "Western Europe",
+      "surface_area": 551695.0,
+      "population": 67970000,
+      "head_of_state": "President Emmanuel Macron",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 11,
+      "country_code": "DEU",
+      "name": "Germany",
+      "continent": "Europe",
+      "region": "Western Europe",
+      "surface_area": 357022.0,
+      "population": 84360000,
+      "head_of_state": "President Frank-Walter Steinmeier",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 12,
+      "country_code": "ITA",
+      "name": "Italy",
+      "continent": "Europe",
+      "region": "Southern Europe",
+      "surface_area": 301340.0,
+      "population": 58870000,
+      "head_of_state": "President Sergio Mattarella",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 13,
+      "country_code": "ESP",
+      "name": "Spain",
+      "continent": "Europe",
+      "region": "Southern Europe",
+      "surface_area": 505990.0,
+      "population": 47780000,
+      "head_of_state": "King Felipe VI",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 14,
+      "country_code": "NLD",
+      "name": "Netherlands",
+      "continent": "Europe",
+      "region": "Western Europe",
+      "surface_area": 41543.0,
+      "population": 17700000,
+      "head_of_state": "King Willem-Alexander",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 15,
+      "country_code": "CHE",
+      "name": "Switzerland",
+      "continent": "Europe",
+      "region": "Western Europe",
+      "surface_area": 41285.0,
+      "population": 8780000,
+      "head_of_state": "President Viola Amherd",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 16,
+      "country_code": "USA",
+      "name": "United States",
+      "continent": "North America",
+      "region": "North America",
+      "surface_area": 9833517.0,
+      "population": 333290000,
+      "head_of_state": "President Joe Biden",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 17,
+      "country_code": "CAN",
+      "name": "Canada",
+      "continent": "North America",
+      "region": "North America",
+      "surface_area": 9984670.0,
+      "population": 38930000,
+      "head_of_state": "King Charles III",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 18,
+      "country_code": "BRA",
+      "name": "Brazil",
+      "continent": "South America",
+      "region": "South America",
+      "surface_area": 8515767.0,
+      "population": 215310000,
+      "head_of_state": "President Luiz Inacio Lula da Silva",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 19,
+      "country_code": "ARG",
+      "name": "Argentina",
+      "continent": "South America",
+      "region": "South America",
+      "surface_area": 2780400.0,
+      "population": 46230000,
+      "head_of_state": "President Javier Milei",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 20,
+      "country_code": "AUS",
+      "name": "Australia",
+      "continent": "Oceania",
+      "region": "Australia and New Zealand",
+      "surface_area": 7692024.0,
+      "population": 26000000,
+      "head_of_state": "King Charles III",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 21,
+      "country_code": "NZL",
+      "name": "New Zealand",
+      "continent": "Oceania",
+      "region": "Australia and New Zealand",
+      "surface_area": 270467.0,
+      "population": 5120000,
+      "head_of_state": "King Charles III",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 22,
+      "country_code": "EGY",
+      "name": "Egypt",
+      "continent": "Africa",
+      "region": "Northern Africa",
+      "surface_area": 1002450.0,
+      "population": 109300000,
+      "head_of_state": "President Abdel Fattah el-Sisi",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 23,
+      "country_code": "ZAF",
+      "name": "South Africa",
+      "continent": "Africa",
+      "region": "Southern Africa",
+      "surface_area": 1221037.0,
+      "population": 59890000,
+      "head_of_state": "President Cyril Ramaphosa",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 24,
+      "country_code": "KEN",
+      "name": "Kenya",
+      "continent": "Africa",
+      "region": "Eastern Africa",
+      "surface_area": 580367.0,
+      "population": 54030000,
+      "head_of_state": "President William Ruto",
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 25,
+      "country_code": "VAT",
+      "name": "Holy See",
+      "continent": "Europe",
+      "region": "Southern Europe",
+      "surface_area": 0.49,
+      "population": 764,
+      "head_of_state": "Pope Francis",
+      "created_at": "2024-01-01 00:00:00"
+    }
+  ],
+  "cities": [
+    {
+      "id": 1,
+      "name": "Bangkok",
+      "country_id": 1,
+      "district": "Bangkok",
+      "population": 10539000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 2,
+      "name": "Chiang Mai",
+      "country_id": 1,
+      "district": "Chiang Mai",
+      "population": 1270000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 3,
+      "name": "Phuket",
+      "country_id": 1,
+      "district": "Phuket",
+      "population": 416000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 4,
+      "name": "Pattaya",
+      "country_id": 1,
+      "district": "Chon Buri",
+      "population": 320000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 5,
+      "name": "Khon Kaen",
+      "country_id": 1,
+      "district": "Khon Kaen",
+      "population": 120000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 6,
+      "name": "Tokyo",
+      "country_id": 2,
+      "district": "Tokyo-to",
+      "population": 13960000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 7,
+      "name": "Osaka",
+      "country_id": 2,
+      "district": "Osaka-fu",
+      "population": 2750000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 8,
+      "name": "Kyoto",
+      "country_id": 2,
+      "district": "Kyoto-fu",
+      "population": 1460000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 9,
+      "name": "Yokohama",
+      "country_id": 2,
+      "district": "Kanagawa",
+      "population": 3770000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 10,
+      "name": "Sapporo",
+      "country_id": 2,
+      "district": "Hokkaido",
+      "population": 1970000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 11,
+      "name": "Seoul",
+      "country_id": 3,
+      "district": "Seoul Teugbyeolsi",
+      "population": 9740000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 12,
+      "name": "Busan",
+      "country_id": 3,
+      "district": "Busan Gwang-yeogsi",
+      "population": 3410000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 13,
+      "name": "Incheon",
+      "country_id": 3,
+      "district": "Incheon Gwang-yeogsi",
+      "population": 2950000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 14,
+      "name": "Daegu",
+      "country_id": 3,
+      "district": "Daegu Gwang-yeogsi",
+      "population": 2430000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 15,
+      "name": "Singapore",
+      "country_id": 4,
+      "district": "Singapore",
+      "population": 5920000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 16,
+      "name": "Hanoi",
+      "country_id": 5,
+      "district": "Ha Noi",
+      "population": 8050000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 17,
+      "name": "Ho Chi Minh City",
+      "country_id": 5,
+      "district": "Thanh Pho Ho Chi Minh",
+      "population": 8990000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 18,
+      "name": "Da Nang",
+      "country_id": 5,
+      "district": "Da Nang",
+      "population": 1130000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 19,
+      "name": "Hai Phong",
+      "country_id": 5,
+      "district": "Hai Phong",
+      "population": 2020000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 20,
+      "name": "Kuala Lumpur",
+      "country_id": 6,
+      "district": "Wilayah Persekutuan",
+      "population": 1980000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 21,
+      "name": "George Town",
+      "country_id": 6,
+      "district": "Pulau Pinang",
+      "population": 708000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 22,
+      "name": "Johor Bahru",
+      "country_id": 6,
+      "district": "Johor",
+      "population": 497000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 23,
+      "name": "Beijing",
+      "country_id": 7,
+      "district": "Beijing",
+      "population": 21540000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 24,
+      "name": "Shanghai",
+      "country_id": 7,
+      "district": "Shanghai",
+      "population": 24870000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 25,
+      "name": "Guangzhou",
+      "country_id": 7,
+      "district": "Guangdong",
+      "population": 18680000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 26,
+      "name": "Shenzhen",
+      "country_id": 7,
+      "district": "Guangdong",
+      "population": 17560000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 27,
+      "name": "New Delhi",
+      "country_id": 8,
+      "district": "Delhi",
+      "population": 32900000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 28,
+      "name": "Mumbai",
+      "country_id": 8,
+      "district": "Maharashtra",
+      "population": 20960000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 29,
+      "name": "Bengaluru",
+      "country_id": 8,
+      "district": "Karnataka",
+      "population": 13190000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 30,
+      "name": "London",
+      "country_id": 9,
+      "district": "Greater London",
+      "population": 8982000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 31,
+      "name": "Manchester",
+      "country_id": 9,
+      "district": "Greater Manchester",
+      "population": 553000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 32,
+      "name": "Birmingham",
+      "country_id": 9,
+      "district": "West Midlands",
+      "population": 1144000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 33,
+      "name": "Edinburgh",
+      "country_id": 9,
+      "district": "Scotland",
+      "population": 548000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 34,
+      "name": "Paris",
+      "country_id": 10,
+      "district": "Ile-de-France",
+      "population": 2161000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 35,
+      "name": "Marseille",
+      "country_id": 10,
+      "district": "Provence-Alpes-Cote d Azur",
+      "population": 870000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 36,
+      "name": "Lyon",
+      "country_id": 10,
+      "district": "Auvergne-Rhone-Alpes",
+      "population": 522000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 37,
+      "name": "Nice",
+      "country_id": 10,
+      "district": "Provence-Alpes-Cote d Azur",
+      "population": 342000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 38,
+      "name": "Berlin",
+      "country_id": 11,
+      "district": "Berlin",
+      "population": 3645000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 39,
+      "name": "Munich",
+      "country_id": 11,
+      "district": "Bayern",
+      "population": 1472000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 40,
+      "name": "Frankfurt",
+      "country_id": 11,
+      "district": "Hessen",
+      "population": 753000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 41,
+      "name": "Hamburg",
+      "country_id": 11,
+      "district": "Hamburg",
+      "population": 1841000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 42,
+      "name": "Rome",
+      "country_id": 12,
+      "district": "Lazio",
+      "population": 2873000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 43,
+      "name": "Milan",
+      "country_id": 12,
+      "district": "Lombardia",
+      "population": 1366000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 44,
+      "name": "Florence",
+      "country_id": 12,
+      "district": "Toscana",
+      "population": 382000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 45,
+      "name": "Naples",
+      "country_id": 12,
+      "district": "Campania",
+      "population": 962000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 46,
+      "name": "Madrid",
+      "country_id": 13,
+      "district": "Madrid",
+      "population": 3223000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 47,
+      "name": "Barcelona",
+      "country_id": 13,
+      "district": "Cataluna",
+      "population": 1620000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 48,
+      "name": "Valencia",
+      "country_id": 13,
+      "district": "Valencia",
+      "population": 791000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 49,
+      "name": "Seville",
+      "country_id": 13,
+      "district": "Andalucia",
+      "population": 688000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 50,
+      "name": "Amsterdam",
+      "country_id": 14,
+      "district": "Noord-Holland",
+      "population": 872000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 51,
+      "name": "Rotterdam",
+      "country_id": 14,
+      "district": "Zuid-Holland",
+      "population": 651000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 52,
+      "name": "The Hague",
+      "country_id": 14,
+      "district": "Zuid-Holland",
+      "population": 548000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 53,
+      "name": "Bern",
+      "country_id": 15,
+      "district": "Bern",
+      "population": 133000,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 54,
+      "name": "Zurich",
+      "country_id": 15,
+      "district": "Zurich",
+      "population": 415000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 55,
+      "name": "Geneva",
+      "country_id": 15,
+      "district": "Geneve",
+      "population": 201000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 56,
+      "name": "Washington D.C.",
+      "country_id": 16,
+      "district": "District of Columbia",
+      "population": 689545,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 57,
+      "name": "New York City",
+      "country_id": 16,
+      "district": "New York",
+      "population": 8336817,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 58,
+      "name": "Los Angeles",
+      "country_id": 16,
+      "district": "California",
+      "population": 3822238,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 59,
+      "name": "Chicago",
+      "country_id": 16,
+      "district": "Illinois",
+      "population": 2665039,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 60,
+      "name": "San Francisco",
+      "country_id": 16,
+      "district": "California",
+      "population": 808437,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 61,
+      "name": "Ottawa",
+      "country_id": 17,
+      "district": "Ontario",
+      "population": 994837,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 62,
+      "name": "Toronto",
+      "country_id": 17,
+      "district": "Ontario",
+      "population": 2794356,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 63,
+      "name": "Vancouver",
+      "country_id": 17,
+      "district": "British Columbia",
+      "population": 662248,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 64,
+      "name": "Montreal",
+      "country_id": 17,
+      "district": "Quebec",
+      "population": 1762949,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 65,
+      "name": "Brasilia",
+      "country_id": 18,
+      "district": "Distrito Federal",
+      "population": 3055149,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 66,
+      "name": "Sao Paulo",
+      "country_id": 18,
+      "district": "Sao Paulo",
+      "population": 12396372,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 67,
+      "name": "Rio de Janeiro",
+      "country_id": 18,
+      "district": "Rio de Janeiro",
+      "population": 6775561,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 68,
+      "name": "Buenos Aires",
+      "country_id": 19,
+      "district": "Distrito Federal",
+      "population": 3120612,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 69,
+      "name": "Cordoba",
+      "country_id": 19,
+      "district": "Cordoba",
+      "population": 1391000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 70,
+      "name": "Canberra",
+      "country_id": 20,
+      "district": "Australian Capital Territory",
+      "population": 456652,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 71,
+      "name": "Sydney",
+      "country_id": 20,
+      "district": "New South Wales",
+      "population": 5312163,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 72,
+      "name": "Melbourne",
+      "country_id": 20,
+      "district": "Victoria",
+      "population": 5078193,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 73,
+      "name": "Brisbane",
+      "country_id": 20,
+      "district": "Queensland",
+      "population": 2560700,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 74,
+      "name": "Wellington",
+      "country_id": 21,
+      "district": "Wellington",
+      "population": 212700,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 75,
+      "name": "Auckland",
+      "country_id": 21,
+      "district": "Auckland",
+      "population": 1470100,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 76,
+      "name": "Cairo",
+      "country_id": 22,
+      "district": "Al-Qahirah",
+      "population": 9539673,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 77,
+      "name": "Alexandria",
+      "country_id": 22,
+      "district": "Al-Iskandariyah",
+      "population": 5200000,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 78,
+      "name": "Pretoria",
+      "country_id": 23,
+      "district": "Gauteng",
+      "population": 741651,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 79,
+      "name": "Cape Town",
+      "country_id": 23,
+      "district": "Western Cape",
+      "population": 433688,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 80,
+      "name": "Johannesburg",
+      "country_id": 23,
+      "district": "Gauteng",
+      "population": 4434827,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 81,
+      "name": "Nairobi",
+      "country_id": 24,
+      "district": "Nairobi Area",
+      "population": 4397073,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 82,
+      "name": "Mombasa",
+      "country_id": 24,
+      "district": "Coast",
+      "population": 1208333,
+      "is_capital": 0,
+      "created_at": "2024-01-01 00:00:00"
+    },
+    {
+      "id": 83,
+      "name": "Vatican City",
+      "country_id": 25,
+      "district": "Vatican",
+      "population": 764,
+      "is_capital": 1,
+      "created_at": "2024-01-01 00:00:00"
+    }
+  ]
+}

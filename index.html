@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142c2c">
+  <meta name="description" content="ฝึกเขียน INT161 Backend จากรูปแบบมิดเทอม พร้อมแก้โค้ดหลายไฟล์ ทดลอง API และตรวจเทส">
+  <title>INT161 Lab — ฝึก Backend ให้เข้าใจ</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip" href="#workspace">ข้ามไปพื้นที่ทำโจทย์</a>
+  <aside class="sidebar" aria-label="เมนูหลัก">
+    <a class="brand" href="#practice"><span class="brand-mark">{ }</span><span>Backend<span class="brand-light">Lab<span class="brand-dot">.</span></span></span></a>
+    <div class="course-label">YOUR PRACTICE SPACE</div>
+    <div class="course-chip"><span class="course-icon">161</span><div><strong>INT161</strong><small>Basic Backend Development</small></div></div>
+    <div class="nav-label">พื้นที่เรียนรู้</div>
+    <button class="nav-item active" data-view="practice"><span class="nav-icon">⌘</span>ฝึกทำโจทย์<span class="nav-count">6</span></button>
+    <button class="nav-item" data-view="history"><span class="nav-icon">◷</span>ประวัติการฝึก</button>
+    <button class="nav-item" data-view="review"><span class="nav-icon">▤</span>ทบทวนก่อนสอบ</button>
+    <div class="sidebar-separator"></div>
+    <div class="nav-label">แผนการฝึก</div>
+    <nav id="task-nav" aria-label="หัวข้อโจทย์"></nav>
+    <div class="sidebar-bottom"><span class="tiny-brackets">&lt;/&gt;</span><strong>ค่อย ๆ เขียน ค่อย ๆ เข้าใจ</strong><p>ผิดได้ แก้ได้ ลองใหม่ได้เสมอ</p><button id="help" class="sidebar-help">วิธีใช้งานและขอบเขตระบบ</button></div>
+  </aside>
+  <div class="app-shell">
+    <header class="topbar"><div class="breadcrumb"><span>INT161</span><span class="crumb-slash">/</span><strong>Backend Practice Lab</strong></div><div class="top-actions"><span id="save-state" role="status">บันทึกอัตโนมัติในเครื่อง</span><button id="export" class="button small secondary">ส่งออกโปรเจกต์</button></div></header>
+    <main id="main">
+      <section class="page-intro"><div><div class="eyebrow"><span></span>LEARN BY BUILDING</div><h1>ฝึกให้เข้าใจ <span>ก่อนเข้าห้องสอบ</span></h1><p>อ่านโจทย์ เขียนโค้ด แล้วลองตรวจด้วยตัวเอง — ทีละขั้นจนทำได้</p></div><div class="intro-stamp"><span>NODE.JS</span><span>EXPRESS</span><span>REST API</span></div></section>
+      <div id="practice-view">
+        <section class="overview" aria-label="ภาพรวมชุดฝึก"><div class="exam-card"><span class="exam-emblem">{ API }</span><div><span class="card-overline">MIDTERM PRACTICE</span><h2>World Countries &amp; Cities</h2><p>รูปแบบข้อสอบจริง · CRUD · DTO · Pagination</p></div><span class="exam-pill">พร้อมฝึก</span></div><div class="metric"><span class="metric-icon">◷</span><strong id="timer">120:00</strong><small id="timer-label">เวลาจำลองสอบ</small></div><div class="metric"><span class="metric-icon">✓</span><strong id="overview-passed">0 / 11</strong><small>เทสเดิมที่ผ่านล่าสุด</small></div></section>
+        <section class="workspace-header"><div class="mode-tabs" role="group" aria-label="โหมดฝึก"><button class="selected" data-mode="guided">ฝึกทีละข้อ</button><button data-mode="exam">จำลองสอบ</button><button data-mode="debug">ฝึกแก้บั๊ก</button></div><div class="workspace-tools"><button id="timer-toggle" class="text-button">เริ่มจับเวลา</button><button id="reset" class="text-button danger">เริ่มชุดนี้ใหม่</button></div></section>
+        <div id="mode-note" class="mode-note"></div>
+        <section id="workspace" class="workspace" aria-label="พื้นที่ทำโจทย์">
+          <article class="problem-panel"><div class="panel-heading"><span>โจทย์ของคุณ</span><span id="task-position" class="muted"></span></div><div id="problem-content"></div></article>
+          <section class="code-panel" aria-label="พื้นที่เขียนโค้ด"><div class="editor-toolbar"><div class="file-name"><span class="js-badge">JS</span><span id="current-file"></span></div><span class="editor-language">JavaScript · ESM</span></div><div class="editor-body"><nav id="file-tree" class="file-tree" aria-label="ไฟล์โปรเจกต์"></nav><div class="editor-main"><div id="file-purpose" class="file-purpose"></div><div class="text-editor"><pre id="line-numbers" aria-hidden="true">1</pre><textarea id="editor" aria-label="แก้ไขโค้ด JavaScript" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div><div class="editor-footer"><span id="cursor-position">Ln 1, Col 1</span><span>Tab เว้น 2 ช่อง · Ctrl+Enter รัน</span></div></div></div><div class="run-bar"><span id="runtime-state"><span class="runtime-dot"></span>Browser practice</span><div><button id="run" class="button secondary-on-dark">▷ รันโค้ด</button><button id="check" class="button primary">✓ ตรวจข้อนี้</button></div></div></section>
+        </section>
+        <section class="results-panel"><div class="results-header"><div class="result-tabs" role="group" aria-label="ผลการทำงาน"><button class="selected" data-tab="tests">ผลตรวจ <span id="test-count">0</span></button><button data-tab="request">ลองเรียก API</button><button data-tab="console">Console <span id="log-count">0</span></button><button data-tab="database">ข้อมูลฝึก</button></div><div class="grading-tools"><select id="suite" aria-label="ชุดตรวจ"><option value="original">เกณฑ์ตัวตรวจมิดเทอมเดิม</option><option value="strict">ตรวจครบตามข้อกำหนด</option></select><button id="check-all" class="text-button">ตรวจทุกข้อ</button></div></div><div id="tests-pane" class="result-pane"><div class="empty-state"><span class="empty-icon">✓</span><strong>เขียนโค้ด แล้วลองตรวจข้อแรก</strong><p>ระบบจะแสดงสิ่งที่คาดหวัง ผลที่ได้จริง และคำใบ้เมื่อคุณต้องการ</p></div></div><div id="request-pane" class="result-pane hidden"><div class="request-controls"><select id="request-method" aria-label="HTTP Method"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select><input id="request-url" aria-label="Request URL" value="/api/68130500000/countries?page=1&amp;limit=5"><button id="send-request" class="button primary">ส่ง Request</button></div><div class="request-grid"><label>Request Body (JSON)<textarea id="request-body" spellcheck="false" aria-label="Request Body"></textarea></label><div><div class="response-label">Response <span id="response-status"></span></div><pre id="response-body">ส่ง Request เพื่อดูผลจากโค้ดของคุณ</pre></div></div></div><div id="console-pane" class="result-pane hidden"><pre id="console-output">Console พร้อมแสดงผลเมื่อรันโค้ด</pre></div><div id="database-pane" class="result-pane hidden"><div class="db-toolbar"><span>ข้อมูลจำลองเฉพาะรอบฝึกนี้</span><button id="refresh-db" class="text-button">รีเฟรชข้อมูล</button></div><div id="database-content" class="table-scroll"></div></div></section>
+        <footer class="workspace-disclosure"><span class="info-dot">i</span><p>โหมดเว็บรันโค้ด JavaScript จริงผ่าน Express/MySQL2 adapter และฐานข้อมูลจำลองในเบราว์เซอร์ รองรับ SQL พื้นฐานของชุดนี้ <button id="runtime-help">ดูข้อจำกัดและวิธีรัน Node + MySQL จริง</button></p></footer>
+      </div>
+      <section id="history-view" class="hidden content-view"><div class="section-title"><div><span class="eyebrow">YOUR PROGRESS</span><h2>ทุกครั้งที่ลอง คือความคืบหน้า</h2></div><button id="clear-history" class="button secondary">ล้างประวัติ</button></div><p class="muted">บันทึกเฉพาะเบราว์เซอร์นี้ เก็บล่าสุด 30 ครั้ง</p><div id="history-content"></div></section>
+      <section id="review-view" class="hidden content-view"><div class="section-title"><div><span class="eyebrow">EXAM TOOLKIT</span><h2>จำเป็นภาพรวม แล้วค่อยลงมือ</h2></div></div><div id="review-content"></div></section>
+    </main>
+    <footer class="site-footer"><span>INT161 Backend Lab</span><span>ฝึกจากรูปแบบมิดเทอม · เนื้อหาทบทวน Module 3</span><span>Made for your next attempt.</span></footer>
+  </div>
+  <dialog id="dialog"><div class="dialog-title"><h2 id="dialog-title"></h2><button id="dialog-close" class="icon-button" aria-label="ปิด">×</button></div><div id="dialog-content"></div><div id="dialog-actions"></div></dialog>
+  <div id="toast" role="status" class="toast hidden"></div>
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>
