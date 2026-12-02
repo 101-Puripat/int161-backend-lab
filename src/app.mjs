@@ -138,8 +138,51 @@ function showSolution(){
   $('#solution-file').onchange=()=>$('#solution-code').textContent=solutionFiles[$('#solution-file').value];
 }
 $('#reset').onclick=()=>modal('เริ่มชุด '+names[state.mode]+' ใหม่?',`<p>โค้ดในโหมดนี้จะกลับเป็นไฟล์เริ่มต้น ส่วนโหมดอื่นและประวัติยังอยู่ หากต้องการเก็บโค้ดปัจจุบัน ให้ส่งออก ZIP ก่อน</p>`,[{label:'ยกเลิก'},{label:'เริ่มใหม่',primary:true,action:()=>{stopRuntime();state.projects[state.mode]={...bases[state.mode]};state.progress[state.mode]={};editor.value=state.projects[state.mode][currentFile]||'';openFile(currentFile);results=[];lastSummary=null;renderTests();renderNav();persist();toast('เริ่มโหมดนี้ใหม่แล้ว');}}]);
-function help(){modal('วิธีใช้ Backend Lab',`<p><strong>1.</strong> อ่านโจทย์และกดชื่อไฟล์ที่เกี่ยวข้องเพื่อแก้โค้ด <strong>2.</strong> กดรันโค้ด <strong>3.</strong> ลองเรียก API หรือกดตรวจเทส</p><p>โค้ดบันทึกแยกแต่ละโหมดในเบราว์เซอร์นี้ ส่งออก ZIP เพื่อสำรองงานหรือเปิดใน VS Code ได้ ปุ่ม “ตรวจทุกข้อ” คืนข้อมูลฝึกเป็น 25 ประเทศและ 83 เมืองก่อนตรวจทุกครั้ง</p><p><strong>ขอบเขตโหมดเว็บ:</strong> รัน JavaScript ของคุณจริงใน Worker โดยใช้ adapter จำลอง Express และ MySQL2 ไม่ใช่ Node.js หรือ MySQL Server จริง รองรับ static ESM imports, Express Router/Middleware, query/params/body, SELECT/COUNT/WHERE/AND/OR/ORDER BY/LIMIT/OFFSET และ INSERT/UPDATE/DELETE พื้นฐาน คำสั่งที่ไม่รองรับจะแจ้ง Error</p><p>ไม่รองรับ SQL JOIN, Prisma, JWT library, native Node modules, circular imports หรือ callback/database transactions ในรอบเว็บนี้ ต้องใช้ Node/MySQL จริงเมื่อตรวจสภาพแวดล้อมเหล่านี้</p><p><strong>รัน Node + MySQL จริง:</strong> ส่งออก ZIP แตกไฟล์ แล้วทำตาม README ใน ZIP มี Docker Compose, SQL, Express/MySQL2 และตัวตรวจ HTTP ให้ครบ สามารถนำเข้า ZIP กลับมาแก้ต่อได้</p><p>รหัส <code>68130500000</code> เป็นรหัสฝึก ไม่มีการอัปโหลดโค้ดที่พิมพ์ไปยังเซิร์ฟเวอร์ของเว็บ</p>`,[{label:'นำเข้า ZIP โปรเจกต์',action:importProject},{label:'เริ่มฝึก',primary:true}]);}
-$('#help').onclick=help;$('#runtime-help').onclick=help;
+function help() {
+  const menu = $('#menu-drawer');
+  if (menu.open) menu.close();
+  modal('วิธีใช้เว็บฝึก INT161', `
+    <div class="usage-guide">
+      <section>
+        <h3>เริ่มฝึกเขียนโค้ด</h3>
+        <ol>
+          <li><strong>เลือก “ฝึกทีละข้อ”</strong><p>เหมาะสำหรับเริ่มต้น มีคำใบ้ช่วย ถ้าต้องการลองเหมือนวันสอบให้เลือก “จำลองสอบ”</p></li>
+          <li><strong>อ่านเมนู “โจทย์ .md”</strong><p>ดูว่าต้องสร้าง API อะไร รับค่าแบบไหน และต้องส่งคำตอบกลับเป็น JSON แบบใด</p></li>
+          <li><strong>กลับมาที่ “ฝึกทำโจทย์” แล้วเลือกไฟล์</strong><p>กดชื่อไฟล์ใต้โจทย์ หรือใช้ช่อง “เปลี่ยนไฟล์” เหนือช่องเขียนโค้ด จากนั้นแก้โค้ดในช่องด้านขวา</p></li>
+          <li><strong>กด “รันโค้ด” แล้ว “ตรวจข้อนี้”</strong><p>ดูผลในแท็บ “ผลตรวจ” ถ้ายังไม่ผ่าน ให้กดแถวนั้นเพื่อดูสิ่งที่คาดหวัง ผลที่ได้จริง และคำใบ้ ถ้ารันไม่ได้ให้อ่านแท็บ Console</p></li>
+          <li><strong>แก้แล้วตรวจอีกครั้ง</strong><p>เมื่อต้องการตรวจทั้งชุด กด “ตรวจทุกข้อ” หากอยากดูวิธีทำ เปิดเมนู “เฉลยครบทุกไฟล์” ได้เลย</p></li>
+        </ol>
+      </section>
+      <section>
+        <h3>ทำทฤษฎี 60 ข้อ</h3>
+        <ol>
+          <li>เปิดเมนู <strong>“ทฤษฎี 60 ข้อ · TH/ENG”</strong> แล้วเลือกคำตอบข้อละ 1 ตัวเลือก</li>
+          <li>กดหมายเลขข้อเพื่อข้ามไปข้อที่ต้องการ ปุ่ม <strong>TH / ENG</strong> ใช้เปลี่ยนภาษาโดยคำตอบยังอยู่</li>
+          <li>กด <strong>“ส่งคำตอบและดูเฉลย”</strong> เพื่อดูคะแนน จากนั้นกดหมายเลขเพื่ออ่านเฉลยและคำอธิบายของแต่ละข้อ</li>
+        </ol>
+      </section>
+      <section>
+        <h3>ปุ่มที่อาจต้องใช้</h3>
+        <dl>
+          <dt>ซ่อนเมนู / เปิดเมนู</dt><dd>ยุบแถบซ้ายเพื่อเพิ่มพื้นที่เขียนโค้ด แล้วเปิดกลับได้จากมุมซ้ายบน</dd>
+          <dt>ลองเรียก API</dt><dd>เลือก Method เช่น GET ใส่ URL แล้วกด “ส่ง Request” เพื่อดูผลจากโค้ดที่เขียน</dd>
+          <dt>ตรวจตามข้อกำหนด</dt><dd>เลือกชุดตรวจนี้เพื่อตรวจรายละเอียดตามใบงานเพิ่มเติมจากตัวตรวจมิดเทอมเดิม</dd>
+          <dt>ส่งออกโปรเจกต์</dt><dd>ดาวน์โหลด ZIP เพื่อเก็บงานหรือเปิดใน VS Code อ่านวิธีรันในเครื่องจาก RUN-LOCALLY.md ใน ZIP</dd>
+          <dt>เริ่มชุดนี้ใหม่ / เริ่มทำใหม่</dt><dd>เริ่มใหม่ในโหมดที่เลือก มีข้อความถามก่อนล้างงาน ควรส่งออกงานที่ต้องการเก็บไว้ก่อน</dd>
+        </dl>
+      </section>
+      <p class="usage-note"><strong>งานบันทึกอัตโนมัติในเบราว์เซอร์นี้</strong> ถ้าเปลี่ยนเครื่องหรือเบราว์เซอร์ ให้ส่งออก ZIP เก็บไว้ และนำเข้าจากปุ่มด้านล่าง</p>
+      <details class="usage-details"><summary>ข้อมูลเพิ่มเติมสำหรับการรันโค้ด</summary><p>เว็บใช้รหัสฝึก <code>68130500000</code> และฐานข้อมูลจำลอง ทุกครั้งที่กดตรวจจะคืนข้อมูลฝึกเป็น 25 ประเทศและ 83 เมืองก่อนเริ่มตรวจ ส่วนการลองเรียก API ต่อกันจะใช้ข้อมูลในรอบที่กำลังรัน</p><p>ชุดเว็บรองรับ Express/MySQL2 adapter และ SQL พื้นฐานในโจทย์ หากต้องการทดสอบกับ Node.js และ MySQL จริง ให้ส่งออก ZIP แล้วทำตาม RUN-LOCALLY.md</p></details>
+    </div>
+  `, [
+    {label:'นำเข้า ZIP โปรเจกต์', action:importProject},
+    {label:'ไปทำทฤษฎี', action:()=>showView('theory')},
+    {label:'เริ่มฝึกเขียนโค้ด', primary:true, action:()=>showView('practice')}
+  ]);
+}
+$('#help').onclick = help;
+$('#help-top').onclick = help;
+$('#runtime-help').onclick = help;
 
 function updateTimer(){
   const remaining=state.examEnd?Math.max(0,Math.ceil((state.examEnd-Date.now())/1000)):state.examRemaining;

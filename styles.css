@@ -154,3 +154,18 @@ select,input,.request-grid textarea {border:1px solid #bdcad9;border-radius:6px;
 .theory-question-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;background:white;padding:16px;border-radius:10px;border:1px solid var(--line)}.question-jump{border:1px solid #c9d4e3;min-height:36px;border-radius:5px;font-size:14px}.question-jump.answered{background:#dceaff;color:#164d95}.question-jump.current{outline:2px solid var(--blue);outline-offset:1px;font-weight:700}.question-jump.correct{background:#dff5e9;color:#076245;border-color:#87bba6}.question-jump.wrong,.question-jump.unanswered:not(.current):hover{background:#fff0ee;color:#913c3e}.theory-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.theory-controls .primary{margin-left:auto}.theory-explanation{padding:16px;background:#edf4fe;border-left:4px solid var(--blue);margin-top:18px;border-radius:6px;line-height:1.8}.theory-explanation.correct{border-color:#20845e}.theory-explanation.wrong{border-color:#bd4e50}.theory-explanation h3{font-size:15px;margin-top:10px}.theory-explanation p{margin-top:5px}
 @media(max-width:900px){.theory-layout{grid-template-columns:minmax(0,1fr)}.theory-question-map{grid-template-columns:repeat(10,minmax(0,1fr))}.theory-question{padding:18px}}
 @media(max-width:520px){.theory-header{flex-wrap:wrap}.theory-question legend{font-size:18px}.theory-question-map{grid-template-columns:repeat(6,minmax(0,1fr))}.theory-controls .primary{margin-left:0;width:100%}}
+
+.help-button {color:var(--blue);background:var(--blue-pale);border-color:#b7cef0}
+.help-button:hover {background:#dceaff}
+.usage-guide h3 {font-size:18px;margin:18px 0 10px;color:var(--ink)}
+.usage-guide section:first-child h3 {margin-top:0}
+.usage-guide ol {padding-left:24px}
+.usage-guide li {padding:3px 0 9px}
+.usage-guide li p {margin:4px 0!important;color:var(--secondary);font-size:14px}
+.usage-guide dt {font-weight:600;color:var(--ink);margin-top:12px}
+.usage-guide dd {margin:3px 0 8px;color:var(--secondary)}
+.usage-note {padding:12px;border:1px solid #c5d8f1;background:#eff5ff;border-radius:7px}
+.usage-details {margin-top:14px;font-size:14px;color:var(--secondary)}
+.usage-details summary {cursor:pointer;color:var(--blue)}
+@media(max-width:1250px){.top-actions #save-state{display:none}}
+@media(max-width:600px){.breadcrumb{display:none}.top-actions{gap:6px}.topbar{gap:6px;flex-wrap:wrap}.top-actions .button{padding:6px 8px}.top-actions{margin-left:auto}}

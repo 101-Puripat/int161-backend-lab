@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#182a49">
   <meta name="description" content="ฝึกเขียน INT161 Backend จากรูปแบบมิดเทอม พร้อมแก้โค้ดหลายไฟล์ ทดลอง API และตรวจเทส">
   <title>INT161 Lab — ฝึก Backend ให้เข้าใจ</title>
-  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/favicon.svg?v=blue-2" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -28,7 +28,7 @@
     <div class="sidebar-bottom"><button id="help" class="sidebar-help">วิธีใช้งานและขอบเขตระบบ</button></div>
   </aside>
   <div class="app-shell">
-    <header class="topbar"><div class="top-left"><button id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="true"><span aria-hidden="true">☰</span> <span id="menu-label">ซ่อนเมนู</span></button><div class="breadcrumb"><span>INT161</span><span class="crumb-slash">/</span><strong>Backend Practice Lab</strong></div></div><div class="top-actions"><span id="save-state" role="status">บันทึกอัตโนมัติในเครื่อง</span><button id="export" class="button small secondary">ส่งออกโปรเจกต์</button></div></header>
+    <header class="topbar"><div class="top-left"><button id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="true"><span aria-hidden="true">☰</span> <span id="menu-label">ซ่อนเมนู</span></button><div class="breadcrumb"><span>INT161</span><span class="crumb-slash">/</span><strong>Backend Practice Lab</strong></div></div><div class="top-actions"><span id="save-state" role="status">บันทึกอัตโนมัติในเครื่อง</span><button id="help-top" type="button" class="button secondary help-button" aria-haspopup="dialog" aria-controls="dialog">วิธีใช้</button><button id="export" class="button small secondary">ส่งออกโปรเจกต์</button></div></header>
     <main id="main">
       <div id="practice-view">
         <section class="overview" aria-label="ภาพรวมชุดฝึก"><div class="exam-card"><span class="exam-emblem">{ API }</span><div><span class="card-overline">INT161 / ชุดฝึกมิดเทอม</span><h1>World Countries &amp; Cities</h1><p>ฝึกสร้าง API ประเทศและเมือง · 6 ข้อ · 110 คะแนน</p></div></div><div class="metric"><span class="metric-icon">◷</span><strong id="timer">120:00</strong><small id="timer-label">เวลาจำลองสอบ</small></div><div class="metric"><span class="metric-icon">✓</span><strong id="overview-passed">0 / 11</strong><small>เทสเดิมที่ผ่านล่าสุด</small></div></section>
@@ -58,7 +58,7 @@
     </main>
     <footer class="site-footer"><span>INT161 Backend Lab</span><span>ฝึกจากรูปแบบมิดเทอม · เนื้อหาทบทวน Module 3</span></footer>
   </div>
-  <dialog id="dialog"><div class="dialog-title"><h2 id="dialog-title"></h2><button id="dialog-close" class="icon-button" aria-label="ปิด">×</button></div><div id="dialog-content"></div><div id="dialog-actions"></div></dialog>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-title"><h2 id="dialog-title"></h2><button id="dialog-close" class="icon-button" aria-label="ปิด">×</button></div><div id="dialog-content"></div><div id="dialog-actions"></div></dialog>
   <div id="toast" role="status" class="toast hidden"></div>
   <script type="module" src="./src/app.mjs"></script>
 </body>
