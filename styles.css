@@ -169,3 +169,13 @@ select,input,.request-grid textarea {border:1px solid #bdcad9;border-radius:6px;
 .usage-details summary {cursor:pointer;color:var(--blue)}
 @media(max-width:1250px){.top-actions #save-state{display:none}}
 @media(max-width:600px){.breadcrumb{display:none}.top-actions{gap:6px}.topbar{gap:6px;flex-wrap:wrap}.top-actions .button{padding:6px 8px}.top-actions{margin-left:auto}}
+
+.reading-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.reading-chapters{background:white;border:1px solid var(--line);border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.reading-chapters button{text-align:left;padding:12px;border-radius:6px;font-size:15px}.reading-chapters button span{display:block;font-size:13px;color:var(--secondary);margin-top:3px}
+.reading-chapters button[aria-current=true]{background:var(--blue-pale);box-shadow:inset 3px 0 var(--blue);color:var(--blue)}
+.reading-main{min-width:0}.reading-chapter-heading{margin-bottom:14px}.reading-chapter-heading h3{font-size:21px}.reading-chapter-heading p{color:var(--secondary);margin-top:4px}
+.reading-topics{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}.reading-topics button{font-size:14px;background:white;border:1px solid #c4d1e1;padding:7px 10px;border-radius:6px}.reading-topics button[aria-current=true]{background:var(--blue);color:white;border-color:var(--blue)}
+.reading-article{background:white;border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,32px);line-height:1.9}.reading-article h2{font-size:25px;line-height:1.5;margin-bottom:12px}.reading-article h3{font-size:17px;margin:20px 0 8px}.reading-article li{margin:6px 0}.reading-summary{color:var(--secondary)}
+.reading-article pre{font:14px/1.8 var(--mono);padding:18px;background:#19263b;color:#edf4ff;border-radius:8px;overflow:auto}.reading-remember{padding:14px 18px;background:#eef5ff;border-left:3px solid var(--blue);border-radius:6px;margin-top:20px}.reading-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+@media(max-width:900px){.reading-layout{grid-template-columns:minmax(0,1fr)}.reading-chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.reading-chapters button{font-size:14px;padding:9px}.reading-article h2{font-size:21px}.reading-article pre{font-size:12px}.reading-topics{display:grid;grid-template-columns:1fr}.reading-topics button{text-align:left}.reading-controls .primary{width:100%}}

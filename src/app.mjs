@@ -2,6 +2,7 @@ import {starterFiles,solutionFiles,debugFiles,taskContent,fileDescriptions,STUDE
 import {examFiles} from './content/exam-starter.mjs';
 import {setupExamReader} from './exam-reader.mjs';
 import {setupTheoryExam} from './theory-exam.mjs';
+import {setupLessons} from './lessons.mjs';
 import {groups} from './engine/grader.mjs';
 import {zipFiles,readZip} from './zip.mjs';
 import {reviewCards} from './review.mjs';
@@ -73,7 +74,7 @@ function renderMode(){
 }
 $$('[data-mode]').forEach(b=>b.onclick=()=>{if(busy)return;saveEditor();state.mode=b.dataset.mode;stopRuntime();results=[];lastSummary=null;renderMode();openFile(currentFile in state.projects[state.mode]?currentFile:'src/app.js',false);renderTests();persist();});
 $$('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
-function showView(next){view=next;for(const v of ['practice','history','review','exam-doc','solutions','theory'])$('#'+v+'-view').classList.toggle('hidden',v!==next);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===next));if(next==='history')renderHistory();}
+function showView(next){view=next;for(const v of ['practice','history','review','exam-doc','solutions','theory','lessons'])$('#'+v+'-view').classList.toggle('hidden',v!==next);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===next));if(next==='history')renderHistory();}
 function selectTab(next){tab=next;$$('[data-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.tab===next));for(const t of ['tests','request','console','database'])$('#'+t+'-pane').classList.toggle('hidden',t!==next);if(next==='database'&&booted)refreshDatabase();}
 $$('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 
@@ -144,6 +145,7 @@ function help() {
   modal('วิธีใช้เว็บฝึก INT161', `
     <div class="usage-guide">
       <section>
+        <h3>อ่านเนื้อหาก่อนฝึก</h3><p>เปิดเมนู <strong>“อ่านเนื้อหาแยกบท”</strong> เลือกบท แล้วกดหัวข้อย่อย แต่ละเรื่องมีคำอธิบาย ตัวอย่างโค้ดและจุดที่ควรจำ เว็บจะจำเรื่องที่อ่านล่าสุดไว้ให้</p>
         <h3>เริ่มฝึกเขียนโค้ด</h3>
         <ol>
           <li><strong>เลือก “ฝึกทีละข้อ”</strong><p>เหมาะสำหรับเริ่มต้น มีคำใบ้ช่วย ถ้าต้องการลองเหมือนวันสอบให้เลือก “จำลองสอบ”</p></li>
@@ -158,7 +160,7 @@ function help() {
         <ol>
           <li>เปิดเมนู <strong>“ทฤษฎี 60 ข้อ · TH/ENG”</strong> แล้วเลือกคำตอบข้อละ 1 ตัวเลือก</li>
           <li>กดหมายเลขข้อเพื่อข้ามไปข้อที่ต้องการ ปุ่ม <strong>TH / ENG</strong> ใช้เปลี่ยนภาษาโดยคำตอบยังอยู่</li>
-          <li>กด <strong>“ส่งคำตอบและดูเฉลย”</strong> เพื่อดูคะแนน จากนั้นกดหมายเลขเพื่ออ่านเฉลยและคำอธิบายของแต่ละข้อ</li>
+          <li>เลือกคำตอบแล้วกด <strong>“ตรวจข้อนี้และดูเฉลย”</strong> เพื่อดูผลและเหตุผลทันที แล้วค่อยกด “ข้อต่อไป” คะแนนคิดเฉพาะข้อที่กดตรวจแล้ว</li>
         </ol>
       </section>
       <section>
@@ -230,8 +232,9 @@ editor.value=state.projects[state.mode][currentFile];renderMode();openFile(curre
 setupNavigation();
 setupExamReader();
 setupTheoryExam(modal);
+setupLessons(() => showView('theory'));
 $('.brand').addEventListener('click', () => showView('practice'));
 if(location.hash==='#history')showView('history');if(location.hash==='#review')showView('review');
-for (const target of ['theory', 'exam-doc', 'solutions']) {
+for (const target of ['theory', 'exam-doc', 'solutions', 'lessons']) {
   if (location.hash === '#' + target) showView(target);
 }

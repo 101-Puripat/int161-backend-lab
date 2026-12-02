@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {theoryQuestions} from '../src/content/theory-questions.mjs';
-import {theoryScore} from '../src/theory-exam.mjs';
+import {theoryScore, restoreTheoryAttempt} from '../src/theory-exam.mjs';
+import {chapters} from '../src/content/lessons.mjs';
 
 test('theory exam supplies 60 unique bilingual questions, four options and explanations', () => {
   assert.equal(theoryQuestions.length, 60);
@@ -29,4 +30,41 @@ test('theory grading handles complete, incomplete and wrong submissions', () => 
   assert.equal(theoryScore(wrong), 0);
   assert.equal(theoryScore(half), 30);
   assert.equal(theoryScore({}), 0);
+});
+
+test('checking one question grades only that question while keeping other choices as drafts', () => {
+  const first = theoryQuestions[0];
+  const second = theoryQuestions[1];
+  const answers = {[first.id]:first.answer, [second.id]:second.answer};
+  const checked = {[first.id]:true};
+  assert.equal(theoryScore(answers, checked), 1);
+  const restored = restoreTheoryAttempt({answers, checked});
+  assert.deepEqual(restored.answers, answers);
+  assert.deepEqual(restored.checked, checked);
+  checked[second.id] = true;
+  assert.equal(theoryScore(answers, checked), 2);
+});
+
+test('legacy submitted attempts retain reviewed answers and unfinished attempts remain drafts', () => {
+  const answers = {1:0, 2:1, 3:99};
+  assert.deepEqual(restoreTheoryAttempt({answers, submitted:true}), {
+    answers:{1:0, 2:1}, checked:{1:true, 2:true}
+  });
+  assert.deepEqual(restoreTheoryAttempt({answers, submitted:false}), {
+    answers:{1:0, 2:1}, checked:{}
+  });
+  assert.deepEqual(restoreTheoryAttempt({checked:{10:true}}).checked, {});
+});
+
+test('reading material includes six chapters and 24 complete topics', () => {
+  assert.equal(chapters.length, 6);
+  assert.equal(chapters.reduce((total,chapter)=>total+chapter.topics.length,0),24);
+  assert.equal(new Set(chapters.map(chapter=>chapter.id)).size,6);
+  for (const chapter of chapters) {
+    assert.equal(new Set(chapter.topics.map(topic=>topic.id)).size, chapter.topics.length);
+    for (const topic of chapter.topics) {
+      for (const field of ['title','summary','code','output','remember']) assert(topic[field].trim());
+      assert(topic.points.length >= 3);
+    }
+  }
 });

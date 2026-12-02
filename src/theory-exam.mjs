@@ -2,72 +2,83 @@ import {theoryQuestions} from './content/theory-questions.mjs';
 
 const labels = {
   th: {
-    title:'ข้อสอบทฤษฎี 60 ข้อ', intro:'ชุดฝึกจากเนื้อหาที่เรียน เลือกคำตอบที่ถูกที่สุดข้อละ 1 ตัวเลือก แล้วส่งคำตอบเพื่อดูเฉลยและคำอธิบาย',
-    answered:'ตอบแล้ว', question:'ข้อ', previous:'ข้อก่อนหน้า', next:'ข้อต่อไป', submit:'ส่งคำตอบและดูเฉลย', reset:'เริ่มทำใหม่',
+    title:'ข้อสอบทฤษฎี 60 ข้อ', intro:'ชุดฝึกจากเนื้อหาที่เรียน เลือกคำตอบแล้วกดตรวจข้อนี้ อ่านเฉลยและเหตุผลได้ทันที จากนั้นไปข้อถัดไป',
+    answered:'ตอบแล้ว', question:'ข้อ', previous:'ข้อก่อนหน้า', next:'ข้อต่อไป', submit:'ตรวจข้อนี้และดูเฉลย', checked:'ตรวจแล้ว', reset:'เริ่มทำใหม่',
     correct:'ตอบถูก', wrong:'ยังไม่ถูก', unanswered:'ยังไม่ได้ตอบ', answer:'คำตอบที่ถูก', explain:'คำอธิบาย', saved:'บันทึกคำตอบในเบราว์เซอร์นี้อัตโนมัติ',
-    confirm:'ส่งคำตอบ?', missing:'ยังมีข้อที่ไม่ได้ตอบ จำนวน', confirmText:'ข้อที่เว้นไว้คิดเป็น 0 คะแนน หลังส่งจะแสดงเฉลยและคำอธิบายทุกข้อ',
     cancel:'กลับไปทำต่อ', send:'ส่งคำตอบ', resetTitle:'เริ่มข้อสอบทฤษฎีใหม่?', resetText:'คำตอบเดิมและผลตรวจของชุดนี้จะถูกล้าง', resetConfirm:'เริ่มใหม่',
     score:'คะแนน', topics:{http:'HTTP / Express และแพทเทิร์นมิดเทอม',prisma:'Prisma ORM',jwt:'JWT และสิทธิ์การเข้าถึง',validation:'Input Validation / Zod',filtering:'Filtering และ Pagination'}
   },
   en: {
-    title:'Theory exam · 60 questions', intro:'Practice questions based on your course materials. Choose one best answer per question, then submit to see the answers and explanations.',
-    answered:'Answered', question:'Question', previous:'Previous', next:'Next', submit:'Submit and see explanations', reset:'Start again',
+    title:'Theory exam · 60 questions', intro:'Practice questions based on your course materials. Choose one answer, check this question to see its explanation, then continue to the next question.',
+    answered:'Answered', question:'Question', previous:'Previous', next:'Next', submit:'Check this answer', checked:'Checked', reset:'Start again',
     correct:'Correct', wrong:'Incorrect', unanswered:'Unanswered', answer:'Correct answer', explain:'Explanation', saved:'Your answers are saved automatically in this browser.',
-    confirm:'Submit your answers?', missing:'Unanswered questions', confirmText:'Unanswered questions receive 0 points. Submission reveals the answer and explanation for every question.',
     cancel:'Continue exam', send:'Submit', resetTitle:'Start a new theory attempt?', resetText:'This clears the current theory answers and score.', resetConfirm:'Start again',
     score:'Score', topics:{http:'HTTP / Express and midterm patterns',prisma:'Prisma ORM',jwt:'JWT and access control',validation:'Input validation / Zod',filtering:'Filtering and pagination'}
   }
 };
 const storageKey = 'int161-theory-v1';
 const escape = value => String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-export function theoryScore(answers) {
-  return theoryQuestions.reduce((total,question)=>total+(answers[question.id]===question.answer?1:0),0);
+export function theoryScore(answers, checked) {
+  return theoryQuestions.reduce((total, question) => {
+    const eligible = checked === undefined || checked[question.id] === true;
+    return total + (eligible && answers[question.id] === question.answer ? 1 : 0);
+  }, 0);
+}
+
+export function restoreTheoryAttempt(previous) {
+  const answers = {};
+  const checked = {};
+  for (const question of theoryQuestions) {
+    const choice = previous?.answers?.[question.id];
+    if (!Number.isInteger(choice) || choice < 0 || choice > 3) continue;
+    answers[question.id] = choice;
+    if (previous?.submitted === true || previous?.checked?.[question.id] === true) {
+      checked[question.id] = true;
+    }
+  }
+  return {answers, checked};
 }
 
 export function setupTheoryExam(confirm) {
   const container = document.querySelector('#theory-content');
   let previous;
   try { previous = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch {}
-  const answers = {};
-  for (const question of theoryQuestions) {
-    const value = previous?.answers?.[question.id];
-    if (Number.isInteger(value) && value>=0 && value<4) answers[question.id]=value;
-  }
+  const {answers, checked} = restoreTheoryAttempt(previous);
   let index = Number.isInteger(previous?.index) && previous.index>=0 && previous.index<60 ? previous.index : 0;
   let language = previous?.language==='en'?'en':'th';
-  let submitted = previous?.submitted===true;
   function save() {
-    try {localStorage.setItem(storageKey,JSON.stringify({answers,index,language,submitted}));} catch {}
+    try {localStorage.setItem(storageKey,JSON.stringify({version:2,answers,checked,index,language}));} catch {}
   }
   function status(question) {
     if (!(question.id in answers)) return 'unanswered';
-    if (!submitted) return 'answered';
+    if (!checked[question.id]) return 'answered';
     return answers[question.id]===question.answer?'correct':'wrong';
   }
   function updateProgress() {
     const text = labels[language];
-    document.querySelector('#theory-progress').textContent = text.answered+' '+Object.keys(answers).length+' / 60';
+    document.querySelector('#theory-progress').textContent = text.checked+' '+Object.keys(checked).length+' / 60';
     container.querySelectorAll('[data-question]').forEach(button=>{
       const question=theoryQuestions[Number(button.dataset.question)];
       button.className='question-jump '+status(question)+(question.id===index+1?' current':'');
       button.setAttribute('aria-current',question.id===index+1?'step':'false');
-      button.setAttribute('aria-label',text.question+' '+question.id+' · '+(question.id in answers?submitted?(status(question)==='correct'?text.correct:text.wrong):text.answered:text.unanswered));
+      button.setAttribute('aria-label',text.question+' '+question.id+' · '+(question.id in answers?checked[question.id]?(status(question)==='correct'?text.correct:text.wrong):text.answered:text.unanswered));
     });
   }
   function render() {
     const text=labels[language], question=theoryQuestions[index];
     const answerStatus=status(question);
+    const submitted = checked[question.id] === true;
     container.lang=language;
     container.innerHTML=`
       <div class="theory-header"><div><h2>${text.title}</h2><p>${text.intro}</p></div><div class="language-switch" role="group" aria-label="Language"><button type="button" data-language="th" aria-pressed="${language==='th'}">TH</button><button type="button" data-language="en" aria-pressed="${language==='en'}">ENG</button></div></div>
-      <div class="theory-status"><strong id="theory-progress"></strong><span>${submitted?text.score+' '+theoryScore(answers)+' / 60 · '+Math.round(theoryScore(answers)/60*100)+'%':text.saved}</span><button id="theory-reset" class="text-button">${text.reset}</button></div>
+      <div class="theory-status"><strong id="theory-progress"></strong><span>${Object.keys(checked).length ? text.score+' '+theoryScore(answers,checked)+' / '+Object.keys(checked).length : text.saved}</span><button id="theory-reset" class="text-button">${text.reset}</button></div>
       <div class="theory-layout"><article class="theory-question">
         <div class="theory-question-meta">${text.question} ${index+1} / 60 · ${text.topics[question.topic]}</div>
         <fieldset><legend>${escape(question.question[language])}</legend>
           ${question.options.map((option,number)=>`<label class="theory-option ${submitted&&number===question.answer?'answer-correct':''} ${submitted&&answers[question.id]===number&&number!==question.answer?'answer-wrong':''}"><input type="radio" name="theory-answer" value="${number}" ${answers[question.id]===number?'checked':''} ${submitted?'disabled':''}><span><b>${String.fromCharCode(65+number)}.</b> ${escape(option[language])}</span></label>`).join('')}
         </fieldset>
-        ${submitted?`<div class="theory-explanation ${answerStatus}" role="status"><strong>${answerStatus==='correct'?text.correct:answerStatus==='unanswered'?text.unanswered:text.wrong}</strong><p>${text.answer} · ${String.fromCharCode(65+question.answer)}. ${escape(question.options[question.answer][language])}</p><h3>${text.explain}</h3><p>${escape(question.explanation[language])}</p></div>`:''}
-        <div class="theory-controls"><button id="theory-prev" class="button secondary" ${index===0?'disabled':''}>${text.previous}</button><button id="theory-next" class="button secondary" ${index===59?'disabled':''}>${text.next}</button>${!submitted?`<button id="theory-submit" class="button primary">${text.submit}</button>`:''}</div>
+        ${submitted?`<div id="theory-feedback" class="theory-explanation ${answerStatus}" tabindex="-1" role="status"><strong>${answerStatus==='correct'?text.correct:answerStatus==='unanswered'?text.unanswered:text.wrong}</strong><p>${text.answer} · ${String.fromCharCode(65+question.answer)}. ${escape(question.options[question.answer][language])}</p><h3>${text.explain}</h3><p>${escape(question.explanation[language])}</p></div>`:''}
+        <div class="theory-controls"><button id="theory-prev" class="button secondary" ${index===0?'disabled':''}>${text.previous}</button><button id="theory-next" class="button ${submitted?'primary':'secondary'}" ${index===59?'disabled':''}>${text.next}</button>${!submitted?`<button id="theory-submit" class="button primary" ${question.id in answers?'':'disabled'}>${text.submit}</button>`:''}</div>
       </article><nav class="theory-question-map" aria-label="${text.title}">
         ${theoryQuestions.map((question,number)=>`<button type="button" class="question-jump" data-question="${number}">${question.id}</button>`).join('')}
       </nav></div>`;
@@ -79,7 +90,9 @@ export function setupTheoryExam(confirm) {
       container.querySelector('legend').scrollIntoView({block:'nearest'});
     });
     container.querySelectorAll('input[name="theory-answer"]').forEach(input=>input.onchange=()=>{
+      if (checked[question.id]) return;
       answers[question.id]=Number(input.value);save();updateProgress();
+      container.querySelector('#theory-submit').disabled = false;
     });
     container.querySelector('#theory-prev').onclick=()=>{index--;save();render();};
     container.querySelector('#theory-next').onclick=()=>{index++;save();render();};
@@ -87,14 +100,18 @@ export function setupTheoryExam(confirm) {
       {label:text.cancel},
       {label:text.resetConfirm,primary:true,action:()=>{
         for(const key of Object.keys(answers))delete answers[key];
-        submitted=false;index=0;save();render();
+        for(const key of Object.keys(checked))delete checked[key];
+        index=0;save();render();
       }}
     ]);
     const submit=container.querySelector('#theory-submit');
-    if(submit)submit.onclick=()=>confirm(text.confirm,'<p>'+text.missing+' '+(60-Object.keys(answers).length)+'</p><p>'+text.confirmText+'</p>',[
-      {label:text.cancel},
-      {label:text.send,primary:true,action:()=>{submitted=true;index=0;save();render();}}
-    ]);
+    if (submit) submit.onclick = () => {
+      if (!(question.id in answers) || checked[question.id]) return;
+      checked[question.id] = true;
+      save();
+      render();
+      container.querySelector('#theory-feedback').focus();
+    };
     updateProgress();
   }
   render();
