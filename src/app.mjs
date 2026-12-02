@@ -1,6 +1,7 @@
 import {starterFiles,solutionFiles,debugFiles,taskContent,fileDescriptions,STUDENT_ID,normalizeProjectFiles} from './content/projects.mjs';
 import {examFiles} from './content/exam-starter.mjs';
 import {setupExamReader} from './exam-reader.mjs';
+import {setupTheoryExam} from './theory-exam.mjs';
 import {groups} from './engine/grader.mjs';
 import {zipFiles,readZip} from './zip.mjs';
 import {reviewCards} from './review.mjs';
@@ -72,7 +73,7 @@ function renderMode(){
 }
 $$('[data-mode]').forEach(b=>b.onclick=()=>{if(busy)return;saveEditor();state.mode=b.dataset.mode;stopRuntime();results=[];lastSummary=null;renderMode();openFile(currentFile in state.projects[state.mode]?currentFile:'src/app.js',false);renderTests();persist();});
 $$('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
-function showView(next){view=next;for(const v of ['practice','history','review','exam-doc','solutions'])$('#'+v+'-view').classList.toggle('hidden',v!==next);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===next));if(next==='history')renderHistory();}
+function showView(next){view=next;for(const v of ['practice','history','review','exam-doc','solutions','theory'])$('#'+v+'-view').classList.toggle('hidden',v!==next);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===next));if(next==='history')renderHistory();}
 function selectTab(next){tab=next;$$('[data-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.tab===next));for(const t of ['tests','request','console','database'])$('#'+t+'-pane').classList.toggle('hidden',t!==next);if(next==='database'&&booted)refreshDatabase();}
 $$('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 
@@ -185,5 +186,9 @@ function importProject(){
 editor.value=state.projects[state.mode][currentFile];renderMode();openFile(currentFile);updateOverview();updateTimer();
 setupNavigation();
 setupExamReader();
+setupTheoryExam(modal);
 $('.brand').addEventListener('click', () => showView('practice'));
 if(location.hash==='#history')showView('history');if(location.hash==='#review')showView('review');
+for (const target of ['theory', 'exam-doc', 'solutions']) {
+  if (location.hash === '#' + target) showView(target);
+}

@@ -78,3 +78,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\publish.ps1
 ไฟล์ docs/MIDTERM_EXAM.md คงหัวข้อ Schema ตัวอย่าง JSON และ Rubric จากใบงานเดิม พร้อมคำแนะนำสำหรับเว็บ ไฟล์ docs/SOLUTION.md สร้างจาก solutionFiles ระหว่าง build จึงตรงกับเฉลยที่รันเทส
 
 ZIP ส่งออกใช้ README.md เป็นโจทย์เต็ม และ RUN-LOCALLY.md เป็นวิธีเปิด Node/MySQL จริง มีตัวตรวจต้นฉบับเพิ่มให้รันด้วย npm run test:midterm โค้ดที่เคยบันทึกถูกแปลงชื่อโฟลเดอร์พร้อม import อัตโนมัติ
+
+## ข้อสอบทฤษฎี TH/ENG
+
+เมนูทฤษฎีมี 60 ข้อ แบ่ง HTTP/Express, Prisma, JWT, Input Validation และ Filtering/Pagination หัวข้อละ 12 ข้อ ชุดคำถามสร้างจากเนื้อหาในบทเรียนและข้อกำหนด API ของมิดเทอม
+
+สลับ TH/ENG ในหน้าข้อสอบได้โดยใช้คำตอบและคะแนนชุดเดียวกัน บันทึกคำตอบและตำแหน่งอัตโนมัติในเบราว์เซอร์ เมื่อส่งคำตอบจะแสดงเฉลยและเหตุผลทุกข้อ ข้อที่เว้นไว้คิด 0 คะแนน กดหมายเลขเพื่อทบทวนแต่ละข้อได้
+
+เปิดหน้าโดยตรงผ่าน #theory, #exam-doc หรือ #solutions ได้หลัง deploy
