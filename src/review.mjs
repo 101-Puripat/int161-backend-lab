@@ -1,10 +1,30 @@
-export const reviewCards=[
- {tag:'THE BIG PICTURE',title:'หนึ่ง Request เดินทางไปไหนบ้าง',body:`<p>เริ่มที่ Route รับข้อมูล → Service ประสานงาน → Repository ติดต่อฐานข้อมูล → Mapper เลือกฟิลด์ → Response ส่งกลับ</p><div class="flow-list"><span>Route</span><span>Service</span><span>Repository</span><span>Mapper</span><span>Response</span></div><p>ถ้าแบ่งหน้าไม่ทำงาน ให้ตามว่าค่า page/limit หายไปที่ชั้นไหน ไม่ต้องเดาว่าต้องแก้ทั้งโปรเจกต์</p>`},
- {tag:'MIDTERM CHECKLIST',title:'Status ที่ต้องใช้ในชุด Countries',body:`<table><thead><tr><th>กรณี</th><th>Status</th></tr></thead><tbody><tr><td>อ่าน / แก้ไขสำเร็จ</td><td>200</td></tr><tr><td>เพิ่มสำเร็จ</td><td>201</td></tr><tr><td>ลบสำเร็จ ไม่มี Body</td><td>204</td></tr><tr><td>ไม่พบ ID</td><td>404</td></tr><tr><td>รหัสหรือชื่อซ้ำ</td><td>409</td></tr></tbody></table><p>ตัวตรวจเดิมยอมรับ 400 สำหรับข้อมูลซ้ำ และ 200 สำหรับการลบ แต่ชุดตรวจตามข้อกำหนดจะยึด 409 และ 204</p>`},
- {tag:'PAGINATION',title:'แทนค่าให้เป็น ก่อนจำสูตร',body:`<p>โจทย์: อยากได้หน้า 3 หน้าละ 5 รายการ</p><pre>page = 3\nlimit = 5\noffset = (3 - 1) * 5 = 10\n\nข้าม 10 แถวแรก แล้วเอาอีก 5 แถว\nได้รายการลำดับที่ 11–15\n\ntotal = 25\ntotalPages = Math.ceil(25 / 5) = 5</pre><p>SQL ใช้ LIMIT / OFFSET ส่วน Prisma ใช้ take / skip</p>`},
- {tag:'DTO',title:'ฐานข้อมูลชื่อหนึ่ง API อีกชื่อหนึ่ง',body:`<p>Request และคอลัมน์ในโจทย์ใช้ snake_case แต่ Response DTO ใช้ camelCase</p><pre>country_code  → countryCode\nsurface_area  → surfaceArea\nhead_of_state → headOfState\nis_capital    → isCapital</pre><p>Summary ส่งเฉพาะ 5 ฟิลด์ ส่วน Detail เพิ่มรายละเอียดและเมือง ไม่ควรส่ง SELECT * กลับตรง ๆ</p>`},
- {tag:'MODULE 3 · PRISMA',title:'เปลี่ยนจาก SQL เป็น Prisma',body:`<pre>prisma.countries.findUnique({\n  where: { id: 1 }\n});\n\nprisma.products.findMany({\n  where: {\n    price: { gte: 100, lte: 500 },\n    name: { contains: 'phone' }\n  },\n  skip: (page - 1) * limit,\n  take: limit,\n  orderBy: { id: 'asc' }\n});</pre><p>where = กรอง, select = เลือกฟิลด์, include = ดึงความสัมพันธ์ และ count ต้องใช้เงื่อนไขกรองเดียวกับรายการ</p><p>ตัวอย่างส่วนนี้ใช้ทบทวน โหมดรันเว็บชุด Countries รองรับ MySQL2 adapter ยังไม่ได้รัน Prisma จริง</p>`},
- {tag:'MODULE 3 · VALIDATION',title:'ตรวจ input แล้วใช้ค่าที่ตรวจแล้ว',body:`<pre>const result = schema.safeParse({\n  body: req.body,\n  params: req.params,\n  query: req.query\n});\n\nif (!result.success) {\n  return res.status(400).json({\n    success: false,\n    error: result.error.issues\n  });\n}\nres.locals.input = result.data;\nnext();</pre><p>optional = ไม่ส่งฟิลด์มาก็ได้ · nullable = ส่ง null ได้ · Query ที่ต้องเป็นตัวเลขต้องแปลงชนิดก่อนใช้กับ Prisma</p><p>ชุดเรียนมีทั้งนโยบาย 400 และ 422 สำหรับ Validation จึงต้องอ่านข้อกำหนดของโจทย์แต่ละชุด</p>`},
- {tag:'MODULE 3 · JWT',title:'401 กับ 403 คนละความหมาย',body:`<p><strong>Authentication:</strong> คุณเป็นใคร? ตรวจ Token และลายเซ็น → ไม่มีหรือไม่ผ่านส่ง 401</p><p><strong>Authorization:</strong> คุณมีสิทธิ์ทำอะไร? ตรวจ Role หลังยืนยันตัวตน → สิทธิ์ไม่พอส่ง 403</p><pre>Authorization: Bearer &lt;access_token&gt;\n\nRoute → authenticate → authorize → handler</pre><p>JWT มี Header, Payload, Signature การ Decode Payload อย่างเดียวไม่ใช่การตรวจลายเซ็น ต้อง Verify รวม issuer, audience และเวลาหมดอายุด้วย</p>`},
- {tag:'EXAM STRATEGY',title:'ตรวจตามลำดับ ลดบั๊กที่ลามไปข้ออื่น',body:`<ul><li>ให้ Server รันได้ และ Identity ผ่านก่อน</li><li>GET รายการ → Pagination → DTO</li><li>GET รายละเอียด + 404</li><li>POST ให้คืน id ก่อนลอง PUT และ DELETE</li><li>ทดสอบรหัสซ้ำและชื่อซ้ำแยกกัน</li><li>อ่าน Response จริงทุกครั้ง อย่าดูแค่ Status</li></ul><p>เวลาตรวจ PUT/DELETE แล้วไม่มี id จาก POST ระบบจะระบุว่าติดเงื่อนไขก่อนหน้า เพื่อให้รู้ว่าควรย้อนแก้ตรงไหน</p>`}
+export const reviewCards = [
+  {chapter:'http',tag:'HTTP / EXPRESS',title:'อ่าน Request ให้ครบก่อนเลือกคำตอบ',body:`
+    <p>Method บอกการกระทำ URI บอก Resource ส่วน params มาจาก path, query มาจาก URL หลัง ? และ body คือข้อมูลที่ส่งมา</p>
+    <p>Middleware ทำงานตามลำดับที่ติดตั้ง หากยังไม่ส่ง Response ให้ next() เพื่อไปต่อ Error Handler รับ err, req, res, next</p>`},
+  {chapter:'prisma',tag:'PRISMA',title:'Client · Migrate · Studio',body:`
+    <p>Client ใช้ Query, Migrate จัดการการเปลี่ยนโครงสร้างฐานข้อมูล และ Studio ใช้ดู/แก้ข้อมูล</p>
+    <p>db pull อ่านโครงสร้างเดิมมาเป็น Schema ส่วน generate สร้าง Client จาก Schema การ generate อย่างเดียวไม่ได้เปลี่ยนตารางให้เสมอไป</p>`},
+  {chapter:'jwt',tag:'JWT',title:'Decode · Verify · Encrypt',body:`
+    <p>Decode อ่านข้อมูล ส่วน Verify ตรวจ Signature และ Claims ตาม policy การ Signing ให้ Integrity/Authenticity และ Encryption ให้ Confidentiality</p>
+    <p>HS256 ใช้ Shared secret ส่วน RS256 ลงลายเซ็นด้วย Private key และตรวจด้วย Public key</p>
+    <p>exp หมดอายุ · nbf เริ่มใช้ได้ · iat เวลาออก · iss ผู้ออก · aud ผู้รับ · sub ตัวตน · jti รหัส Token</p>`},
+  {chapter:'jwt',tag:'ACCESS CONTROL',title:'401 · 403 · 503',body:`
+    <p>401 ยืนยันตัวตนไม่ผ่าน, 403 ยืนยันตัวตนแล้วแต่ไม่มีสิทธิ์ และตัวอย่าง JWKS ใช้ 503 เมื่อดึง Verification keys ไม่ได้บางกรณี</p>
+    <p>RBAC ตรวจ Role · PBAC ตามสไลด์ตรวจ Permission ของการกระทำ · ABAC ตรวจ Attributes ของผู้ใช้ Resource และบริบท</p>`},
+  {chapter:'validation',tag:'ZOD',title:'ค่าที่หายไปกับค่าที่เป็น null',body:`
+    <p>optional ยอมให้ undefined · nullable ยอมให้ null · nullish ยอมให้ทั้งสองอย่าง</p>
+    <p>default ให้ค่าเมื่อ Input เป็น undefined ส่วน catch ให้ค่าสำรองเมื่อ parse ไม่ผ่าน safeParse ให้ตรวจ success แล้วใช้ result.data ต่อ</p>
+    <p>async refine/transform ต้องใช้ parseAsync หรือ safeParseAsync</p>`},
+  {chapter:'validation',tag:'VALIDATION',title:'ระวังผล Coercion และ Unknown keys',body:`
+    <p>Boolean("false") เป็น true เพราะข้อความไม่ว่าง ส่วน Number("") เป็น 0 ต้องตรวจและแปลงตาม policy</p>
+    <p>object ตัด Unknown keys ใน parsed output, strictObject ปฏิเสธ และ partial ทำให้ละฟิลด์ได้แต่ยังต้องเพิ่มกฎห้าม Update ว่างถ้าโจทย์กำหนด</p>
+    <p>คู่มือ Zod มีชื่อ API ต่าง version ให้ดูหมายเหตุในบทเต็ม</p>`},
+  {chapter:'filtering',tag:'FILTER / SORT / PAGE',title:'แยกหน้าที่ของ Query options',body:`
+    <p>where เลือกแถว · orderBy เรียงแถว · select เลือกฟิลด์ · include โหลดความสัมพันธ์ · skip/take แบ่งหน้า</p>
+    <p>skip=(page−1)×limit เช่น หน้า 3 หน้าละ 5 ต้องข้าม 10 แถว totalPages=Math.ceil(total/limit)</p>
+    <p>count ต้องใช้ where เดียวกับรายการ total นับทุกหน้าหลังกรอง ส่วน data.length นับเฉพาะหน้าที่ดึง</p>`},
+  {chapter:'midterm',tag:'PRACTICAL CHECKLIST',title:'แพทเทิร์นมิดเทอมก่อนเริ่มเขียน',body:`
+    <p>Identity ก่อน → GET List และ Pagination → DTO → GET Detail พร้อม cities/404 → POST พร้อมตรวจชื่อหรือรหัสซ้ำ → PUT → DELETE</p>
+    <p>201 สร้างสำเร็จ · 204 ลบสำเร็จและ Body ว่าง · 404 ไม่พบ ID · 409 ข้อมูลซ้ำ ทุก Response ของใบงานไม่มี timestamp</p>`}
 ];

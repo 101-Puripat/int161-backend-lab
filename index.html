@@ -4,33 +4,35 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#182a49">
-  <meta name="description" content="ฝึกเขียน INT161 Backend จากรูปแบบมิดเทอม พร้อมแก้โค้ดหลายไฟล์ ทดลอง API และตรวจเทส">
+  <meta name="description" content="เตรียมสอบ INT161 ด้วยบทอ่านทฤษฎี ข้อสอบ TH/ENG 60 ข้อ และฝึกปฏิบัติตามมิดเทอมพร้อมเฉลย">
   <title>INT161 Lab — ฝึก Backend ให้เข้าใจ</title>
   <link rel="icon" href="./assets/favicon.svg?v=blue-2" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <a class="skip" href="#workspace">ข้ามไปพื้นที่ทำโจทย์</a>
+  <a class="skip" href="#main">ข้ามไปพื้นที่ทำโจทย์</a>
   <dialog id="menu-drawer" aria-label="เมนูหลัก"></dialog>
   <aside id="sidebar" class="sidebar" aria-label="เมนูหลัก">
-    <div class="nav-brand"><a class="brand" href="#practice"><span class="brand-mark">{ }</span><span>Backend<span class="brand-light">Lab<span class="brand-dot">.</span></span></span></a><button id="menu-close" type="button" aria-label="ปิดเมนู">×</button></div>
+    <div class="nav-brand"><a class="brand" href="#home"><span class="brand-mark">{ }</span><span>Backend<span class="brand-light">Lab<span class="brand-dot">.</span></span></span></a><button id="menu-close" type="button" aria-label="ปิดเมนู">×</button></div>
     <div class="course-chip"><span class="course-icon">161</span><div><strong>INT161</strong><small>Basic Backend Development</small></div></div>
-    <div class="nav-label">พื้นที่เรียนรู้</div>
-    <button class="nav-item active" data-view="practice"><span class="nav-icon">⌘</span>ฝึกทำโจทย์<span class="nav-count">6</span></button>
-    <button class="nav-item" data-view="lessons">อ่านเนื้อหาแยกบท</button>
+    <div class="nav-label">เรียนและทบทวน</div>
+    <button class="nav-item active" data-view="home">หน้าหลัก</button>
+    <button class="nav-item" data-view="lessons">อ่านทฤษฎีแยกบท</button>
     <button class="nav-item" data-view="theory">ทฤษฎี 60 ข้อ · TH/ENG</button>
-    <button class="nav-item" data-view="exam-doc">โจทย์ .md</button>
-    <button class="nav-item" data-view="solutions">เฉลยครบทุกไฟล์</button>
-    <button class="nav-item" data-view="history"><span class="nav-icon">◷</span>ประวัติการฝึก</button>
-    <button class="nav-item" data-view="review"><span class="nav-icon">▤</span>ทบทวนก่อนสอบ</button>
-    <div class="sidebar-separator"></div>
-    <div class="nav-label">แผนการฝึก</div>
-    <nav id="task-nav" aria-label="หัวข้อโจทย์"></nav>
+    <button class="nav-item" data-view="review">ทบทวนเร็ว</button>
+    <div class="nav-label">ฝึกปฏิบัติ</div>
+    <button class="nav-item" data-view="practice">เขียน API และตรวจเทส</button>
+    <button class="nav-item" data-view="exam-doc">ใบงานปฏิบัติ .md</button>
+    <button class="nav-item" data-view="solutions">เฉลยปฏิบัติ</button>
+    <div class="nav-label">ความคืบหน้า</div>
+    <button class="nav-item" data-view="history">ผลการฝึกในเครื่องนี้</button>
+    <div id="practice-shortcuts" hidden><div class="nav-label">ข้อปฏิบัติ</div><nav id="task-nav" aria-label="หัวข้อโจทย์"></nav></div>
     <div class="sidebar-bottom"><button id="help" class="sidebar-help">วิธีใช้งานและขอบเขตระบบ</button></div>
   </aside>
   <div class="app-shell">
     <header class="topbar"><div class="top-left"><button id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="true"><span aria-hidden="true">☰</span> <span id="menu-label">ซ่อนเมนู</span></button><div class="breadcrumb"><span>INT161</span><span class="crumb-slash">/</span><strong>Backend Practice Lab</strong></div></div><div class="top-actions"><span id="save-state" role="status">บันทึกอัตโนมัติในเครื่อง</span><button id="help-top" type="button" class="button secondary help-button" aria-haspopup="dialog" aria-controls="dialog">วิธีใช้</button><button id="export" class="button small secondary">ส่งออกโปรเจกต์</button></div></header>
-    <main id="main">
+    <main id="main" tabindex="-1">
+      <section id="home-view" class="content-view hidden"><div id="home-content"></div></section>
       <div id="practice-view">
         <section class="overview" aria-label="ภาพรวมชุดฝึก"><div class="exam-card"><span class="exam-emblem">{ API }</span><div><span class="card-overline">INT161 / ชุดฝึกมิดเทอม</span><h1>World Countries &amp; Cities</h1><p>ฝึกสร้าง API ประเทศและเมือง · 6 ข้อ · 110 คะแนน</p></div></div><div class="metric"><span class="metric-icon">◷</span><strong id="timer">120:00</strong><small id="timer-label">เวลาจำลองสอบ</small></div><div class="metric"><span class="metric-icon">✓</span><strong id="overview-passed">0 / 11</strong><small>เทสเดิมที่ผ่านล่าสุด</small></div></section>
         <section class="workspace-header"><div class="mode-tabs" role="group" aria-label="โหมดฝึก"><button class="selected" data-mode="guided">ฝึกทีละข้อ</button><button data-mode="exam">จำลองสอบ</button><button data-mode="debug">ฝึกแก้บั๊ก</button></div><div class="workspace-tools"><button id="timer-toggle" class="text-button">เริ่มจับเวลา</button><button id="reset" class="text-button danger">เริ่มชุดนี้ใหม่</button></div></section>
@@ -55,7 +57,7 @@
         <div class="answer-selectors"><label>หัวข้อ<select id="answer-task" aria-label="เลือกข้อที่ต้องการดูเฉลย"></select></label><label>ไฟล์<select id="answer-file" aria-label="เลือกไฟล์เฉลย"></select></label></div>
         <p id="answer-purpose"></p><pre id="answer-code" tabindex="0" aria-label="โค้ดเฉลย"></pre>
       </section>
-      <section id="history-view" class="hidden content-view"><div class="section-title"><div><h2>ประวัติการฝึก</h2></div><button id="clear-history" class="button secondary">ล้างประวัติ</button></div><p class="muted">บันทึกเฉพาะเบราว์เซอร์นี้ เก็บล่าสุด 30 ครั้ง</p><div id="history-content"></div></section>
+      <section id="history-view" class="hidden content-view"><div class="section-title"><div><h2>ผลการฝึกในเครื่องนี้</h2></div><button id="clear-history" class="button secondary">ล้างประวัติปฏิบัติ</button></div><p class="muted">ข้อมูลเก็บในเบราว์เซอร์นี้ คนที่ใช้โปรไฟล์เดียวกันจะเห็นข้อมูลชุดเดียวกัน · ประวัติปฏิบัติเก็บล่าสุด 30 ครั้ง</p><div id="history-content"></div></section>
       <section id="review-view" class="hidden content-view"><div class="section-title"><div><h2>ทบทวนก่อนสอบ</h2></div></div><div id="review-content"></div></section>
     </main>
     <footer class="site-footer"><span>INT161 Backend Lab</span><span>ฝึกจากรูปแบบมิดเทอม · เนื้อหาทบทวน Module 3</span></footer>

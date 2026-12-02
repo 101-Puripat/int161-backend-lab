@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {theoryQuestions} from '../src/content/theory-questions.mjs';
-import {theoryScore, restoreTheoryAttempt} from '../src/theory-exam.mjs';
+import {theoryScore, restoreTheoryAttempt, filterTheoryQuestions} from '../src/theory-exam.mjs';
 import {chapters} from '../src/content/lessons.mjs';
+import {searchReading} from '../src/lessons.mjs';
 
 test('theory exam supplies 60 unique bilingual questions, four options and explanations', () => {
   assert.equal(theoryQuestions.length, 60);
@@ -56,15 +57,36 @@ test('legacy submitted attempts retain reviewed answers and unfinished attempts 
   assert.deepEqual(restoreTheoryAttempt({checked:{10:true}}).checked, {});
 });
 
-test('reading material includes six chapters and 24 complete topics', () => {
+test('reading material puts practice last and includes theory sections from the supplied files', () => {
   assert.equal(chapters.length, 6);
-  assert.equal(chapters.reduce((total,chapter)=>total+chapter.topics.length,0),24);
+  assert.equal(chapters.at(-1).id, 'midterm');
+  assert.equal(chapters.filter(chapter => chapter.kind === 'theory').length, 5);
+  assert.equal(chapters.reduce((total,chapter)=>total+chapter.topics.length,0),53);
   assert.equal(new Set(chapters.map(chapter=>chapter.id)).size,6);
   for (const chapter of chapters) {
     assert.equal(new Set(chapter.topics.map(topic=>topic.id)).size, chapter.topics.length);
     for (const topic of chapter.topics) {
-      for (const field of ['title','summary','code','output','remember']) assert(topic[field].trim());
-      assert(topic.points.length >= 3);
+      for (const field of ['title','summary','remember']) assert(topic[field].trim());
+      assert(topic.points.length >= 3 || (topic.sections || []).length > 0);
+      assert(chapter.sources.length > 0);
     }
   }
+});
+
+test('reading search finds concepts inside text and comparison tables', () => {
+  assert(searchReading('RBAC').some(item=>item.topic.id==='authorization-models'));
+  assert(searchReading('PKCE').some(item=>item.topic.id==='pkce'));
+  assert(searchReading('deepPartial').some(item=>item.topic.id==='metadata-version'));
+  assert(searchReading('skipDuplicates').some(item=>item.topic.id==='bulk-crud'));
+  assert.deepEqual(searchReading(''),[]);
+});
+
+test('chapter question filtering and wrong-answer review preserve drafts and global question IDs', () => {
+  const question=theoryQuestions.find(item=>item.topic==='jwt');
+  const other=theoryQuestions.find(item=>item.topic==='prisma');
+  const answers={[question.id]:(question.answer+1)%4,[other.id]:(other.answer+1)%4};
+  const checked={[question.id]:true};
+  assert.equal(filterTheoryQuestions('jwt',answers,checked).length,12);
+  assert.deepEqual(filterTheoryQuestions('all',answers,checked,true).map(item=>item.id),[question.id]);
+  assert.equal(filterTheoryQuestions('prisma',answers,checked,true).length,0);
 });

@@ -17,6 +17,12 @@ const labels = {
   }
 };
 const storageKey = 'int161-theory-v1';
+export function filterTheoryQuestions(topic, answers, checked, wrongOnly = false) {
+  return theoryQuestions.filter(question =>
+    (topic === 'all' || question.topic === topic) &&
+    (!wrongOnly || checked[question.id] === true && answers[question.id] !== question.answer)
+  );
+}
 const escape = value => String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 export function theoryScore(answers, checked) {
   return theoryQuestions.reduce((total, question) => {
@@ -39,13 +45,15 @@ export function restoreTheoryAttempt(previous) {
   return {answers, checked};
 }
 
-export function setupTheoryExam(confirm) {
+export function setupTheoryExam(confirm, openReading) {
   const container = document.querySelector('#theory-content');
   let previous;
   try { previous = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch {}
   const {answers, checked} = restoreTheoryAttempt(previous);
   let index = Number.isInteger(previous?.index) && previous.index>=0 && previous.index<60 ? previous.index : 0;
   let language = previous?.language==='en'?'en':'th';
+  let topicFilter = 'all';
+  let wrongOnly = false;
   function save() {
     try {localStorage.setItem(storageKey,JSON.stringify({version:2,answers,checked,index,language}));} catch {}
   }
@@ -65,6 +73,13 @@ export function setupTheoryExam(confirm) {
     });
   }
   function render() {
+    let visible = filterTheoryQuestions(topicFilter, answers, checked, wrongOnly);
+    if (!visible.length) {
+      wrongOnly = false;
+      visible = filterTheoryQuestions(topicFilter, answers, checked);
+    }
+    if (!visible.some(question => question.id === index + 1)) index = visible[0].id - 1;
+    const position = visible.findIndex(question => question.id === index + 1);
     const text=labels[language], question=theoryQuestions[index];
     const answerStatus=status(question);
     const submitted = checked[question.id] === true;
@@ -72,15 +87,20 @@ export function setupTheoryExam(confirm) {
     container.innerHTML=`
       <div class="theory-header"><div><h2>${text.title}</h2><p>${text.intro}</p></div><div class="language-switch" role="group" aria-label="Language"><button type="button" data-language="th" aria-pressed="${language==='th'}">TH</button><button type="button" data-language="en" aria-pressed="${language==='en'}">ENG</button></div></div>
       <div class="theory-status"><strong id="theory-progress"></strong><span>${Object.keys(checked).length ? text.score+' '+theoryScore(answers,checked)+' / '+Object.keys(checked).length : text.saved}</span><button id="theory-reset" class="text-button">${text.reset}</button></div>
+      <div class="theory-filter-bar">
+        <label>${language==='th'?'เลือกบท':'Topic'}<select id="theory-topic"><option value="all">${language==='th'?'ทุกบท · 60 ข้อ':'All topics · 60 questions'}</option>${Object.entries(text.topics).map(([id,title])=>'<option value="'+id+'">'+escape(title)+'</option>').join('')}</select></label>
+        <button id="theory-wrong" class="button secondary" aria-pressed="${wrongOnly}" ${filterTheoryQuestions(topicFilter,answers,checked,true).length?'':'disabled'}>${language==='th'?'ทบทวนข้อที่ผิด':'Review wrong answers'}</button>
+        <button id="theory-read" class="text-button">${language==='th'?'อ่านบทที่เกี่ยวข้อง':'Read this chapter'}</button>
+      </div>
       <div class="theory-layout"><article class="theory-question">
         <div class="theory-question-meta">${text.question} ${index+1} / 60 · ${text.topics[question.topic]}</div>
         <fieldset><legend>${escape(question.question[language])}</legend>
           ${question.options.map((option,number)=>`<label class="theory-option ${submitted&&number===question.answer?'answer-correct':''} ${submitted&&answers[question.id]===number&&number!==question.answer?'answer-wrong':''}"><input type="radio" name="theory-answer" value="${number}" ${answers[question.id]===number?'checked':''} ${submitted?'disabled':''}><span><b>${String.fromCharCode(65+number)}.</b> ${escape(option[language])}</span></label>`).join('')}
         </fieldset>
         ${submitted?`<div id="theory-feedback" class="theory-explanation ${answerStatus}" tabindex="-1" role="status"><strong>${answerStatus==='correct'?text.correct:answerStatus==='unanswered'?text.unanswered:text.wrong}</strong><p>${text.answer} · ${String.fromCharCode(65+question.answer)}. ${escape(question.options[question.answer][language])}</p><h3>${text.explain}</h3><p>${escape(question.explanation[language])}</p></div>`:''}
-        <div class="theory-controls"><button id="theory-prev" class="button secondary" ${index===0?'disabled':''}>${text.previous}</button><button id="theory-next" class="button ${submitted?'primary':'secondary'}" ${index===59?'disabled':''}>${text.next}</button>${!submitted?`<button id="theory-submit" class="button primary" ${question.id in answers?'':'disabled'}>${text.submit}</button>`:''}</div>
+        <div class="theory-controls"><button id="theory-prev" class="button secondary" ${position===0?'disabled':''}>${text.previous}</button><button id="theory-next" class="button ${submitted?'primary':'secondary'}" ${position===visible.length-1?'disabled':''}>${text.next}</button>${!submitted?`<button id="theory-submit" class="button primary" ${question.id in answers?'':'disabled'}>${text.submit}</button>`:''}</div>
       </article><nav class="theory-question-map" aria-label="${text.title}">
-        ${theoryQuestions.map((question,number)=>`<button type="button" class="question-jump" data-question="${number}">${question.id}</button>`).join('')}
+        ${visible.map(question=>`<button type="button" class="question-jump" data-question="${question.id-1}">${question.id}</button>`).join('')}
       </nav></div>`;
     container.querySelectorAll('[data-language]').forEach(button=>button.onclick=()=>{
       language=button.dataset.language;save();render();
@@ -94,14 +114,14 @@ export function setupTheoryExam(confirm) {
       answers[question.id]=Number(input.value);save();updateProgress();
       container.querySelector('#theory-submit').disabled = false;
     });
-    container.querySelector('#theory-prev').onclick=()=>{index--;save();render();};
-    container.querySelector('#theory-next').onclick=()=>{index++;save();render();};
+    container.querySelector('#theory-prev').onclick=()=>{if(position>0){index=visible[position-1].id-1;save();render();}};
+    container.querySelector('#theory-next').onclick=()=>{if(position<visible.length-1){index=visible[position+1].id-1;save();render();}};
     container.querySelector('#theory-reset').onclick=()=>confirm(text.resetTitle,'<p>'+text.resetText+'</p>',[
       {label:text.cancel},
       {label:text.resetConfirm,primary:true,action:()=>{
         for(const key of Object.keys(answers))delete answers[key];
         for(const key of Object.keys(checked))delete checked[key];
-        index=0;save();render();
+        index=0;wrongOnly=false;save();render();
       }}
     ]);
     const submit=container.querySelector('#theory-submit');
@@ -112,7 +132,26 @@ export function setupTheoryExam(confirm) {
       render();
       container.querySelector('#theory-feedback').focus();
     };
+    const topicSelect = container.querySelector('#theory-topic');
+    topicSelect.value = topicFilter;
+    topicSelect.onchange = () => { topicFilter=topicSelect.value; wrongOnly=false; render(); save(); };
+    container.querySelector('#theory-wrong').onclick = () => { wrongOnly=!wrongOnly; render(); save(); };
+    container.querySelector('#theory-read').onclick = () => openReading?.(question.topic);
     updateProgress();
   }
   render();
+  return {
+    progress:() => ({checked:Object.keys(checked).length, correct:theoryScore(answers,checked), wrong:filterTheoryQuestions('all',answers,checked,true).length}),
+    openTopic(id) {
+      topicFilter = Object.hasOwn(labels.th.topics,id) ? id : 'http';
+      wrongOnly = false;
+      const questions = filterTheoryQuestions(topicFilter,answers,checked);
+      index = (questions.find(question=>!checked[question.id]) || questions[0]).id-1;
+      save();render();
+    },
+    reviewWrong() {
+      if (!filterTheoryQuestions('all',answers,checked,true).length) return false;
+      topicFilter='all';wrongOnly=true;render();save();return true;
+    }
+  };
 }

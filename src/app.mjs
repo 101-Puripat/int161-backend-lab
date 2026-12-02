@@ -3,6 +3,7 @@ import {examFiles} from './content/exam-starter.mjs';
 import {setupExamReader} from './exam-reader.mjs';
 import {setupTheoryExam} from './theory-exam.mjs';
 import {setupLessons} from './lessons.mjs';
+import {setupLearningHub, progressMarkup} from './learning-hub.mjs';
 import {groups} from './engine/grader.mjs';
 import {zipFiles,readZip} from './zip.mjs';
 import {reviewCards} from './review.mjs';
@@ -67,14 +68,28 @@ function renderProblem(){
 }
 function renderMode(){
   $$('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===state.mode));
-  const descriptions={guided:'เริ่มทีละ Endpoint · มีคำใบ้ 3 ระดับ · เก็บความคืบหน้าแยกแต่ละโหมด',exam:'โครงไฟล์จากชุดมิดเทอม · อ่านใบงานจากเมนูโจทย์ .md · ถ้าเคยทำโหมดนี้แล้ว เลือกเริ่มชุดนี้ใหม่เพื่อใช้ไฟล์ตั้งต้นฉบับนี้',debug:'โค้ดชุดนี้มีบั๊กที่จำลองจากงานเดิม ลองรันเทส อ่านผล แล้วไล่แก้ทีละจุด'};
+  const descriptions={guided:'เริ่มทีละ Endpoint · มีคำใบ้ 3 ระดับ · เก็บความคืบหน้าแยกแต่ละโหมด',exam:'โครงไฟล์จากชุดมิดเทอม · อ่านใบงานจากเมนูใบงานปฏิบัติ .md · ถ้าเคยทำโหมดนี้แล้ว เลือกเริ่มชุดนี้ใหม่เพื่อใช้ไฟล์ตั้งต้นฉบับนี้',debug:'โค้ดชุดนี้มีบั๊กที่จำลองจากงานเดิม ลองรันเทส อ่านผล แล้วไล่แก้ทีละจุด'};
   $('#mode-note').textContent=descriptions[state.mode];
   $('#check').textContent=state.mode==='exam'?'✓ ตรวจทุกข้อ':'✓ ตรวจข้อนี้';
   renderNav();renderProblem();
 }
 $$('[data-mode]').forEach(b=>b.onclick=()=>{if(busy)return;saveEditor();state.mode=b.dataset.mode;stopRuntime();results=[];lastSummary=null;renderMode();openFile(currentFile in state.projects[state.mode]?currentFile:'src/app.js',false);renderTests();persist();});
 $$('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
-function showView(next){view=next;for(const v of ['practice','history','review','exam-doc','solutions','theory','lessons'])$('#'+v+'-view').classList.toggle('hidden',v!==next);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===next));if(next==='history')renderHistory();}
+function showView(next, updateHash = true) {
+  const views = ['home','practice','history','review','exam-doc','solutions','theory','lessons'];
+  if (!views.includes(next)) next = 'home';
+  view = next;
+  for (const target of views) $('#' + target + '-view').classList.toggle('hidden', target !== next);
+  $$('[data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === next));
+  $('#practice-shortcuts').hidden = next !== 'practice';
+  if (next === 'history') renderHistory();
+  if (next === 'home') renderHome();
+  if (updateHash && location.hash !== '#' + next) window.history.pushState(null, '', '#' + next);
+}
+function renderHome() {
+  learningHub.render({reading:reading.progress(), theory:theoryExam.progress(), practical:state.history.find(item=>item.group==='all' && item.suite==='original')});
+}
+
 function selectTab(next){tab=next;$$('[data-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.tab===next));for(const t of ['tests','request','console','database'])$('#'+t+'-pane').classList.toggle('hidden',t!==next);if(next==='database'&&booted)refreshDatabase();}
 $$('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 
@@ -145,14 +160,14 @@ function help() {
   modal('วิธีใช้เว็บฝึก INT161', `
     <div class="usage-guide">
       <section>
-        <h3>อ่านเนื้อหาก่อนฝึก</h3><p>เปิดเมนู <strong>“อ่านเนื้อหาแยกบท”</strong> เลือกบท แล้วกดหัวข้อย่อย แต่ละเรื่องมีคำอธิบาย ตัวอย่างโค้ดและจุดที่ควรจำ เว็บจะจำเรื่องที่อ่านล่าสุดไว้ให้</p>
+        <h3>อ่านเนื้อหาก่อนฝึก</h3><p>เปิดเมนู <strong>“อ่านทฤษฎีแยกบท”</strong> เลือกบท แล้วเลือกเรื่องจากช่อง “เลือกเรื่องในบทนี้” แต่ละเรื่องมีคำอธิบาย ตัวอย่างโค้ดและจุดที่ควรจำ เว็บจะจำเรื่องที่อ่านล่าสุดไว้ให้</p>
         <h3>เริ่มฝึกเขียนโค้ด</h3>
         <ol>
           <li><strong>เลือก “ฝึกทีละข้อ”</strong><p>เหมาะสำหรับเริ่มต้น มีคำใบ้ช่วย ถ้าต้องการลองเหมือนวันสอบให้เลือก “จำลองสอบ”</p></li>
-          <li><strong>อ่านเมนู “โจทย์ .md”</strong><p>ดูว่าต้องสร้าง API อะไร รับค่าแบบไหน และต้องส่งคำตอบกลับเป็น JSON แบบใด</p></li>
-          <li><strong>กลับมาที่ “ฝึกทำโจทย์” แล้วเลือกไฟล์</strong><p>กดชื่อไฟล์ใต้โจทย์ หรือใช้ช่อง “เปลี่ยนไฟล์” เหนือช่องเขียนโค้ด จากนั้นแก้โค้ดในช่องด้านขวา</p></li>
+          <li><strong>อ่านเมนู “ใบงานปฏิบัติ .md”</strong><p>ดูว่าต้องสร้าง API อะไร รับค่าแบบไหน และต้องส่งคำตอบกลับเป็น JSON แบบใด</p></li>
+          <li><strong>เปิด “เขียน API และตรวจเทส” แล้วเลือกไฟล์</strong><p>กดชื่อไฟล์ใต้โจทย์ หรือใช้ช่อง “เปลี่ยนไฟล์” เหนือช่องเขียนโค้ด จากนั้นแก้โค้ดในช่องด้านขวา</p></li>
           <li><strong>กด “รันโค้ด” แล้ว “ตรวจข้อนี้”</strong><p>ดูผลในแท็บ “ผลตรวจ” ถ้ายังไม่ผ่าน ให้กดแถวนั้นเพื่อดูสิ่งที่คาดหวัง ผลที่ได้จริง และคำใบ้ ถ้ารันไม่ได้ให้อ่านแท็บ Console</p></li>
-          <li><strong>แก้แล้วตรวจอีกครั้ง</strong><p>เมื่อต้องการตรวจทั้งชุด กด “ตรวจทุกข้อ” หากอยากดูวิธีทำ เปิดเมนู “เฉลยครบทุกไฟล์” ได้เลย</p></li>
+          <li><strong>แก้แล้วตรวจอีกครั้ง</strong><p>เมื่อต้องการตรวจทั้งชุด กด “ตรวจทุกข้อ” หากอยากดูวิธีทำ เปิดเมนู “เฉลยปฏิบัติ” ได้เลย</p></li>
         </ol>
       </section>
       <section>
@@ -193,12 +208,18 @@ function updateTimer(){
 }
 $('#timer-toggle').onclick=()=>{if(state.examEnd){state.examRemaining=Math.max(0,Math.ceil((state.examEnd-Date.now())/1000));state.examEnd=null;}else{if(!state.examRemaining)state.examRemaining=7200;state.examEnd=Date.now()+state.examRemaining*1000;}persist();updateTimer();};
 setInterval(updateTimer,1000);
-function renderHistory(){
-  if(!state.history.length){$('#history-content').innerHTML='<div class="empty-state"><strong>ยังไม่มีประวัติการตรวจ</strong><p>กลับไปลองเขียนโค้ดและกดตรวจเทสครั้งแรกได้เลย</p></div>';return;}
-  $('#history-content').innerHTML='<div class="history-list">'+state.history.map(r=>`<div class="history-item"><span class="test-status">${r.passed===r.total?'✓':'◷'}</span><div><strong>${esc(names[r.mode])} · ${r.group==='all'?'ตรวจทุกข้อ':esc(taskContent[r.group]?.title||r.group)}</strong><div class="history-meta">${new Date(r.time).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})} · ${r.suite==='original'?'เกณฑ์มิดเทอมเดิม':'เกณฑ์ตามข้อกำหนด'}</div></div><span class="history-score">${r.passed}/${r.total}</span></div>`).join('')+'</div>';
+function renderHistory() {
+  const read = reading.progress();
+  const theory = theoryExam.progress();
+  const recent = state.history.length ? '<h3>ผลตรวจปฏิบัติล่าสุด</h3><div class="history-list">'+state.history.map(r=>`<div class="history-item"><span class="test-status">${r.passed===r.total?'✓':'◷'}</span><div><strong>${esc(names[r.mode])} · ${r.group==='all'?'ตรวจทุกข้อ':esc(taskContent[r.group]?.title||r.group)}</strong><div class="history-meta">${new Date(r.time).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})} · ${r.suite==='original'?'เกณฑ์มิดเทอมเดิม':'เกณฑ์ตามข้อกำหนด'}</div></div><span class="history-score">${r.passed}/${r.total}</span></div>`).join('')+'</div>' : '<p class="muted">ยังไม่มีผลตรวจปฏิบัติ เริ่มฝึกแล้วกดตรวจเพื่อเก็บผลได้เลย</p>';
+  $('#history-content').innerHTML = progressMarkup(read,theory) + '<p class="local-results-note">อ่านล่าสุด · '+esc(read.last)+'</p><div class="hub-links"><button id="progress-reading" class="button secondary">อ่านต่อ</button><button id="progress-theory" class="button secondary">ทำทฤษฎีต่อ</button></div>' + recent;
+  $('#progress-reading').onclick=()=>showView('lessons');
+  $('#progress-theory').onclick=()=>showView('theory');
 }
-$('#clear-history').onclick=()=>modal('ล้างประวัติการฝึก?',`<p>ล้างเฉพาะประวัติผลตรวจ โค้ดที่เขียนไว้ยังอยู่</p>`,[{label:'ยกเลิก'},{label:'ล้างประวัติ',primary:true,action:()=>{state.history=[];persist();renderHistory();updateOverview();}}]);
-$('#review-content').innerHTML='<div class="review-grid">'+reviewCards.map(c=>`<article class="review-card"><div class="review-label">${esc(c.tag)}</div><h3>${esc(c.title)}</h3>${c.body}</article>`).join('')+'</div>';
+$('#clear-history').onclick=()=>modal('ล้างประวัติตรวจปฏิบัติในเครื่องนี้?',`<p>ล้างเฉพาะประวัติผลตรวจ โค้ดที่เขียนไว้ยังอยู่</p>`,[{label:'ยกเลิก'},{label:'ล้างประวัติ',primary:true,action:()=>{state.history=[];persist();renderHistory();updateOverview();}}]);
+$('#review-content').innerHTML='<div class="review-grid">'+reviewCards.map(c=>`<article class="review-card"><div class="review-label">${esc(c.tag)}</div><h3>${esc(c.title)}</h3>${c.body}<button class="text-button" data-review-chapter="${c.chapter}">อ่านบทเต็ม</button></article>`).join('')+'</div>';
+
+$$('[data-review-chapter]').forEach(button => button.onclick = () => { showView('lessons'); reading.openChapter(button.dataset.reviewChapter); });
 
 function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 $('#export').onclick=async()=>{
@@ -231,10 +252,21 @@ function importProject(){
 editor.value=state.projects[state.mode][currentFile];renderMode();openFile(currentFile);updateOverview();updateTimer();
 setupNavigation();
 setupExamReader();
-setupTheoryExam(modal);
-setupLessons(() => showView('theory'));
-$('.brand').addEventListener('click', () => showView('practice'));
-if(location.hash==='#history')showView('history');if(location.hash==='#review')showView('review');
-for (const target of ['theory', 'exam-doc', 'solutions', 'lessons']) {
-  if (location.hash === '#' + target) showView(target);
-}
+const theoryExam = setupTheoryExam(modal, id => {
+  showView('lessons');
+  reading.openChapter(id);
+});
+const reading = setupLessons(id => {
+  showView('theory');
+  theoryExam.openTopic(id);
+}, () => showView('practice'));
+const learningHub = setupLearningHub(showView, () => {
+  showView('theory');
+  theoryExam.reviewWrong();
+});
+$('.brand').addEventListener('click', event => { event.preventDefault(); showView('home'); });
+showView(location.hash.slice(1) || 'home', false);
+window.addEventListener('hashchange', () => {
+  const target = location.hash.slice(1);
+  if (target !== 'main' && target !== 'workspace') showView(target || 'home', false);
+});
