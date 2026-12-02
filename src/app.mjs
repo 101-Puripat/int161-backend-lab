@@ -2,6 +2,7 @@ import {starterFiles,solutionFiles,debugFiles,taskContent,fileDescriptions,STUDE
 import {groups} from './engine/grader.mjs';
 import {zipFiles,readZip} from './zip.mjs';
 import {reviewCards} from './review.mjs';
+import {setupNavigation} from './navigation.mjs';
 
 const $=selector=>document.querySelector(selector),$$=selector=>[...document.querySelectorAll(selector)];
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -37,6 +38,10 @@ window.addEventListener('beforeunload',()=>{saveEditor();persist();});
 function openFile(path,save=true){if(save)saveEditor();if(!(path in state.projects[state.mode]))return;currentFile=path;editor.value=state.projects[state.mode][path];$('#current-file').textContent=path;$('#file-purpose').textContent=fileDescriptions[path]||'ไฟล์ JavaScript ของโปรเจกต์';updateLines();renderFiles();}
 function renderFiles(){
   const files=Object.keys(state.projects[state.mode]).filter(p=>p.endsWith('.js'));
+  const picker = $('#file-select');
+  picker.replaceChildren(...files.map(path => new Option(path.replace('src/', ''), path)));
+  picker.value = currentFile;
+  picker.onchange = () => openFile(picker.value);
   $('#file-tree').innerHTML='<div class="tree-label">EXPLORER</div>'+files.map(path=>`<button title="${esc(path)}" class="${path===currentFile?'active':''}" data-file="${esc(path)}"><span>${esc(path.replace('src/',''))}</span></button>`).join('');
   $$('#file-tree [data-file]').forEach(b=>b.onclick=()=>openFile(b.dataset.file));
 }
@@ -175,4 +180,6 @@ function importProject(){
 }
 
 editor.value=state.projects[state.mode][currentFile];renderMode();openFile(currentFile);updateOverview();updateTimer();
+setupNavigation();
+$('.brand').addEventListener('click', () => showView('practice'));
 if(location.hash==='#history')showView('history');if(location.hash==='#review')showView('review');
