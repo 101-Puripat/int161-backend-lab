@@ -1,4 +1,18 @@
 export const STUDENT_ID='68130500000';
+export function normalizeProjectFiles(files) {
+  const folders = ['configs', 'routes', 'services', 'repositories', 'mappers', 'middlewares'];
+  function rename(path) {
+    for (const folder of folders) {
+      path = path.replaceAll('/' + folder + '/', '/' + folder + '-' + STUDENT_ID + '/');
+    }
+    return path;
+  }
+  return Object.fromEntries(Object.entries(files).map(([path, source]) => {
+    const target = rename(path);
+    const content = path.endsWith('.js') ? rename(source) : source;
+    return [target, content];
+  }));
+}
 export const starterFiles={
  'src/app.js':`// INT161 Practice — ใช้รหัสฝึก ไม่ใช่ข้อมูลส่วนตัว
 import express from 'express';
@@ -284,3 +298,19 @@ export const fileDescriptions={
  'src/middlewares/pagination-middleware.js':'อ่าน page/limit แล้วคำนวณ offset',
  'src/middlewares/error-handler.js':'แปลง Error เป็น HTTP Status และ JSON'
 };
+
+// Preserve the numbered-folder convention of the original exam in every mode.
+for (const files of [starterFiles, solutionFiles, debugFiles]) {
+  const normalized = normalizeProjectFiles(files);
+  for (const key of Object.keys(files)) delete files[key];
+  for (const [path, source] of Object.entries(normalized)) {
+    files[path] = path.endsWith('.js') ? '// 68130500000 - INT161 Learner\n' + source : source;
+  }
+  files['student.json'] = JSON.stringify({ studentId: STUDENT_ID, name: 'INT161 Learner', secretKey: '68SK00000' }, null, 2);
+}
+for (const task of Object.values(taskContent)) {
+  task.files = task.files.map(path => Object.keys(normalizeProjectFiles({ [path]: '' }))[0]);
+}
+const descriptions = normalizeProjectFiles(fileDescriptions);
+for (const key of Object.keys(fileDescriptions)) delete fileDescriptions[key];
+Object.assign(fileDescriptions, descriptions);

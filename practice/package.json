@@ -3,11 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/app.js",
     "test": "node tests/test-runner.mjs",
-    "test:strict": "node tests/test-runner.mjs --strict"
+    "test:strict": "node tests/test-runner.mjs --strict",
+    "test:midterm": "node tests/midterm-original.mjs 68130500000"
   },
   "dependencies": {
     "express": "5.2.1",

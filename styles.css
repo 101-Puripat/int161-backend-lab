@@ -130,3 +130,18 @@ select,input,.request-grid textarea {border:1px solid #bdcad9;border-radius:6px;
   .site-footer {flex-wrap:wrap}.workspace-disclosure p {min-width:0}.editor-footer span:last-child {display:none}
 }
 @media(max-width:380px){.breadcrumb {display:none}.mode-tabs button {font-size:13px}.section-title {flex-wrap:wrap}}
+
+.answer-actions,.answer-selectors {display:flex;gap:12px;flex-wrap:wrap}
+.answer-selectors {margin:20px 0 12px}
+.answer-selectors label {display:flex;flex-direction:column;gap:5px;font-size:14px;max-width:100%}
+.answer-selectors select {max-width:100%}
+#answer-purpose {color:var(--secondary);margin-bottom:12px}
+#answer-code {background:#19263b;color:#edf4ff;font:14px/1.85 var(--mono);padding:20px;border-radius:10px;overflow:auto;max-height:70vh;tab-size:2}
+.markdown-document {background:white;border:1px solid var(--line);border-radius:10px;padding:clamp(16px,3vw,36px);margin-top:16px;line-height:1.9;overflow-wrap:anywhere}
+.markdown-document h1 {font-size:26px}.markdown-document h2 {font-size:22px;margin:28px 0 12px}.markdown-document h3 {font-size:19px;margin:20px 0 10px}.markdown-document h4 {font-size:17px;margin:16px 0 10px}
+.markdown-document p {margin:8px 0}.markdown-document blockquote {margin:8px 0;padding:10px 15px;background:#eff5fd;border-left:3px solid var(--blue);font-size:14px}
+.markdown-document pre {background:#19263b;color:#edf4ff;padding:16px;border-radius:7px;overflow:auto;font:13px/1.8 var(--mono);margin:12px 0}
+.markdown-document :not(pre)>code {background:#edf2f8;padding:1px 4px;border-radius:3px;font:13px var(--mono)}
+.markdown-document .table-scroll {max-height:none;margin:12px 0}.markdown-document th,.markdown-document td {white-space:normal;min-width:100px;vertical-align:top}
+.markdown-document hr {border:0;border-top:1px solid var(--line);margin:22px 0}
+@media(max-width:720px){#answer-code{font-size:12px;padding:14px}.answer-actions .button{font-size:13px}.answer-selectors{flex-direction:column}}

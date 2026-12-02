@@ -1,9 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {solutionFiles, fileDescriptions} from '../src/content/projects.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const output=path.join(root,'dist');
+const answer = '# เฉลยอ้างอิง INT161 มิดเทอม\n\nอ่านคู่กับ MIDTERM_EXAM.md ใช้รหัสฝึก 68130500000\n\n' + Object.entries(solutionFiles).map(([file, code]) => '## ' + file + '\n\n' + (fileDescriptions[file] || 'ข้อมูลผู้ฝึก') + '\n\n```' + (file.endsWith('.json') ? 'json' : 'javascript') + '\n' + code + '\n```\n').join('\n');
+await fs.writeFile(path.join(root,'docs','SOLUTION.md'),answer);
 await fs.mkdir(output,{recursive:true});
-for(const item of ['index.html','styles.css','assets','src','data','database','practice'])await fs.cp(path.join(root,item),path.join(output,item),{recursive:true});
+for(const item of ['index.html','styles.css','assets','src','data','database','practice','docs'])await fs.cp(path.join(root,item),path.join(output,item),{recursive:true});
 await fs.writeFile(path.join(output,'.nojekyll'),'');
 console.log('Built GitHub Pages static site in dist/');

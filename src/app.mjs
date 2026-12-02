@@ -1,4 +1,6 @@
-import {starterFiles,solutionFiles,debugFiles,taskContent,fileDescriptions,STUDENT_ID} from './content/projects.mjs';
+import {starterFiles,solutionFiles,debugFiles,taskContent,fileDescriptions,STUDENT_ID,normalizeProjectFiles} from './content/projects.mjs';
+import {examFiles} from './content/exam-starter.mjs';
+import {setupExamReader} from './exam-reader.mjs';
 import {groups} from './engine/grader.mjs';
 import {zipFiles,readZip} from './zip.mjs';
 import {reviewCards} from './review.mjs';
@@ -8,12 +10,12 @@ const $=selector=>document.querySelector(selector),$$=selector=>[...document.que
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pretty=value=>typeof value==='string'?value:JSON.stringify(value,null,2);
 const KEY='int161-backend-lab-v1';
-const bases={guided:starterFiles,exam:starterFiles,debug:debugFiles};
+const bases={guided:starterFiles,exam:examFiles,debug:debugFiles};
 const names={guided:'ฝึกทีละข้อ',exam:'จำลองสอบ',debug:'ฝึกแก้บั๊ก'};
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch{return null;}}
 const saved=load();
 let state={mode:['guided','exam','debug'].includes(saved?.mode)?saved.mode:'guided',task:taskContent[saved?.task]?saved.task:'identity',projects:{},history:Array.isArray(saved?.history)?saved.history.slice(0,30):[],progress:saved?.progress||{},examEnd:Number(saved?.examEnd)||null,examRemaining:Number.isFinite(saved?.examRemaining)?saved.examRemaining:7200};
-for(const mode of Object.keys(bases))state.projects[mode]=saved?.projects?.[mode]&&typeof saved.projects[mode]==='object'?{...bases[mode],...saved.projects[mode]}:{...bases[mode]};
+for(const mode of Object.keys(bases))state.projects[mode]=saved?.projects?.[mode]&&typeof saved.projects[mode]==='object'?normalizeProjectFiles(saved.projects[mode]):{...bases[mode]};
 let currentFile='src/app.js',view='practice',tab='tests',busy=false,worker=null,booted=false,serial=0,pending=new Map(),logs=[],results=[],lastSummary=null,dirty=true,hints={},saveTimeout,toastTimeout,dialogCleanup;
 const editor=$('#editor');
 function toast(text){$('#toast').textContent=text;$('#toast').classList.remove('hidden');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('#toast').classList.add('hidden'),4200);}
@@ -63,14 +65,14 @@ function renderProblem(){
 }
 function renderMode(){
   $$('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===state.mode));
-  const descriptions={guided:'เริ่มทีละ Endpoint · มีคำใบ้ 3 ระดับ · เก็บความคืบหน้าแยกแต่ละโหมด',exam:'จำลองชุดมิดเทอม 120 นาที · ไม่มีคำใบ้ · กดตรวจทั้งหมดเมื่อพร้อม',debug:'โค้ดชุดนี้มีบั๊กที่จำลองจากงานเดิม ลองรันเทส อ่านผล แล้วไล่แก้ทีละจุด'};
+  const descriptions={guided:'เริ่มทีละ Endpoint · มีคำใบ้ 3 ระดับ · เก็บความคืบหน้าแยกแต่ละโหมด',exam:'โครงไฟล์จากชุดมิดเทอม · อ่านใบงานจากเมนูโจทย์ .md · ถ้าเคยทำโหมดนี้แล้ว เลือกเริ่มชุดนี้ใหม่เพื่อใช้ไฟล์ตั้งต้นฉบับนี้',debug:'โค้ดชุดนี้มีบั๊กที่จำลองจากงานเดิม ลองรันเทส อ่านผล แล้วไล่แก้ทีละจุด'};
   $('#mode-note').textContent=descriptions[state.mode];
   $('#check').textContent=state.mode==='exam'?'✓ ตรวจทุกข้อ':'✓ ตรวจข้อนี้';
   renderNav();renderProblem();
 }
 $$('[data-mode]').forEach(b=>b.onclick=()=>{if(busy)return;saveEditor();state.mode=b.dataset.mode;stopRuntime();results=[];lastSummary=null;renderMode();openFile(currentFile in state.projects[state.mode]?currentFile:'src/app.js',false);renderTests();persist();});
 $$('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
-function showView(next){view=next;for(const v of ['practice','history','review'])$('#'+v+'-view').classList.toggle('hidden',v!==next);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===next));if(next==='history')renderHistory();}
+function showView(next){view=next;for(const v of ['practice','history','review','exam-doc','solutions'])$('#'+v+'-view').classList.toggle('hidden',v!==next);$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===next));if(next==='history')renderHistory();}
 function selectTab(next){tab=next;$$('[data-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.tab===next));for(const t of ['tests','request','console','database'])$('#'+t+'-pane').classList.toggle('hidden',t!==next);if(next==='database'&&booted)refreshDatabase();}
 $$('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 
@@ -157,9 +159,9 @@ $('#export').onclick=async()=>{
   saveEditor();persist();setBusy(true);
   try{
     const files={...state.projects[state.mode]};
-    for(const path of ['database/init.sql','practice/package.json','practice/package-lock.json','practice/compose.yaml','practice/.env.example','practice/README.md','practice/tests/test-runner.mjs','src/engine/grader.mjs']){
+    for(const path of ['database/init.sql','practice/package.json','practice/package-lock.json','practice/compose.yaml','practice/.env.example','practice/README.md','practice/tests/test-runner.mjs','practice/tests/midterm-original.mjs','src/engine/grader.mjs','docs/MIDTERM_EXAM.md']){
       const r=await fetch(new URL('../'+path,import.meta.url));if(!r.ok)throw new Error('โหลดไฟล์สำหรับส่งออกไม่สำเร็จ: '+path);
-      const name=path.startsWith('practice/')?path.slice(9):path==='src/engine/grader.mjs'?'tests/grader.mjs':path;files[name]=await r.text();
+      const name=path==='practice/README.md'?'RUN-LOCALLY.md':path==='docs/MIDTERM_EXAM.md'?'README.md':path.startsWith('practice/')?path.slice(9):path==='src/engine/grader.mjs'?'tests/grader.mjs':path;files[name]=await r.text();
     }
     files['lab-workspace.json']=JSON.stringify({version:1,mode:state.mode,files:state.projects[state.mode]},null,2);
     download(zipFiles(files),`int161-${state.mode}-${new Date().toISOString().slice(0,10)}.zip`);toast('ส่งออกโปรเจกต์พร้อมตัวตรวจและฐานข้อมูลแล้ว');
@@ -172,8 +174,9 @@ function importProject(){
       if(raw.files)files=raw.files;
       else if(raw['lab-workspace.json'])files=JSON.parse(raw['lab-workspace.json']).files;
       else{files={};for(const [path,content]of Object.entries(raw)){const start=path.indexOf('src/');if(start>=0&&path.endsWith('.js'))files[path.slice(start)]=content;}}
-      if(!files||typeof files['src/app.js']!=='string')throw new Error('ต้องมีไฟล์ src/app.js ในโปรเจกต์');
-      for(const [path,content]of Object.entries(files))if(!path.startsWith('src/')||path.includes('..')||typeof content!=='string'||content.length>200000)throw new Error('โครงสร้างไฟล์ที่นำเข้าไม่ถูกต้อง');
+      files = normalizeProjectFiles(files || {});
+      if(typeof files['src/app.js']!=='string')throw new Error('ต้องมีไฟล์ src/app.js ในโปรเจกต์');
+      for(const [path,content]of Object.entries(files))if((!path.startsWith('src/') && path!=='student.json')||path.includes('..')||typeof content!=='string'||content.length>200000)throw new Error('โครงสร้างไฟล์ที่นำเข้าไม่ถูกต้อง');
       modal('นำเข้าโปรเจกต์ในโหมดนี้?',`<p>จะนำเข้า ${Object.keys(files).length} ไฟล์แทนโค้ดในโหมด ${esc(names[state.mode])} เทสใช้รหัสฝึก 68130500000 หากโปรเจกต์ใช้รหัสอื่นต้องแก้ prefix ให้ตรง</p>`,[{label:'ยกเลิก'},{label:'นำเข้า',primary:true,action:()=>{stopRuntime();state.projects[state.mode]=files;state.progress[state.mode]={};currentFile='src/app.js';editor.value=files[currentFile];openFile(currentFile);persist();renderNav();toast('นำเข้าโปรเจกต์แล้ว');}}]);
     }catch(error){toast('นำเข้าไม่ได้: '+error.message);}
   };input.click();
@@ -181,5 +184,6 @@ function importProject(){
 
 editor.value=state.projects[state.mode][currentFile];renderMode();openFile(currentFile);updateOverview();updateTimer();
 setupNavigation();
+setupExamReader();
 $('.brand').addEventListener('click', () => showView('practice'));
 if(location.hash==='#history')showView('history');if(location.hash==='#review')showView('review');

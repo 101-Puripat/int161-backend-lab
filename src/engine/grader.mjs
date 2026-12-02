@@ -26,7 +26,7 @@ export async function grade(request,{suite='original',group='all',studentId='681
   const json=r=>{try{return r.json();}catch{throw new CheckError('Response ต้องเป็น JSON','application/json',r.text,'response body');}};
   const errorResponse=r=>{const j=json(r);eq(j.success,false,'success');return j;};
   const cases=[];
-  const add=(id,name,points,hint,file,run)=>cases.push({group:id,name,points,hint,file,run});
+  const add=(id,name,points,hint,file,run)=>cases.push({group:id,name,points,hint,file:file.replace(/\/(configs|routes|services|repositories|mappers|middlewares)\//g, '/$1-68130500000/'),run});
   if(suite==='original') {
     add('identity','Student Identity Endpoint',10,'อ่าน ip และ time จาก req.query แล้วใส่ใน data','src/app.js',async()=>{
       const time='2026-10-20T15:30:00.000Z',r=await send('GET',`/student-info?ip=127.0.0.1&time=${time}`);code(r,200);const j=json(r);check(j.success===undefined||Boolean(j.success),'success ต้องเป็น true',true,j.success);noTime(j);const d=j.data||j;eq(String(d.studentId).trim(),studentId,'studentId');eq(String(d.secretKey).trim(),`68SK${studentId.slice(-5)}`,'secretKey');eq(d.ip,'127.0.0.1','ip');eq(d.time,time,'time');

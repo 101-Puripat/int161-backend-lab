@@ -54,3 +54,5 @@ jobs:
         working-directory: practice-project
       - run: npm run test:strict
         working-directory: practice-project
+      - run: npm run test:midterm
+        working-directory: practice-project

@@ -17,6 +17,8 @@
     <div class="course-chip"><span class="course-icon">161</span><div><strong>INT161</strong><small>Basic Backend Development</small></div></div>
     <div class="nav-label">พื้นที่เรียนรู้</div>
     <button class="nav-item active" data-view="practice"><span class="nav-icon">⌘</span>ฝึกทำโจทย์<span class="nav-count">6</span></button>
+    <button class="nav-item" data-view="exam-doc">โจทย์ .md</button>
+    <button class="nav-item" data-view="solutions">เฉลยครบทุกไฟล์</button>
     <button class="nav-item" data-view="history"><span class="nav-icon">◷</span>ประวัติการฝึก</button>
     <button class="nav-item" data-view="review"><span class="nav-icon">▤</span>ทบทวนก่อนสอบ</button>
     <div class="sidebar-separator"></div>
@@ -38,6 +40,17 @@
         <section class="results-panel"><div class="results-header"><div class="result-tabs" role="group" aria-label="ผลการทำงาน"><button class="selected" data-tab="tests">ผลตรวจ <span id="test-count">0</span></button><button data-tab="request">ลองเรียก API</button><button data-tab="console">Console <span id="log-count">0</span></button><button data-tab="database">ข้อมูลฝึก</button></div><div class="grading-tools"><select id="suite" aria-label="ชุดตรวจ"><option value="original">เกณฑ์ตัวตรวจมิดเทอมเดิม</option><option value="strict">ตรวจครบตามข้อกำหนด</option></select><button id="check-all" class="text-button">ตรวจทุกข้อ</button></div></div><div id="tests-pane" class="result-pane"><div class="empty-state"><span class="empty-icon">✓</span><strong>เขียนโค้ด แล้วลองตรวจข้อแรก</strong><p>ระบบจะแสดงสิ่งที่คาดหวัง ผลที่ได้จริง และคำใบ้เมื่อคุณต้องการ</p></div></div><div id="request-pane" class="result-pane hidden"><div class="request-controls"><select id="request-method" aria-label="HTTP Method"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select><input id="request-url" aria-label="Request URL" value="/api/68130500000/countries?page=1&amp;limit=5"><button id="send-request" class="button primary">ส่ง Request</button></div><div class="request-grid"><label>Request Body (JSON)<textarea id="request-body" spellcheck="false" aria-label="Request Body"></textarea></label><div><div class="response-label">Response <span id="response-status"></span></div><pre id="response-body">ส่ง Request เพื่อดูผลจากโค้ดของคุณ</pre></div></div></div><div id="console-pane" class="result-pane hidden"><pre id="console-output">Console พร้อมแสดงผลเมื่อรันโค้ด</pre></div><div id="database-pane" class="result-pane hidden"><div class="db-toolbar"><span>ข้อมูลจำลองเฉพาะรอบฝึกนี้</span><button id="refresh-db" class="text-button">รีเฟรชข้อมูล</button></div><div id="database-content" class="table-scroll"></div></div></section>
         <footer class="workspace-disclosure"><span class="info-dot">i</span><p>โหมดเว็บรันโค้ด JavaScript จริงผ่าน Express/MySQL2 adapter และฐานข้อมูลจำลองในเบราว์เซอร์ รองรับ SQL พื้นฐานของชุดนี้ <button id="runtime-help">ดูข้อจำกัดและวิธีรัน Node + MySQL จริง</button></p></footer>
       </div>
+      <section id="exam-doc-view" class="hidden content-view">
+        <div class="section-title"><h2>ใบงานมิดเทอม</h2><a class="button secondary" href="./docs/MIDTERM_EXAM.md" download>ดาวน์โหลด .md</a></div>
+        <p class="muted">โครงสร้างและข้อกำหนดจากใบงานที่แนบมา ใช้รหัสฝึก 68130500000</p>
+        <article id="exam-document" class="markdown-document" aria-label="ใบงานข้อสอบ">กำลังโหลดใบงาน…</article>
+      </section>
+      <section id="solutions-view" class="hidden content-view">
+        <div class="section-title"><h2>เฉลยอ้างอิง</h2><div class="answer-actions"><a class="button secondary" href="./docs/SOLUTION.md" download>เฉลย .md</a><button id="download-solution" class="button primary">ดาวน์โหลด ZIP เฉลย</button></div></div>
+        <p class="muted">เลือกข้อและไฟล์เพื่ออ่านวิธีทำ แล้วกลับไปลองเขียนและตรวจด้วยตัวเอง</p>
+        <div class="answer-selectors"><label>หัวข้อ<select id="answer-task" aria-label="เลือกข้อที่ต้องการดูเฉลย"></select></label><label>ไฟล์<select id="answer-file" aria-label="เลือกไฟล์เฉลย"></select></label></div>
+        <p id="answer-purpose"></p><pre id="answer-code" tabindex="0" aria-label="โค้ดเฉลย"></pre>
+      </section>
       <section id="history-view" class="hidden content-view"><div class="section-title"><div><h2>ประวัติการฝึก</h2></div><button id="clear-history" class="button secondary">ล้างประวัติ</button></div><p class="muted">บันทึกเฉพาะเบราว์เซอร์นี้ เก็บล่าสุด 30 ครั้ง</p><div id="history-content"></div></section>
       <section id="review-view" class="hidden content-view"><div class="section-title"><div><h2>ทบทวนก่อนสอบ</h2></div></div><div id="review-content"></div></section>
     </main>
