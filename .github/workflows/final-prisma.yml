@@ -48,6 +48,11 @@ jobs:
           exit 1
       - run: npm test
         working-directory: final-practice
+      - name: Verify independent task grading against real MySQL
+        working-directory: final-practice
+        run: |
+          npm test -- --group=update
+          npm test -- --group=delete
       - run: node scripts/materialize-final.mjs --starter
       - name: Verify starter fails behavioral tests
         run: |
@@ -57,4 +62,4 @@ jobs:
             if curl --fail --silent http://127.0.0.1:3002/api/final/brands; then break; fi
             sleep 1
           done
-          API_BASE=http://127.0.0.1:3002 EXPECT_FAILURE=1 node final-practice/tests/run.mjs
+          API_BASE=http://127.0.0.1:3002 EXPECT_FAILURE=1 node final-starter/tests/run.mjs

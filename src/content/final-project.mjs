@@ -1,13 +1,7 @@
 export const finalPackage={name:'int161-final-practice',version:'1.0.0',private:true,type:'module',engines:{node:'>=22.12'},scripts:{ready:'node scripts/ready.mjs',start:'node src/app.js',test:'node tests/run.mjs',generate:'prisma generate',seed:'node scripts/seed.mjs'},dependencies:{'@prisma/adapter-mariadb':'7.10.1','@prisma/client':'7.10.1',prisma:'7.10.1',express:'5.2.1',mysql2:'3.24.4',mariadb:'3.5.4',zod:'4.6.7'}};
 export const finalSeed={brands:[{id:1,name:'Alpha',country:'TH'},{id:2,name:'Beta',country:'JP'},{id:3,name:'No Products',country:'TH'}],products:Array.from({length:8},(_,i)=>({id:i+1,sku:'LAB-'+String(i+1).padStart(3,'0'),name:['Alpha Phone A','Alpha Phone B','Alpha Tablet','Alpha Phone C','Beta Phone A','Beta Tablet','Beta Phone B','Beta Phone C'][i],brandId:i<4?1:2,price:[100,200,300,400,500,600,700,800][i],stock:i===0?0:10,color:i%2?'White':'Black'}))};
 export const finalEditableFiles=['src/schemas.js','src/service.js','src/errors.js'];
-export const finalTasks=[
- {title:'1. Zod: Params / Query / Body',file:'src/schemas.js',text:'ตรวจ ID, page/limit, filter, create/update และ unknown keys; ใช้ parsed output ตามกฎในใบงาน'},
- {title:'2. Prisma: Filter + Pagination',file:'src/service.js',text:'สร้าง where, skip/take, count ด้วย where เดียวกัน และลำดับ id ASC'},
- {title:'3. Relations และ Detail',file:'src/service.js',text:'โหลด brand ด้วย select/include และจัด price เป็น JSON number; ID ที่ไม่มีคืน 404'},
- {title:'4. Create / Update / Delete',file:'src/service.js',text:'บันทึกจริงผ่าน Prisma ตรวจ brand, SKU ซ้ำ และผลหลัง mutation'},
- {title:'5. Exception Handler',file:'src/errors.js',text:'แปลง Zod/Prisma/JSON errors เป็น contract และไม่เปิดเผยข้อมูลภายใน'}
-];
+export {finalTasks} from './final-tasks.mjs';
 export const finalSolution={
  'src/schemas.js':`import {z} from 'zod';
 const positiveInt=z.coerce.number().int().min(1);

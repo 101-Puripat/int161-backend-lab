@@ -1,6 +1,7 @@
 import {loadProject} from './loader.mjs';
 import {createPrismaSimulator} from './prisma-simulator.mjs';
 import {finalSeed} from '../content/final-project.mjs';
+import {makeFinalFixtures,makeFinalErrorProbe} from './final-test-support.mjs';
 export async function loadFinalProject(files,options={}){
  const simulator=createPrismaSimulator(finalSeed);
  const zodURL=new URL('../../assets/vendor/zod/index.js',import.meta.url).href;
@@ -9,5 +10,6 @@ export async function loadFinalProject(files,options={}){
   '@prisma/client':`export class PrismaClient { constructor(){return globalThis.__int161Runtime.prisma;} }`,
   '@prisma/adapter-mariadb':`export class PrismaMariaDb {constructor(config){this.config=config;}}`
  }});
- return {...runtime,simulator};
+ const {errorHandler}=await runtime.importFile('src/errors.js');
+ return {...runtime,simulator,fixtures:makeFinalFixtures(simulator.prisma),probeError:makeFinalErrorProbe(errorHandler)};
 }

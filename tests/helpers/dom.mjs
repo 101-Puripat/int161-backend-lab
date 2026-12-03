@@ -41,6 +41,6 @@ export function createDomHarness(initial={}) {
   if(hosts[selector])return hosts[selector];
   for(const host of Object.values(hosts)){const found=host.querySelector(selector);if(found)return found;}return null;
  }};
- hosts['#theory-content']=new Element();hosts['#lessons-content']=new Element();
+ hosts['#theory-content']=new Element();hosts['#lessons-content']=new Element();hosts['#final-lab-content']=new Element();
  return {doc,hosts,storage,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}};
 }

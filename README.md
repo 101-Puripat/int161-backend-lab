@@ -105,7 +105,7 @@ ZIP ส่งออกใช้ README.md เป็นโจทย์เต็�
 
 ผลการฝึกในเครื่องนี้รวมจำนวนเรื่องที่ทำเครื่องหมายว่าอ่านแล้ว จำนวนข้อทฤษฎีที่ตรวจและถูก พร้อมประวัติปฏิบัติล่าสุด ข้อมูลเก็บในเบราว์เซอร์นี้ ผู้ที่ใช้โปรไฟล์เดียวกันจะเห็นข้อมูลร่วมกัน การแชร์ลิงก์ไม่ได้ส่งผลการฝึกไปให้คนอื่นโดยอัตโนมัติ
 
-ภาคปฏิบัติที่รันตรวจเว็บยังเป็นชุดมิดเทอม Countries & Cities บทอ่าน Prisma/JWT/Zod อธิบายทฤษฎีและตัวอย่าง Lab ชุดนี้ไม่ได้เพิ่มตัวรัน Prisma หรือ Keycloak Server ลงใน GitHub Pages
+ภาคปฏิบัติบนเว็บมีทั้งชุดไฟนอล Products & Brands (Prisma/Zod simulator) และมิดเทอม Countries & Cities (MySQL2 simulator) ไม่มี Prisma Engine, MySQL หรือ Keycloak Server บน GitHub Pages ใช้ ZIP เพื่อรันฐานข้อมูลจริง
 
 
 ## ชุดไฟนอลล่าสุด
@@ -113,7 +113,8 @@ ZIP ส่งออกใช้ README.md เป็นโจทย์เต็�
 - MCQ 55 ข้อ TH/ENG ใน 3 หมวด: Prisma 22 / Auth 18 / Validation 15 สัดส่วนนี้เพื่อฝึก ไม่ใช่สัดส่วนที่อาจารย์ประกาศ
 - ฝึกทีละข้อพร้อมเฉลย หรือจำลองสอบ Close Book 60 นาทีพร้อมส่งอัตโนมัติ คะแนนสองโหมดแยกกัน
 - เนื้อหาหลักไฟนอลอยู่ด้านบน พื้นฐาน HTTP/MySQL/DTO และมิดเทอมเดิมอยู่กลุ่มเสริม
-- ปฏิบัติใหม่มี Template ฝึก, ใบงาน, code editor, 22 behavioral API tests, เฉลยและ ZIP พร้อม Node/Prisma/MySQL จริง
+- ปฏิบัติไฟนอลใช้แพทเทิร์นใบงานมิดเทอม: สถานการณ์/Schema/Response/โจทย์แยก 6 ข้อ มีตัวอย่าง Request/Response, คำใบ้ 3 ระดับ, รันโค้ด, ตรวจรายข้อ/ทั้งชุด 31 behavioral cases รวม 100 คะแนนฝึก, API client, Console, ข้อมูลฝึก และเฉลยพร้อมแนวคิดรายข้อ
+- ZIP โค้ด/เฉลยพร้อม Node/Prisma/MySQL จริง ตัวตรวจเตรียม fixture ให้ PUT/DELETE แยกจาก POST พร้อมตรวจข้อมูลที่บันทึกและ errorHandler โดยตรง คะแนนและ domain เป็นเกณฑ์ฝึก ไม่ใช่ประกาศข้อสอบจริง
 - วันสอบใช้ Template/version/adapter จากอาจารย์ที่แจกในห้องสอบ เวลาปฏิบัติยังไม่ระบุในประกาศ
 
 Pages CI ติดตั้ง Zod 4.6.7 แล้ว vendor เฉพาะ JS/License เข้า static artifact ก่อนทดสอบและ build ไม่จำลอง Zod ด้วยโค้ดที่เขียนเอง Local browser testing ต้องเตรียม .browser-deps ด้วยคำสั่งเดียวกับ workflow ก่อน ส่วนการทดสอบ Node/Prisma/MySQL จริงใช้ .github/workflows/final-prisma.yml

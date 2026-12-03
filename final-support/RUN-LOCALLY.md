@@ -16,7 +16,11 @@ npm run ready
 npm test
 ```
 
-ตัวตรวจคืนคะแนนตามเทสฝึก ไม่ใช่คะแนนของข้อสอบจริง ตรวจ GET หลัง mutation และ error paths ด้วย ก่อนตรวจซ้ำให้คืน seed ด้วย npm run seed ข้อมูลใน int161_final_lab จะถูกแทนด้วย seed ฝึกเท่านั้น อย่าใช้ฐานข้อมูลนี้เก็บงานอื่น
+ตัวตรวจมี 31 เคส รวม 100 คะแนนฝึก แยก 6 กลุ่ม: list 25 / detail 15 / create 20 / update 15 / delete 10 / validation 15 ไม่ใช่คะแนนของข้อสอบจริง ตรวจทั้ง HTTP, ข้อมูลที่บันทึกในฐานข้อมูล และเรียก errorHandler โดยตรงสำหรับ P2025/P2003/500 มี fixture เตรียมให้ PUT/DELETE โดยไม่ต้องทำ POST ผ่านก่อนและล้าง fixture หลังเคส ก่อนตรวจซ้ำหลังลอง API เองให้คืน seed ด้วย npm run seed ข้อมูลใน int161_final_lab จะถูกแทนด้วย seed ฝึกเท่านั้น อย่าใช้ฐานข้อมูลนี้เก็บงานอื่น
+
+ตรวจเฉพาะข้อ เช่น npm test -- --group=update ใช้ชื่อกลุ่ม list, detail, create, update, delete หรือ validation
+
+ในเว็บเริ่มจากอ่านใบงาน → เริ่มทำข้อ 1 → เลือกข้อ → รันโค้ด → ตรวจข้อนี้/ตรวจทั้งชุด เปิดผลที่ไม่ผ่านเพื่อดู Expected/Actual/Request มีคำใบ้ 3 ระดับและเฉลยพร้อมแนวคิดรายข้อ ชุด ZIP ใช้โจทย์เดียวกันใน FINAL_EXAM.md
 
 แก้ไฟล์ src/schemas.js, src/service.js และ src/errors.js ตาม FINAL_EXAM.md ส่วน src/app.js, src/db.js และ prisma/schema.prisma เป็น Template ฝึกที่เตรียมให้
 

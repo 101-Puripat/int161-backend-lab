@@ -48,13 +48,13 @@ let sequence=0;
 const options={makeUrl:source=>'data:text/javascript;base64,'+Buffer.from(source+'\n// fresh '+sequence++).toString('base64')};
 test('final solution passes all API cases with real Zod and Prisma simulator', {skip:!hasZod},async()=>{
  const runtime=await loadFinalProject(finalProjectFiles(true),options);
- try{const result=await gradeFinal(runtime.request);assert.equal(result.passed,result.total,JSON.stringify(result.results.filter(r=>!r.passed)));assert.equal(result.total,22);}finally{runtime.dispose();}
+ try{const result=await gradeFinal(runtime.request,runtime);assert.equal(result.passed,result.total,JSON.stringify(result.results.filter(r=>!r.passed)));assert.equal(result.total,31);assert.equal(result.score,100);}finally{runtime.dispose();}
 });
 test('final starter fails behavior checks and a missing count filter is detected',{skip:!hasZod},async()=>{
  let runtime=await loadFinalProject(finalProjectFiles(false),options);
- try{assert.equal((await gradeFinal(runtime.request)).passed,0);}finally{runtime.dispose();}
+ try{assert.equal((await gradeFinal(runtime.request,runtime)).passed,0);}finally{runtime.dispose();}
  const files=finalProjectFiles(true);files['src/service.js']=files['src/service.js'].replace('prisma.products.count({where})','prisma.products.count({})');
  runtime=await loadFinalProject(files,options);
- try{const result=await gradeFinal(runtime.request);assert(result.results.some(r=>r.name.includes('matching count')&&!r.passed));}finally{runtime.dispose();}
+ try{const result=await gradeFinal(runtime.request,runtime);assert(result.results.some(r=>r.name.includes('matching count')&&!r.passed));}finally{runtime.dispose();}
 });
 test('CI must prepare the real Zod package before running browser-runtime tests',()=>{if(process.env.CI)assert(hasZod,'Run vendor-zod.mjs before npm test');});

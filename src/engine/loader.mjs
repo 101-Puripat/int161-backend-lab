@@ -48,5 +48,5 @@ export async function loadProject(files,seed,options={}) {
   }
   try {await import(compile('src/app.js'));}
   catch(error) {for(const url of urls)if(url.startsWith('blob:'))URL.revokeObjectURL(url);throw error;}
-  return {...runtime,database,logs,dispose(){for(const url of urls)if(url.startsWith('blob:'))URL.revokeObjectURL(url);delete globalThis[runtimeKey];}};
+  return {...runtime,database,logs,importFile:path=>import(compile(path)),dispose(){for(const url of urls)if(url.startsWith('blob:'))URL.revokeObjectURL(url);delete globalThis[runtimeKey];}};
 }

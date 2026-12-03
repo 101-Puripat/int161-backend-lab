@@ -24,7 +24,7 @@ MCQ 55 Questions: Single Choose เวลา 1 ชั่วโมง Close Book
 - จำลองสอบซ่อนเฉลย บทอ่าน และผลรายบทระหว่างทำ ข้ามข้อได้ รีเฟรชแล้วเวลาต่อเนื่อง ส่งอัตโนมัติเมื่อหมดเวลา ข้อไม่ตอบได้ 0 ส่งแล้วเปิดเฉลยและสรุปได้ การเริ่มรอบใหม่ไม่ล้างผลฝึกทีละข้อ
 - เนื้อหาหลักเรียง Prisma → Filtering/Pagination → Auth → Zod → Exception Handler ส่วน HTTP/MySQL/DTO และมิดเทอมเดิมเป็นพื้นฐานเสริม
 - เพิ่มเรื่อง relation filters some/every/none, empty relations, parent filter กับ nested filter, nested select/include, _count และ stable pagination
-- เพิ่มชุดปฏิบัติ Products & Brands มี Template, ใบงาน .md, editor, เทส, เฉลย และ ZIP สำหรับ Prisma/MySQL จริง
+- ชุดปฏิบัติ Products & Brands ใช้แพทเทิร์นมิดเทอม: ใบงาน .md พร้อมสถานการณ์/Schema/Response แยกโจทย์ 6 ข้อ มี Request/Response, editor, รันโค้ด, ตรวจรายข้อ/ทั้งชุด 31 เคส รวม 100 คะแนนฝึก, คำใบ้ 3 ระดับ และเฉลยพร้อมแนวคิดรายข้อ มี API client/Console/ข้อมูลฝึก และ ZIP สำหรับ Prisma/MySQL จริง PUT/DELETE ตรวจได้ก่อนทำ POST คะแนนเป็นเกณฑ์ฝึกที่ออกแบบขึ้น
 - Authentication อยู่ในทฤษฎี ไม่เพิ่มเป็นข้อบังคับในปฏิบัติใหม่ตามประกาศนี้
 - เวลา 120 นาทีและ Countries & Cities เป็นของชุดทบทวนมิดเทอมเดิมเท่านั้น
 

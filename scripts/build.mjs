@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {solutionFiles, fileDescriptions} from '../src/content/projects.mjs';
+import './write-final-worksheet.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const output=path.join(root,'dist');
 const answer = '# เฉลยอ้างอิง INT161 มิดเทอม\n\nอ่านคู่กับ MIDTERM_EXAM.md ใช้รหัสฝึก 68130500000\n\n' + Object.entries(solutionFiles).map(([file, code]) => '## ' + file + '\n\n' + (fileDescriptions[file] || 'ข้อมูลผู้ฝึก') + '\n\n```' + (file.endsWith('.json') ? 'json' : 'javascript') + '\n' + code + '\n```\n').join('\n');
