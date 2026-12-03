@@ -18,7 +18,7 @@ jobs:
           MYSQL_PASSWORD: practice
         ports: ["3308:3306"]
         options: >-
-          --health-cmd="mysqladmin ping -h localhost -uroot -plab-root"
+          --health-cmd="mysql --protocol=TCP -h127.0.0.1 -uroot -plab-root -e 'SELECT 1'"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=30

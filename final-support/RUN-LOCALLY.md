@@ -8,7 +8,7 @@
 npm run ready
 ```
 
-คำสั่งจะติดตั้ง dependencies ของชุดฝึก, generate Prisma Client, เปิด MySQL ที่ port 3308, สร้าง schema, คืน seed เฉพาะฐานข้อมูล int161_final_lab แล้วเปิด API port 3001
+คำสั่งจะติดตั้ง dependencies ของชุดฝึก, generate Prisma Client, เปิด MySQL ที่ port 3308 และรอจนเชื่อมต่อพร้อม query ได้จริง จากนั้นสร้าง schema, คืน seed เฉพาะฐานข้อมูล int161_final_lab แล้วเปิด API port 3001
 
 เมื่อ Server ทำงานแล้ว เปิด Terminal อีกอัน:
 

@@ -143,7 +143,7 @@ export default defineConfig({schema:'prisma/schema.prisma',datasource:{url:proce
       MYSQL_PASSWORD: practice
     ports: ["3308:3306"]
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-plab-root"]
+      test: ["CMD", "mysql", "--protocol=TCP", "-h127.0.0.1", "-uroot", "-plab-root", "-e", "SELECT 1"]
       interval: 5s
       timeout: 5s
       retries: 30

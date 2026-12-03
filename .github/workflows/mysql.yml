@@ -20,7 +20,7 @@ jobs:
         ports:
           - 3307:3306
         options: >-
-          --health-cmd="mysqladmin ping -h localhost -uroot -ppractice-root"
+          --health-cmd="mysql --protocol=TCP -h127.0.0.1 -uroot -ppractice-root -e 'SELECT 1'"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=30

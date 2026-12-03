@@ -11,7 +11,7 @@ services:
     volumes:
       - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-upractice", "-ppractice"]
+      test: ["CMD", "mysql", "--protocol=TCP", "-h127.0.0.1", "-upractice", "-ppractice", "-e", "SELECT 1"]
       interval: 3s
       timeout: 3s
       retries: 40
