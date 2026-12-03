@@ -15,18 +15,29 @@
   <aside id="sidebar" class="sidebar" aria-label="เมนูหลัก">
     <div class="nav-brand"><a class="brand" href="#home"><span class="brand-mark">{ }</span><span>Backend<span class="brand-light">Lab<span class="brand-dot">.</span></span></span></a><button id="menu-close" type="button" aria-label="ปิดเมนู">×</button></div>
     <div class="course-chip"><span class="course-icon">161</span><div><strong>INT161</strong><small>Basic Backend Development</small></div></div>
-    <div class="nav-label">เรียนและทบทวน</div>
-    <button class="nav-item active" data-view="home">หน้าหลัก</button>
-    <button class="nav-item" data-view="lessons">อ่านทฤษฎีแยกบท</button>
-    <button class="nav-item" data-view="theory">ทฤษฎี 60 ข้อ · TH/ENG</button>
-    <button class="nav-item" data-view="review">ทบทวนเร็ว</button>
-    <div class="nav-label">ฝึกปฏิบัติ</div>
-    <button class="nav-item" data-view="practice">เขียน API และตรวจเทส</button>
-    <button class="nav-item" data-view="exam-doc">ใบงานปฏิบัติ .md</button>
-    <button class="nav-item" data-view="solutions">เฉลยปฏิบัติ</button>
-    <div class="nav-label">ความคืบหน้า</div>
-    <button class="nav-item" data-view="history">ผลการฝึกในเครื่องนี้</button>
-    <div id="practice-shortcuts" hidden><div class="nav-label">ข้อปฏิบัติ</div><nav id="task-nav" aria-label="หัวข้อโจทย์"></nav></div>
+    <nav class="main-navigation" aria-label="ส่วนต่าง ๆ ของเว็บ">
+      <button class="nav-item nav-home active" data-view="home">หน้าหลัก</button>
+      <section class="nav-group" aria-labelledby="nav-study-title">
+        <h2 class="nav-group-title" id="nav-study-title">เนื้อหาเรียน</h2>
+        <button class="nav-item" data-view="lessons">อ่านเนื้อหาแยกบท</button>
+        <button class="nav-item" data-view="review">สรุปทบทวนก่อนสอบ</button>
+      </section>
+      <section class="nav-group" aria-labelledby="nav-theory-title">
+        <h2 class="nav-group-title" id="nav-theory-title">ข้อสอบทฤษฎี</h2>
+        <button class="nav-item" data-view="theory"><span>ทำข้อสอบ 60 ข้อ<small class="nav-item-note">ภาษาไทย / English</small></span></button>
+      </section>
+      <section class="nav-group" aria-labelledby="nav-practice-title">
+        <h2 class="nav-group-title" id="nav-practice-title">ข้อสอบปฏิบัติ</h2>
+        <button class="nav-item" data-view="exam-doc">อ่านโจทย์และข้อกำหนด</button>
+        <button class="nav-item" data-view="practice">เขียนโค้ดและตรวจเทส</button>
+        <button class="nav-item" data-view="solutions">ดูเฉลยปฏิบัติ</button>
+        <div id="practice-shortcuts" hidden><h3 class="practice-shortcut-title">เลือกข้อที่ต้องการฝึก</h3><nav id="task-nav" aria-label="หัวข้อโจทย์"></nav></div>
+      </section>
+      <section class="nav-group" aria-labelledby="nav-progress-title">
+        <h2 class="nav-group-title" id="nav-progress-title">ผลการฝึก</h2>
+        <button class="nav-item" data-view="history">ผลการฝึกในเครื่องนี้</button>
+      </section>
+    </nav>
     <div class="sidebar-bottom"><button id="help" class="sidebar-help">วิธีใช้งานและขอบเขตระบบ</button></div>
   </aside>
   <div class="app-shell">

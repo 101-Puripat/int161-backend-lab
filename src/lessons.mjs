@@ -68,7 +68,7 @@ export function setupLessons(openTheory, openPractice) {
             ${renderSections(topic.sections)}
             <div class="reading-remember"><strong>จำไปตอบข้อสอบ</strong><p>${escape(topic.remember)}</p></div>
             ${topic.check ? `<details class="reading-check"><summary>ลองตอบก่อนดูคำอธิบาย · ${escape(topic.check.question)}</summary><p>${escape(topic.check.answer)}</p></details>` : ''}
-            ${topic.code ? `<details class="reading-code"><summary>ดูตัวอย่างประกอบความเข้าใจ</summary><pre tabindex="0"><code>${escape(topic.code)}</code></pre>${topic.output ? '<p>'+escape(topic.output)+'</p>' : ''}</details>` : ''}
+            ${topic.code ? `<section class="reading-code" aria-label="ตัวอย่างประกอบความเข้าใจ"><h3>ตัวอย่างประกอบความเข้าใจ</h3><pre tabindex="0"><code>${escape(topic.code)}</code></pre>${topic.output ? '<p>'+escape(topic.output)+'</p>' : ''}</section>` : ''}
             <details class="reading-sources"><summary>อ้างอิงจากไฟล์ที่เรียน</summary><ul>${chapter.sources.map(source => '<li>'+escape(source)+'</li>').join('')}</ul>${topic.id==='metadata-version' ? '<p>ตรวจข้อแตกต่างของเวอร์ชันเพิ่มเติมจาก <a href="https://zod.dev/v4/changelog" target="_blank" rel="noopener">Zod Migration Guide</a> และ <a href="https://zod.dev/blog/zod-4-5" target="_blank" rel="noopener">Zod 4.5</a></p>' : ''}</details>
             <button id="reading-complete" class="button secondary" aria-pressed="${completed.has(key)}">${completed.has(key)?'อ่านเรื่องนี้แล้ว ✓':'ทำเครื่องหมายว่าอ่านแล้ว'}</button>
             <div class="reading-controls">
