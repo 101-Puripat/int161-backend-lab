@@ -1,89 +1,38 @@
-# เนื้อหาและวิธีฝึก INT161 Backend Lab
+# คู่มือเนื้อหา INT161 — ขอบเขตไฟนอลล่าสุด
 
-อัปเดต 3 ธันวาคม 2569 จากไฟล์เรื่อง 1–9 ในชุดเรียนที่เพิ่มมา เชื่อมกับเนื้อหา Module 3 เดิม ใช้เฉพาะส่วนที่เกี่ยวข้องกับ Backend/API
+อ้างอิงประกาศล่าสุดจากอาจารย์ที่ผู้ใช้ส่งมา: MCQ **55 ข้อ / 60 นาที / Close Book / Single Choose** และปฏิบัติใช้ Prisma Pagination/Filtering/Relations, Input Validation, Exception Handler พร้อม Template
 
-## อ่านอย่างไร
+ดูประกาศและขอบเขตชุดฝึกใน [FINAL_TOPICS.md](FINAL_TOPICS.md) และใบงานใหม่ใน [FINAL_EXAM.md](FINAL_EXAM.md)
 
-เปิด “อ่านเนื้อหาแยกบท” เลือกบทและเรื่อง หรือค้นคำศัพท์ข้ามบท ตัวอย่างแสดงให้เห็นทันที กดทำเครื่องหมายว่าอ่านแล้วเพื่อเก็บความคืบหน้า เมื่ออ่านจบกด “ฝึกทำทฤษฎี” เพื่อเลือกข้อของบทนั้น แพทเทิร์นมิดเทอมอยู่ล่างสุด
+## หัวข้อหลักบนเว็บ
 
-| ไฟล์ | สิ่งที่นำมาเชื่อม |
-| --- | --- |
-| 2569-01-INT161-Introduction | หน้า 7–16, 20–34: HTTP, SPA/MPA, JSON, Node runtime และโมดูล |
-| 02-INT161-HttpBasics | หน้า 3–15: Event Loop, Native HTTP, Request/Response, URL |
-| 03-INT161-Introduction to REST API | หน้า 4–15: REST constraints, Uniform Interface, Resource และ Layers |
-| 04-INT161-db-conection | หน้า 2–3, 7–20: MySQL2 pool, Promise, SQL parameters และ CRUD |
-| 05-INT161-Express-Framework | หน้า 4–17: Routing, Middleware, Request parser, Response และการแยก Layer |
-| 06-INT161-Error Handling | หน้า 3–15: Error propagation, AppError, Global handler และ Status |
-| 07-INT161-Pagination and DTO | หน้า 2–12, 14–23: LIMIT/OFFSET, validation, Entity/DTO, Mapper และ metadata |
-| Week-08 Practice Exam Simulation | รูปแบบใบงาน Express, CRUD, Summary/Detail DTO และ Pagination |
-| Week-09 Sample exam | เฉพาะ REST semantics, DTO contract, validation/error และแนวตรวจพฤติกรรมที่ใช้ร่วมกัน |
+| บท | ใช้สอบส่วนไหน | เนื้อหาสำคัญ |
+| --- | --- | --- |
+| Prisma | ทฤษฎี + ปฏิบัติ | Model/Client เป็นพื้นฐาน; เน้น findMany, select/include, Relations, some/every/none, _count |
+| Filtering/Pagination | ทฤษฎี + ปฏิบัติ | where, AND/OR/NOT, sort, skip/take, count ด้วยเงื่อนไขเดียวกัน, Offset/Cursor, Boundary Cases |
+| Authentication/Authorization | ทฤษฎี | JWT/Claims/Verify, Keycloak/JWKS, Token lifecycle, Role/Permission/Ownership |
+| Zod/Input Validation | ทฤษฎี + ปฏิบัติ | parse/safeParse, parsed output, Params/Query/Body, Coercion, optional/null/default, strict Object, refine/transform/async |
+| Exception Handler | ปฏิบัติ | Global middleware, ZodError, Prisma error codes, 400/404/409/500, ไม่ส่งข้อมูลภายใน |
 
-ไม่รวมตารางเรียน/การประเมิน/ขั้นตอนขอ license และเครื่องมือเฉพาะ Java/Spring/JPA ไม่เผยแพร่ชื่อและ secret ของผู้สอบในตัวอย่าง Week 8
+บท HTTP, MySQL และ DTO เป็นพื้นฐานประกอบ เก็บให้อ่านได้ในกลุ่มเสริม ส่วนแพทเทิร์นมิดเทอมอยู่ท้ายสุด ไม่รวมเนื้อหาเหล่านี้เป็นหมวด MCQ แยกอีก
 
-บทเดิม Prisma, JWT, Zod และ Prisma Filtering/Sorting/Pagination ยังคงอยู่ แต่ละบทแสดงแหล่งอ้างอิงของตัวเอง
+บทอ่านรวมพื้นฐานเสริมมี 54 เรื่อง และแพทเทิร์นมิดเทอม 5 เรื่อง เดิมมีบางเรื่องซ้ำจึงรวมให้อ่านต่อเนื่องโดยเก็บตาราง ตัวอย่างและคำอธิบายเดิม
 
-## ทฤษฎี 60 ข้อ
+## ไฟล์อ้างอิงเดิมที่ใช้เชื่อม
 
-แนวข้อสอบใหม่เรียบเรียงจากวัตถุประสงค์บทเรียนและตัวอย่างที่ให้มา เป็นการคาดการณ์เพื่อฝึก ไม่ใช่ข้อสอบจริงหรือการรับรองว่าจะออกตามนี้
+- เรื่อง 1–7: เฉพาะ HTTP/Express/Layers, Database, Error Handler, DTO/Pagination ที่ช่วยเข้าใจหัวข้อไฟนอล
+- Week 8–9: ใช้แนวอ่าน API contract, DTO, validation/error โดยไม่ย้าย Spring Boot/JPA มาเป็นงานของชุดฝึกนี้
+- Prisma ORM และ prisma-example: Model, Service, Query schema และ Driver Adapter
+- Auth และ Express-Keycloak-Simple: JWT และการบังคับสิทธิ์
+- Validation, คู่มือ Zod และ prisma-example schemas: Input validation ขณะรันจริง
+- Filtering/Pagination: การสร้าง Query, Count และ Metadata
 
-| หมวด | ข้อ |
-| --- | ---: |
-| HTTP / Node.js / Express / REST | 10 |
-| MySQL / Repository | 6 |
-| Error Handling | 5 |
-| DTO / JSON contract | 4 |
-| Prisma | 9 |
-| JWT / Access control | 10 |
-| Input Validation / Zod | 8 |
-| Filtering / Sorting / Pagination | 8 |
+## ใช้งาน
 
-เลือกคำตอบทีละข้อแล้วกดตรวจเพื่ออ่านเฉลยและเหตุผล เปลี่ยน TH/ENG ได้โดยคำตอบไม่หาย กรองตามบทหรือทบทวนข้อผิด และกดอ่านบทที่เกี่ยวข้องได้ คะแนนคิดเฉพาะข้อที่กดตรวจแล้ว
+อ่าน Topics หลัก → ฝึก 55 ข้อทีละข้อพร้อมเหตุผล → อ่านเรื่องที่เกี่ยวข้องแล้วกลับข้อเดิม → จำลองสอบ Close Book 60 นาที → ฝึก Prisma + Zod + Exception Handler
 
-เมื่อชุดคำถามเปลี่ยน ระบบเก็บคำตอบเดิมเฉพาะกรณีคำถาม ตัวเลือก คำตอบที่ถูก และคำอธิบายตรงกันทั้งชุด หากไม่ตรงจะเริ่มข้อนั้นใหม่ ค่าภาษาและงานปฏิบัติไม่ถูกล้าง
+คะแนนฝึกครั้งแรกแยกจากผลที่ตอบซ้ำ และแยกจากคะแนนจำลองสอบ ไม่ได้ทับกัน หมวด ภาษา ตัวกรอง คำตอบและเส้นตายสอบจำลองจำไว้เมื่อรีเฟรช
 
-## ปฏิบัติยังคงแพทเทิร์นมิดเทอม
+ปฏิบัติใหม่มีใบงาน/โค้ด/เทส/เฉลยในเมนูเดียวกัน ส่วนมิดเทอมเดิมแยกในเมนูทบทวน ปุ่มส่งออก ZIP ของแต่ละชุดเก็บเฉพาะโค้ดปฏิบัติ โหมดเว็บใช้ Zod จริงและ Prisma/Express simulator; ZIP ใช้ Node/Prisma/MySQL จริง ดูขอบเขตในใบงานและวิธีใช้
 
-ใช้ Countries & Cities, รหัสฝึก 68130500000, Express + MySQL2, DTO และข้อกำหนดจากใบงานเดิม ไม่ใช้ Products API หรือ Spring Boot แทนชุดฝึก
-
-จุดต่างที่ต้องรักษา: ไม่มี timestamp, ตรวจ country_code OR name ซ้ำเองเพราะไม่มี UNIQUE, PUT ตามพฤติกรรมตัวตรวจมิดเทอมที่ส่ง field ที่เปลี่ยน และ DELETE 204 ไม่มี Body
-
-เลือกอ่านใบงาน .md ก่อน แล้วฝึก Identity → GET List/Pagination → GET Detail/404 → POST/409 → PUT → DELETE ตรวจได้ทั้งเกณฑ์เดิมและเกณฑ์ตามข้อกำหนด เปิดเฉลยหรือดาวน์โหลด ZIP ได้
-
-โค้ดในบทอ่านเป็นตัวอย่างเพื่อความเข้าใจ ไม่ใช่ทุกตัวอย่างจะรันใน adapter ของเว็บได้ โหมดเว็บรองรับ SQL และ Express เฉพาะขอบเขต Countries ฝึกกับ Node/MySQL จริงได้จาก ZIP ตาม RUN-LOCALLY.md
-
-## จุดที่อธิบายให้ถูกต้องเพิ่มเติมจากตัวอย่างในสไลด์
-
-- ใช้ limit หลังตรวจ/จำกัดค่าแล้วคำนวณ offset ไม่ใช้ pageSize ดิบที่อาจต่างกัน
-- page=2 ต้องมีหน้าก่อนหน้า ตามสูตร hasPrevPage=page>1
-- Array ที่เพิ่ม property ชื่อ totalItems เองจะไม่ส่ง property นั้นผ่าน JSON.stringify(array) ต้องจัด object envelope
-- await เป็นการรอผลของ async function ไม่ได้ทำให้ loop หนักเลิกบล็อก Event Loop
-- mysql2 query(sql, values) ใช้การ format/escape; execute(sql, values) ใช้ server-side prepared statement
-- Express 5 รับ rejection ของ Promise ที่ handler คืนให้อัตโนมัติ; Express 4 ต้องส่ง next(err) หรือ wrapper ส่วน callback ที่แยกออกจาก Promise ยังต้องจัดการเอง
-- แยก Layered System ใน REST ออกจากโครงสร้าง Controller/Service/Repository แม้ทั้งสองแนวคิดเกี่ยวกับการแยกหน้าที่
-
-แหล่งตรวจทานเพิ่มเติม:
-
-- https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop
-- https://sidorares.github.io/node-mysql2/docs/documentation/prepared-statements
-- https://expressjs.com/en/guide/error-handling.html
-- https://www.rfc-editor.org/rfc/rfc9110.html
-
-## ธีมและข้อมูลส่วนตัว
-
-กด “โหมดมืด / โหมดสว่าง” ด้านบนเพื่อสลับ Dark/Light ปุ่มบอกโหมดที่จะเปลี่ยนไป เริ่มต้นตามธีมเครื่องและจำค่าที่เลือกไว้ ทุกหน้ารวมถึงวิธีใช้ใช้ธีมเดียวกัน
-
-ข้อมูลอ่าน คำตอบ โค้ด และผลฝึกเก็บในเบราว์เซอร์นี้ ไม่ sync ข้ามอุปกรณ์ ผู้ใช้โปรไฟล์เดียวกันเห็นข้อมูลร่วมกัน ก่อนเปลี่ยนเครื่องให้ส่งออก ZIP ของโปรเจกต์ที่ต้องการเก็บ
-
-
-## ปรับการใช้งานหลังตรวจเว็บ
-
-บทอ่านรวม 54 เรื่องทฤษฎี + 5 เรื่องแพทเทิร์นมิดเทอม หัวข้อซ้ำรวมเป็นเรื่องเดียวแต่เก็บรายละเอียดเดิม: REST/Constraints, Prisma Schema/Types, Workflow/Config, CRUD/ผลลัพธ์หลายรายการ, JWT โครงสร้าง/Signing, Claims, JWKS/Lifecycle, Validation purpose, optional/default/catch, Query/coercion และ Filtering/Pagination
-
-- มือถือยุบรายการเลือกบทได้ ตัวอย่างยังแสดงทันที และแต่ละบทบอกจำนวนเรื่องที่อ่านแล้ว
-- หัวข้อที่รวมจะนับว่าอ่านครบจากข้อมูลเก่าเมื่ออ่านครบทุกหัวข้อเดิมที่รวมกัน; เรื่องล่าสุดที่ใช้ชื่อเดิมจะพาไปหัวข้อใหม่ให้
-- ทฤษฎีจำหมวด ตัวกรอง ภาษาและตำแหน่งข้อ ปุ่มอ่านเนื้อหาพาไปเรื่องของข้อนั้นโดยตรง และมีปุ่มกลับข้อเดิมแม้รีเฟรชระหว่างอ่าน
-- ตอบผิดแล้วกดลองข้อนี้ใหม่ได้ คะแนนครั้งแรกแยกจากผลทบทวน; ข้อที่เคยผิดยังเปิดทบทวนได้แม้แก้ถูกแล้ว
-- ผลสรุปรายบทอยู่ใต้ข้อสอบ มีคะแนนครั้งแรก ความคืบหน้า จำนวนที่แก้ถูกและเรื่องที่ควรอ่าน; เมื่อครบ 60 ข้อเปิดสรุปให้อัตโนมัติ
-- คะแนนปฏิบัติแยกโหมดฝึก/สอบ/แก้บั๊กและเกณฑ์เดิม ประวัติเก็บเหมือนเดิมแต่ยุบไว้เป็นส่วนรอง
-- ปุ่มส่งออกโค้ด ZIP อยู่หน้าปฏิบัติเท่านั้น สำรองโค้ดของโหมดที่เลือก ไม่รวมคำตอบทฤษฎี/ความคืบหน้าการอ่าน
-- Dark/Light และวิธีใช้ยังเข้าถึงได้จากด้านบนทุกหน้า
+ปุ่ม Dark/Light และวิธีใช้อยู่ด้านบนทุกหน้า ข้อมูลเก็บในเบราว์เซอร์ ผู้ใช้โปรไฟล์เดียวกันเห็นผลร่วมกัน ไม่มีการ sync ข้ามเครื่อง

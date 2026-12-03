@@ -1,3 +1,4 @@
+import {readingFocus} from './exam-config.mjs';
 import {theoryNotes} from './theory-notes.mjs';
 import {foundationNotes,foundationChapters} from './foundation-notes.mjs';
 import {organizeReading} from './reading-organization.mjs';
@@ -186,3 +187,13 @@ for (const chapter of chapters) {
 const practiceChapter = chapters.splice(chapters.findIndex(chapter => chapter.id === 'midterm'), 1)[0];
 chapters.push(practiceChapter);
 export const readingAliases = organizeReading(chapters);
+
+for (const chapter of chapters) chapter.examFocus=readingFocus[chapter.id];
+const priority=['prisma','filtering','jwt','validation','errors','http','database','dto','midterm'];
+chapters.sort((a,b)=>priority.indexOf(a.id)-priority.indexOf(b.id));
+const relations=chapters.find(c=>c.id==='prisma').topics.find(t=>t.id==='relations');
+relations.sections=[...(relations.sections||[]),
+ {heading:'Relation filters: some / every / none และ is / isNot',paragraphs:['ฝั่ง relation หลายรายการใช้ some = อย่างน้อยหนึ่งรายการตรงเงื่อนไข, every = ทุกรายการตรงเงื่อนไข, none = ไม่มีรายการที่ตรง ส่วน relation รายการเดียวใช้ is/isNot ตามชนิดความสัมพันธ์','every ไม่บังคับว่าต้องมีลูก จึงอาจผ่านเมื่อไม่มีลูกเลย หากต้องการทั้งมีลูกและลูกทุกตัวผ่าน ให้เพิ่ม some: {} ร่วมกับ every','where ของ parent เลือกว่าจะคืน parent ใด แต่ไม่กรอง array ลูกที่ include ให้อัตโนมัติ ต้องระบุ where ใน nested relation ถ้าต้องการกรองลูกด้วย']},
+ {heading:'รูปทรงผลลัพธ์และจำนวน relation',paragraphs:['select และ include ใช้พร้อมกันที่ระดับเดียวกันไม่ได้ แต่ใช้ nested select ภายใน relation ได้ เลือก scalar และ relation ใน select เดียวเมื่อต้องจำกัด field ของ parent ด้วย','ใช้ _count: { select: { products: true } } เพื่อขอจำนวน relation โดยไม่โหลดลูกทั้ง array และพิจารณา null/[] ตามความสัมพันธ์เมื่อไม่พบข้อมูล','Pagination ต้องใช้ orderBy ที่กำหนดลำดับแน่นอน หาก field หลักซ้ำ ให้เพิ่ม id เป็น tie-breaker จำนวน total ต้องนับด้วย where เดียวกับรายการ']}
+];
+relations.examples=[...(relations.examples||[{code:relations.code,output:relations.output}]),{code:"const brands = await prisma.brands.findMany({\n  where: { products: { some: {}, every: { price: { gt: 0 } } } },\n  include: { _count: { select: { products: true } } }\n});",output:'เลือกแบรนด์ที่มีสินค้าอย่างน้อยหนึ่งรายการ และสินค้าทุกรายการราคาเกิน 0 พร้อมจำนวนสินค้า'}];

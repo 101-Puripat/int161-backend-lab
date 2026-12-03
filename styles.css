@@ -275,3 +275,19 @@ select,input,.request-grid textarea {border:1px solid var(--line);border-radius:
 @media(max-width:600px){.topic-stats-grid{grid-template-columns:1fr}.reading-return .button{width:100%}.workspace-tools{flex-wrap:wrap}.theory-controls .button{min-height:42px}}
 
 #reading-heading,.theory-question legend{scroll-margin-top:110px}
+
+.exam-mode-switch{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.exam-mode-switch [aria-pressed=true]{background:var(--blue-pale);border-color:var(--blue);color:var(--blue)}
+.exam-lobby{background:var(--surface);border:1px solid var(--line);padding:clamp(18px,3vw,30px);border-radius:10px;max-width:1000px}
+.exam-lobby p{line-height:1.9;margin:14px 0;color:var(--secondary)}
+#theory-exam-clock{font:600 22px var(--mono);color:var(--blue)}
+.reading-group-title{font-size:14px;margin:10px;padding:4px;color:var(--quiet)}
+.reading-background{border-top:1px solid var(--line);padding-top:10px;margin-top:8px;grid-column:1/-1}
+.reading-background summary{cursor:pointer;font-size:14px;color:var(--secondary);padding:8px}
+.reading-background button{width:100%;display:block}
+#midterm-navigation>summary{cursor:pointer;list-style-position:inside}
+.final-task-list{padding:8px}.final-task{display:block;width:100%;text-align:left;padding:12px;border-radius:7px;margin:3px 0}.final-task:hover{background:var(--blue-pale)}.final-task strong{display:block}.final-task span{font-size:13px;color:var(--secondary);display:block;margin-top:6px;line-height:1.8}
+.final-editor,.final-answer-code{width:100%;min-height:420px;background:#142033;color:#edf4ff;border:1px solid var(--line);border-radius:9px;padding:16px;font:14px/1.8 var(--mono);tab-size:2;overflow:auto}
+.final-editor{resize:vertical}.final-answer-code{white-space:pre;min-height:240px;margin-top:16px}
+.final-scope-note{font-size:13px;line-height:1.8;padding:14px;color:var(--secondary)}
+@media(max-width:900px){.reading-group-title{grid-column:1/-1}.final-editor{min-height:350px}}

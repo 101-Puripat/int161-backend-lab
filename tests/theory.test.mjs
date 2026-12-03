@@ -5,9 +5,9 @@ import {theoryScore, restoreTheoryAttempt, filterTheoryQuestions} from '../src/t
 import {chapters} from '../src/content/lessons.mjs';
 import {searchReading} from '../src/lessons.mjs';
 
-test('theory exam supplies 60 unique bilingual questions, four options and explanations', () => {
-  assert.equal(theoryQuestions.length, 60);
-  assert.equal(new Set(theoryQuestions.map(question=>question.id)).size, 60);
+test('theory exam supplies 55 unique bilingual questions, four options and explanations', () => {
+  assert.equal(theoryQuestions.length, 55);
+  assert.equal(new Set(theoryQuestions.map(question=>question.id)).size, 55);
   for (const question of theoryQuestions) {
     assert.equal(question.options.length, 4);
     assert(question.answer >= 0 && question.answer < 4);
@@ -18,7 +18,7 @@ test('theory exam supplies 60 unique bilingual questions, four options and expla
       assert.equal(new Set(question.options.map(option=>option[language])).size, 4);
     }
   }
-  for (const [topic,count] of Object.entries({http:10,database:6,errors:5,dto:4,prisma:9,jwt:10,validation:8,filtering:8})) {
+  for (const [topic,count] of Object.entries({prisma:22,jwt:18,validation:15})) {
     assert.equal(theoryQuestions.filter(question=>question.topic===topic).length,count);
     assert(theoryTopics[topic].th && theoryTopics[topic].en);
     assert(chapters.some(chapter=>chapter.id===topic));
@@ -28,10 +28,10 @@ test('theory exam supplies 60 unique bilingual questions, four options and expla
 test('theory grading handles complete, incomplete and wrong submissions', () => {
   const correct = Object.fromEntries(theoryQuestions.map(question=>[question.id, question.answer]));
   const wrong = Object.fromEntries(theoryQuestions.map(question=>[question.id, (question.answer+1)%4]));
-  const half = Object.fromEntries(theoryQuestions.slice(0,30).map(question=>[question.id, question.answer]));
-  assert.equal(theoryScore(correct), 60);
+  const half = Object.fromEntries(theoryQuestions.slice(0,27).map(question=>[question.id, question.answer]));
+  assert.equal(theoryScore(correct), 55);
   assert.equal(theoryScore(wrong), 0);
-  assert.equal(theoryScore(half), 30);
+  assert.equal(theoryScore(half), 27);
   assert.equal(theoryScore({}), 0);
 });
 
@@ -52,12 +52,12 @@ test('checking one question grades only that question while keeping other choice
 test('legacy answers follow identical questions when reordered and changed questions start fresh', () => {
   const answers=Object.fromEntries(legacyTheoryQuestions.map(q=>[q.id,q.answer]));
   const restored=restoreTheoryAttempt({answers,submitted:true});
-  assert.equal(Object.keys(restored.answers).length,41);
-  assert.equal(theoryScore(restored.answers,restored.checked),41);
-  const dto=theoryQuestions.find(q=>q.question.th===legacyTheoryQuestions[8].question.th);
+  assert.equal(Object.keys(restored.answers).length,30);
+  assert.equal(theoryScore(restored.answers,restored.checked),30);
+  const dto=theoryQuestions.find(q=>q.question.th===legacyTheoryQuestions[19].question.th);
   assert.equal(restored.answers[dto.id],dto.answer);
   assert.equal(restored.checked[dto.id],true);
-  assert(!Object.hasOwn(restored.answers,theoryQuestions.find(q=>q.topic==='database').id));
+  assert(Object.keys(restored.answers).length<theoryQuestions.length);
   assert.deepEqual(restoreTheoryAttempt({answers,submitted:false}).checked,{});
   assert.deepEqual(restoreTheoryAttempt({checked:{10:true}}).checked, {});
 });
@@ -103,7 +103,7 @@ test('chapter question filtering and wrong-answer review preserve drafts and glo
   const other=theoryQuestions.find(item=>item.topic==='prisma');
   const answers={[question.id]:(question.answer+1)%4,[other.id]:(other.answer+1)%4};
   const checked={[question.id]:true};
-  assert.equal(filterTheoryQuestions('jwt',answers,checked).length,10);
+  assert.equal(filterTheoryQuestions('jwt',answers,checked).length,18);
   assert.deepEqual(filterTheoryQuestions('all',answers,checked,true).map(item=>item.id),[question.id]);
   assert.equal(filterTheoryQuestions('prisma',answers,checked,true).length,0);
 });

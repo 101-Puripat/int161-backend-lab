@@ -16,7 +16,7 @@ export async function loadProject(files,seed,options={}) {
   const runtime=createExpressRuntime(log),database=createTrainingDatabase(seed);
   // Modules in this worker have no access to the editor or its localStorage.
   const runtimeKey='__int161Runtime';
-  globalThis[runtimeKey]={express:runtime.express,mysql:{createPool:()=>database.pool,createConnection:async()=>database.pool},statuses,log};
+  globalThis[runtimeKey]={express:runtime.express,mysql:{createPool:()=>database.pool,createConnection:async()=>database.pool},statuses,log,...options.extras};
   const makeUrl=options.makeUrl || (source=>URL.createObjectURL(new Blob([source],{type:'text/javascript'})));
   const urls=[],cache=new Map(),building=new Set();
   const make=source=>{const url=makeUrl(source);urls.push(url);return url;};
@@ -26,6 +26,7 @@ export async function loadProject(files,seed,options={}) {
     'http-status':make(`const s=globalThis.${runtimeKey}.statuses;export default s;export {s as status};`),
     'dotenv/config':make('export {};')
   };
+  for(const [name,source] of Object.entries(options.externals||{}))externals[name]=make(source);
   function compile(path) {
     if(cache.has(path))return cache.get(path);
     if(building.has(path))throw new Error('Circular imports ยังไม่รองรับในโหมดเบราว์เซอร์');

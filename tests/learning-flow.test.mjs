@@ -23,12 +23,12 @@ test('retrying wrong questions preserves the first score and records review succ
  const original=s.answers[q.id];
  assert.equal(chooseTheoryAnswer(s,q.id,q.answer),false);
  assert(beginTheoryRetry(s,q.id));assert(chooseTheoryAnswer(s,q.id,q.answer));
- assert.equal(theoryTopicStats(s).find(t=>t.id==='database').corrected,0);
+ assert.equal(theoryTopicStats(s).find(t=>t.id==='prisma').corrected,0);
  assert(checkTheoryAnswer(s,q.id));
  assert.equal(s.answers[q.id],original);assert.equal(theoryScore(s.answers,s.checked),0);
- const stats=theoryTopicStats(s).find(t=>t.id==='database');
- assert.deepEqual([stats.total,stats.checked,stats.correct,stats.wrong,stats.corrected],[6,1,0,1,1]);
- assert.deepEqual(filterTheoryQuestions('database',s.answers,s.checked,true).map(q=>q.id),[q.id]);
+ const stats=theoryTopicStats(s).find(t=>t.id==='prisma');
+ assert.deepEqual([stats.total,stats.checked,stats.correct,stats.wrong,stats.corrected],[22,1,0,1,1]);
+ assert.deepEqual(filterTheoryQuestions('prisma',s.answers,s.checked,true).map(q=>q.id),[q.id]);
  const fresh=restoreTheorySession(serializeTheorySession(s));
  assert.equal(fresh.retries[q.id].answer,q.answer);assert.equal(fresh.retries[q.id].checked,true);
  assert.equal(theoryScore(fresh.answers,fresh.checked),0);
@@ -37,19 +37,19 @@ test('retrying wrong questions preserves the first score and records review succ
 test('filters, language, a retry draft and the exact reading return survive reload',()=>{
  const s=restoreTheorySession(null),q=theoryQuestions[11];
  chooseTheoryAnswer(s,q.id,(q.answer+1)%4);checkTheoryAnswer(s,q.id);beginTheoryRetry(s,q.id);
- s.index=q.id-1;s.topicFilter='database';s.wrongOnly=true;s.language='en';
+ s.index=q.id-1;s.topicFilter='prisma';s.wrongOnly=true;s.language='en';
  rememberTheoryReading(s);
  const restored=restoreTheorySession(serializeTheorySession(s));
- assert.equal(restored.language,'en');assert.equal(restored.topicFilter,'database');assert.equal(restored.wrongOnly,true);
+ assert.equal(restored.language,'en');assert.equal(restored.topicFilter,'prisma');assert.equal(restored.wrongOnly,true);
  assert.equal(restored.retries[q.id].checked,false);assert(!('answer' in restored.retries[q.id]));
  restored.index=0;assert(resumeTheoryReading(restored));assert.equal(restored.index,q.id-1);
- assert.equal(restored.readingReturn,null);assert.equal(restored.topicFilter,'database');assert(restored.wrongOnly);
+ assert.equal(restored.readingReturn,null);assert.equal(restored.topicFilter,'prisma');assert(restored.wrongOnly);
 });
 
 test('every question links to an existing relevant reading section after lesson merging',()=>{
- for(const q of theoryQuestions){const target=questionReading(q.id);assert.equal(target.chapterId,q.topic);assert(chapters.find(c=>c.id===q.topic).topics.some(t=>t.id===target.topicId));}
- assert.equal(questionReading(12).topicId,'parameters');
- assert.equal(questionReading(40).topicId,'claims');
+ for(const q of theoryQuestions){const target=questionReading(q.id);assert.equal(target.chapterId,q.reading.chapterId);assert(chapters.find(c=>c.id===q.reading.chapterId).topics.some(t=>t.id===target.topicId));}
+ assert.equal(questionReading(12).topicId,'relations');
+ assert.equal(questionReading(theoryQuestions.find(q=>q.question.th.startsWith('exp ใน JWT')).id).topicId,'claims');
 });
 
 test('merged reading preserves old locations and does not mark unread merged sections as complete',()=>{
@@ -68,7 +68,7 @@ test('merged reading preserves old locations and does not mark unread merged sec
 
 test('recommended reading from another topic returns to a filter that contains that question',()=>{
  const s=restoreTheorySession(null),q=theoryQuestions.find(q=>q.topic==='jwt');
- s.topicFilter='database';s.wrongOnly=true;
+ s.topicFilter='prisma';s.wrongOnly=true;
  rememberTheoryReading(s,q.id);assert(resumeTheoryReading(s));
  assert.equal(s.topicFilter,'jwt');assert.equal(s.wrongOnly,false);
  assert(filterTheoryQuestions(s.topicFilter,s.answers,s.checked,s.wrongOnly).some(item=>item.id===q.id));

@@ -1,3 +1,4 @@
+import {setupFinalLab} from './final-lab.mjs';
 import {starterFiles,solutionFiles,debugFiles,taskContent,fileDescriptions,STUDENT_ID,normalizeProjectFiles} from './content/projects.mjs';
 import {examFiles} from './content/exam-starter.mjs';
 import {setupExamReader} from './exam-reader.mjs';
@@ -78,21 +79,25 @@ function renderMode(){
 $$('[data-mode]').forEach(b=>b.onclick=()=>{if(busy)return;saveEditor();state.mode=b.dataset.mode;stopRuntime();results=[];lastSummary=null;renderMode();openFile(currentFile in state.projects[state.mode]?currentFile:'src/app.js',false);renderTests();updateOverview();persist();});
 $$('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 function showView(next, updateHash = true) {
-  const views = ['home','practice','history','review','exam-doc','solutions','theory','lessons'];
+  const views = ['home','final-lab','practice','history','review','exam-doc','solutions','theory','lessons'];
   if (!views.includes(next)) next = 'home';
+  if(next!=='theory'&&theoryExam.isExamRunning()){
+    modal('กำลังจำลองสอบ Close Book','<p>หากออกไปอ่านเนื้อหาหรือเปิดส่วนอื่น ต้องส่งข้อสอบจำลองรอบนี้ก่อน เวลายังคงเดินอยู่</p>',[{label:'กลับไปทำต่อ'},{label:'ส่งข้อสอบและออก',primary:true,action:()=>{theoryExam.finishExam();showView(next,updateHash);}}]);return;
+  }
   view = next;
   for (const target of views) $('#' + target + '-view').classList.toggle('hidden', target !== next);
   $$('[data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === next));
   $('#practice-shortcuts').hidden = next !== 'practice';
   $('#save-state').hidden=next!=='practice';
-  $('#current-section').textContent={home:'หน้าหลัก',lessons:'อ่านเนื้อหา',theory:'ข้อสอบทฤษฎี',practice:'ฝึกปฏิบัติ',history:'ความคืบหน้า',review:'ทบทวนก่อนสอบ','exam-doc':'ใบงานมิดเทอม',solutions:'เฉลยปฏิบัติ'}[next];
+  $('#current-section').textContent={home:'หน้าหลัก',lessons:'อ่านเนื้อหา',theory:'ข้อสอบทฤษฎี',practice:'ฝึกปฏิบัติ',history:'ความคืบหน้า',review:'ทบทวนก่อนสอบ','exam-doc':'ใบงานมิดเทอม',solutions:'เฉลยมิดเทอม','final-lab':'ปฏิบัติไฟนอล'}[next];
+  if(['practice','exam-doc','solutions'].includes(next))$('#midterm-navigation').open=true;
   if (next === 'lessons') reading.refresh();
   if (next === 'history') renderHistory();
   if (next === 'home') renderHome();
   if (updateHash && location.hash !== '#' + next) window.history.pushState(null, '', '#' + next);
 }
 function renderHome() {
-  learningHub.render({reading:reading.progress(), theory:theoryExam.progress(), practical:latestPracticalResult(state.history,state.mode), practicalMode:state.mode});
+  learningHub.render({reading:reading.progress(), theory:theoryExam.progress(), practical:finalLab.progress()});
 }
 
 function selectTab(next){tab=next;$$('[data-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.tab===next));for(const t of ['tests','request','console','database'])$('#'+t+'-pane').classList.toggle('hidden',t!==next);if(next==='database'&&booted)refreshDatabase();}
@@ -160,43 +165,15 @@ function showSolution(){
 }
 $('#reset').onclick=()=>modal('เริ่มชุด '+names[state.mode]+' ใหม่?',`<p>โค้ดในโหมดนี้จะกลับเป็นไฟล์เริ่มต้น ส่วนโหมดอื่นและประวัติยังอยู่ หากต้องการเก็บโค้ดปัจจุบัน ให้ส่งออก ZIP ก่อน</p>`,[{label:'ยกเลิก'},{label:'เริ่มใหม่',primary:true,action:()=>{stopRuntime();state.projects[state.mode]={...bases[state.mode]};state.progress[state.mode]={};editor.value=state.projects[state.mode][currentFile]||'';openFile(currentFile);results=[];lastSummary=null;renderTests();renderNav();persist();toast('เริ่มโหมดนี้ใหม่แล้ว');}}]);
 function help() {
-  const menu = $('#menu-drawer');
-  if (menu.open) menu.close();
-  modal('วิธีใช้เว็บฝึก INT161', `
-    <div class="usage-guide">
-      <section><h3>1. อ่านเนื้อหาให้เข้าใจ</h3>
-        <p>เปิด “อ่านเนื้อหาแยกบท” เลือกบทและเรื่อง หรือใช้ช่องค้นหา บทเรียงจากภาพรวมไปหลักการและตัวอย่าง โค้ดตัวอย่างแสดงทันที กดเปิดเฉลยของคำถามเช็กความเข้าใจและแหล่งอ้างอิงได้</p>
-        <p>บนมือถือกด “เลือกบท” เพื่อเปิด/ยุบรายการบท กด “ทำเครื่องหมายว่าอ่านแล้ว” เพื่อเก็บความคืบหน้าแต่ละบท เว็บจำเรื่องที่อ่านล่าสุดไว้ให้</p>
-        <p>เนื้อหาทฤษฎีจัดใหม่เป็น 54 เรื่องใน 8 บท และแพทเทิร์นมิดเทอม 5 เรื่องท้ายชุด โดยรวมเรื่องซ้ำ เช่น JWT Claims และ optional/nullable ให้อยู่หน้าเดียว เก็บตาราง คำอธิบาย และตัวอย่างเดิมครบ หากหัวข้อที่รวมเคยอ่านไม่ครบทุกส่วน ระบบจะยังไม่ทำเครื่องหมายว่าอ่านครบหัวข้อใหม่นั้น</p>
-      </section>
-      <section><h3>2. ทำทฤษฎีทีละข้อ</h3><ol>
-        <li>เลือกหมวดหรือทำทุกบท เลือก 1 คำตอบ แล้วกด “ตรวจข้อนี้และดูเฉลย” ผลและเหตุผลแสดงทันที คะแนนคิดจากข้อที่ตรวจแล้ว</li>
-        <li>ปุ่ม TH/ENG เปลี่ยนภาษาคำถาม ตัวเลือก และเฉลย คำตอบ หมวด และตัวกรองยังอยู่แม้รีเฟรช</li>
-        <li>ถ้าตอบผิด กด “ลองตอบข้อนี้ใหม่” เพื่อซ่อนเฉลยและลองอีกครั้ง <strong>คะแนนครั้งแรกไม่เปลี่ยน</strong> ผลตอบซ้ำแสดงแยกเป็น “แก้ถูกหลังทบทวน”</li>
-        <li>“ทบทวนข้อที่เคยผิด” แสดงข้อที่ผิดครั้งแรก รวมข้อที่แก้ถูกแล้วเพื่อกลับมาฝึกซ้ำได้ สีเขียว/✓ คือถูกครั้งแรก แดง/× คือเคยผิด และน้ำเงิน/↻ คือแก้ถูกหลังทบทวน</li>
-        <li>“อ่านเรื่องที่เกี่ยวข้อง” ไปยังเรื่องของข้อนั้นโดยตรง แล้วกด “กลับไปข้อ … ที่กำลังทำ” ในหน้าบทอ่าน เพื่อกลับมาข้อเดิมพร้อมหมวดและตัวกรองเดิม</li>
-        <li>เปิด “ผลสรุปรายบท” ใต้ข้อสอบเพื่อดูคะแนนครั้งแรก จำนวนข้อที่ตรวจและที่แก้ถูก พร้อมเรื่องที่ควรทบทวน เมื่อครบ 60 ข้อส่วนนี้จะเปิดให้อัตโนมัติ</li>
-      </ol><p>“เริ่มทั้งชุดใหม่” ล้างคำตอบและผลทบทวนทั้ง 60 ข้อโดยถามยืนยันก่อน ใช้ปุ่มลองตอบข้อนี้ใหม่หากต้องการฝึกแค่ข้อเดียว ชุดนี้เป็นแนวข้อสอบคาดการณ์จากบทเรียน ไม่ใช่ข้อสอบจริง</p></section>
-      <section><h3>3. ฝึกปฏิบัติตามมิดเทอม</h3><ol>
-        <li>เปิด “อ่านโจทย์และข้อกำหนด” ดู Endpoint, input, DTO และ status ตามใบงาน Countries &amp; Cities</li>
-        <li>เข้า “เขียนโค้ดและตรวจเทส” เลือกโหมด ฝึกทีละข้อ / จำลองสอบ / ฝึกแก้บั๊ก แล้วเลือกไฟล์จากรายการหรือช่องเปลี่ยนไฟล์</li>
-        <li>แก้โค้ด กด “รันโค้ด” แล้ว “ตรวจข้อนี้” หรือ “ตรวจทุกข้อ” เปิดแถวเทสเพื่อดู Expected/Actual และคำใบ้ ใช้ Console เมื่อโค้ดรันไม่ได้</li>
-        <li>แท็บ “ลองเรียก API” ใช้เลือก Method, URL และ JSON Body เพื่อดูผลจริงจากโค้ด ส่วน “ข้อมูลฝึก” ใช้ดูข้อมูลจำลอง</li>
-        <li>คะแนนทั้งชุดด้านบนและหน้าหลักแสดงผลล่าสุดของ <strong>โหมดที่กำลังเลือก</strong> แยกจากโหมดอื่น หากยังไม่เคยตรวจทั้งชุดจะแสดง — / 11</li>
-      </ol><p>เปิด “ดูเฉลยปฏิบัติ” เพื่ออ่านทีละไฟล์หรือดาวน์โหลด ZIP เฉลย ปุ่ม “ส่งออกโค้ด ZIP” อยู่หน้าปฏิบัติและส่งออกเฉพาะโค้ดของโหมดที่เลือก พร้อมไฟล์สำหรับรันจริง อ่าน RUN-LOCALLY.md ใน ZIP เพื่อรัน Node/MySQL</p></section>
-      <section><h3>4. ธีม เมนู และข้อมูลที่บันทึก</h3><dl>
-        <dt>โหมดมืด / โหมดสว่าง</dt><dd>กดปุ่มดวงจันทร์/ดวงอาทิตย์ด้านบน ปุ่มบอกโหมดที่จะเปลี่ยนไป ครั้งแรกตามธีมเครื่องแล้วจำค่าที่เลือกไว้ ใช้กับทุกหน้ารวมถึงวิธีใช้</dd>
-        <dt>ซ่อนเมนู / เปิดเมนู</dt><dd>ยุบแถบซ้ายเพื่อเพิ่มพื้นที่อ่านหรือเขียนโค้ด แล้วเปิดกลับได้</dd>
-        <dt>ผลการฝึกในเครื่องนี้</dt><dd>ดูสรุปการอ่านและคะแนน ส่วนประวัติปฏิบัติล่าสุด 30 ครั้งกดเปิดเมื่อต้องการ ล้างประวัติไม่ล้างโค้ด</dd>
-        <dt>นำเข้า ZIP โปรเจกต์</dt><dd>ใช้ปุ่มด้านล่างเพื่อนำโค้ดที่ส่งออกกลับมาในโหมดที่เลือก ระบบถามก่อนแทนโค้ดเดิม</dd>
-      </dl><p class="usage-note">โค้ด คำตอบ และความคืบหน้าเก็บในเบราว์เซอร์นี้ ไม่ sync ข้ามเครื่อง ผู้ใช้โปรไฟล์เดียวกันเห็นข้อมูลร่วมกัน <strong>ZIP สำรองโค้ดปฏิบัติเท่านั้น ไม่รวมคำตอบทฤษฎีหรือความคืบหน้าการอ่าน</strong></p></section>
-      <details class="usage-details"><summary>ขอบเขตชุดฝึกและการรันโค้ด</summary><p>เว็บใช้รหัสฝึก 68130500000 และข้อมูลจำลอง 25 ประเทศ/83 เมือง คืน seed ก่อนตรวจแต่ละรอบ การลองเรียก API ต่อกันใช้ข้อมูลรอบที่กำลังรัน โหมดเว็บรองรับ Express/MySQL2 adapter และ SQL พื้นฐานของโจทย์ ตัวอย่าง Prisma/JWT/Zod และตัวอย่างอื่นในบทอ่านเป็นเนื้อหาเรียน ไม่ได้มี runtime ทุกตัวในเว็บ</p><p>Week 8–9 ใช้เฉพาะหลักที่เชื่อมกัน ภาคปฏิบัติยังยึด Prefix, DTO, PUT, ตรวจรหัสหรือชื่อซ้ำ และ Error Envelope ตามมิดเทอมเดิม ไม่มี timestamp ไม่เปลี่ยนเป็น Spring Boot</p></details>
-      <p><a href="./docs/CONTENT_GUIDE.md" download>ดาวน์โหลดขอบเขตเนื้อหาและแหล่งอ้างอิง .md</a></p>
-    </div>`, [
-      {label:'นำเข้า ZIP โปรเจกต์',action:importProject},
-      {label:'ไปทำทฤษฎี',action:()=>showView('theory')},
-      {label:'เริ่มฝึกเขียนโค้ด',primary:true,action:()=>showView('practice')}
-    ]);
+ const menu=$('#menu-drawer');if(menu.open)menu.close();
+ modal('วิธีใช้ — เตรียมสอบไฟนอล INT161',`<div class="usage-guide">
+ <section><h3>ยึด Topics ล่าสุดของอาจารย์</h3><p>MCQ 55 ข้อ เลือกข้อละหนึ่งคำตอบ เวลา 60 นาที Close Book: Prisma Pagination/Filtering/Relations, Authentication/Authorization และ Input Validation</p><p>ปฏิบัติใช้ Prisma, Input Validation และ Exception Handler มี Template พร้อม Express, MySQL2/Adapter, Prisma และ Zod อาจารย์ยังไม่ได้ระบุเวลาปฏิบัติหรือ Domain/Endpoint ในประกาศนี้ ชุดฝึกไฟนอลบนเว็บจึงเป็นโจทย์ที่ออกแบบตามหัวข้อ ไม่ใช่ข้อสอบจริง</p></section>
+ <section><h3>อ่านตามหัวข้อสอบ</h3><p>เลือก “อ่านเนื้อหาแยกบท” บทหลักไฟนอลอยู่ด้านบน: Prisma, Filtering/Pagination, Auth, Zod และ Exception Handler สำหรับปฏิบัติ ส่วน HTTP, MySQL, DTO และมิดเทอมอยู่กลุ่มพื้นฐานเสริม ใช้ช่องค้นหาเพื่อหาเรื่องข้ามบท ตัวอย่างแสดงทันที กดอ่านแล้วเพื่อเก็บความคืบหน้า</p><p>บนมือถือกด “เลือกบท” เพื่อเปิด/ยุบรายการ หากหัวข้อเดิมถูกรวม การอ่านครบทุกส่วนเดิมจึงนับว่าอ่านครบหัวข้อใหม่ บทอ่านรวมพื้นฐานเสริมมี 54 เรื่องและแพทเทิร์นมิดเทอมท้ายชุด 5 เรื่อง</p></section>
+ <section><h3>ฝึกทีละข้อ — รู้ผลทันที</h3><ol><li>เปิด “ทำข้อสอบ 55 ข้อ” เลือกหมวดหรือทุกหมวด เปลี่ยน TH/ENG ได้ แล้วเลือกคำตอบและกดตรวจ</li><li>ตอบผิดแล้วกด “ลองตอบข้อนี้ใหม่” เพื่อซ่อนเฉลยและตอบซ้ำ คะแนนครั้งแรกแยกจากจำนวนที่แก้ถูกหลังทบทวน</li><li>กดอ่านเรื่องที่เกี่ยวข้องเพื่อไปยังเรื่องของข้อนั้นโดยตรง แล้วกด “กลับไปข้อ … ที่กำลังทำ” ในหน้าบทอ่านเพื่อกลับข้อเดิม</li><li>เปิดผลสรุปรายบทใต้ข้อสอบ มีคะแนนและเรื่องที่ควรทบทวน หมวด ภาษา ตัวกรอง คำตอบและผลทบทวนจำไว้ในเบราว์เซอร์</li></ol><p>ชุดฝึกจัด Prisma 22 / Auth 18 / Validation 15 รวม 55 ข้อ สัดส่วนรายหมวดนี้เราออกแบบสำหรับฝึก อาจารย์ไม่ได้ประกาศสัดส่วนจริง เมื่อชุดคำถามเปลี่ยนจะเก็บคำตอบเฉพาะข้อที่คำถาม ตัวเลือก และเฉลยยังเหมือนเดิม</p></section>
+ <section><h3>จำลองสอบ — 55 ข้อ / 60 นาที</h3><p>กด “จำลองสอบ 55 ข้อ · 60 นาที” แล้วเริ่ม เวลานับต่อแม้รีเฟรชหรือปิดหน้าเว็บ ระหว่างทำจะซ่อนเฉลย ผลรายบท และลิงก์อ่านเนื้อหา หากจะออกไปส่วนอื่นต้องส่งข้อสอบรอบนี้ก่อน</p><p>เลือกข้อละหนึ่งตัวเลือก ข้ามข้อและกลับมาทำได้ กดส่งเมื่อพร้อม หรือระบบส่งอัตโนมัติเมื่อครบเวลา ข้อที่ไม่ตอบได้ 0 ส่งแล้วแก้คำตอบรอบนั้นไม่ได้ จึงเปิดเฉลยและสรุปได้ คะแนนจำลองสอบเก็บแยกจากการฝึกทีละข้อ</p><p>เฉลี่ยประมาณ 65 วินาทีต่อข้อ แผนฝึกแนะนำ: รอบแรก 45 นาที / ทบทวน 12 นาที / ตรวจส่ง 3 นาที การจำลอง Close Book เป็นเครื่องมือฝึกวินัย ไม่ใช่ระบบคุมสอบจริง</p></section>
+ <section><h3>ปฏิบัติไฟนอล — Prisma + Zod</h3><ol><li>เปิดเมนู “Prisma + Zod” อ่านใบงาน Products &amp; Brands ซึ่งระบุทุก Endpoint, Query, Body, Response และ Error contract ของชุดฝึก</li><li>กดเขียนโค้ดและตรวจ แก้ 3 ไฟล์: schemas.js, service.js และ errors.js Template เตรียม Routing, Prisma config, schema/seed ให้แล้ว</li><li>ทำ Zod → Filter/Page/count → Relations → Create/Update/Delete → Exception Handler แล้วกดตรวจเทสชุดฝึก เปิดแถวที่ไม่ผ่านเพื่อดูข้อคาดหวัง</li><li>แท็บเฉลยอ่านโค้ดอ้างอิงทีละไฟล์ได้ ปุ่ม “ส่งออกโค้ด ZIP” เก็บโค้ดที่เขียน ส่วน ZIP เฉลยเป็นโค้ดอ้างอิงพร้อมรัน</li></ol><p>เว็บใช้โค้ด JavaScript และ Zod จริงใน Worker พร้อม Prisma/Express simulator เฉพาะขอบเขตชุดนี้ ไม่ใช่ Prisma Engine/MySQL จริง ดาวน์โหลด ZIP เพื่อทดสอบจริง โดยใช้ Node 24 และ Docker Desktop รัน npm run ready แล้วเปิดอีก Terminal รัน npm test วิธีเต็มอยู่ใน RUN-LOCALLY.md</p><p>Template ฝึกใช้ Prisma 7 + adapter-mariadb เชื่อม MySQL และ MySQL2 สำหรับ seed ตามไฟล์ตัวอย่างเดิม วันสอบใช้ชื่อ adapter/version/import ตาม Template ที่อาจารย์แจกจริง ไม่มีการบังคับทำ Auth ในปฏิบัติชุดใหม่เพราะประกาศระบุหัวข้อนี้เฉพาะ MCQ</p></section>
+ <section><h3>มิดเทอมเดิม / ธีม / ข้อมูลที่เก็บ</h3><p>เมนู “ทบทวนมิดเทอมเดิม” เก็บ Countries &amp; Cities, ใบงาน, เทสและเฉลยเดิม เวลา 120 นาทีเป็นของชุดมิดเทอมนี้เท่านั้น คะแนนเดิมแยกโหมดฝึก/สอบ/แก้บั๊ก</p><p>ปุ่มโหมดมืด/สว่างและวิธีใช้อยู่ด้านบนทุกหน้า ธีมเริ่มตามเครื่องและจำค่าที่เลือกได้ ยุบเมนูซ้ายเพื่อเพิ่มพื้นที่อ่านหรือเขียนโค้ด</p><p>ข้อมูลอ่าน คำตอบและโค้ดเก็บในเบราว์เซอร์นี้ ไม่ sync ข้ามเครื่อง ผู้ใช้โปรไฟล์เดียวกันเห็นผลร่วมกัน ZIP สำรองเฉพาะโค้ดปฏิบัติ ไม่รวมคำตอบทฤษฎีหรือความคืบหน้าการอ่าน ประวัติมิดเทอมล่าสุด 30 ครั้งยุบไว้ในหน้าความคืบหน้า</p></section>
+ <p><a href="./docs/FINAL_TOPICS.md" download>ประกาศหัวข้อและขอบเขตชุดฝึก .md</a> · <a href="./docs/FINAL_EXAM.md" download>ใบงานฝึกไฟนอล .md</a></p></div>`,[{label:'นำเข้า ZIP มิดเทอมเดิม',action:importProject},{label:'ฝึกทฤษฎี',action:()=>showView('theory')},{label:'ปฏิบัติไฟนอล',primary:true,action:()=>showView('final-lab')}]);
 }
 $('#help').onclick = help;
 $('#help-top').onclick = help;
@@ -219,7 +196,10 @@ function renderHistory() {
   $('#progress-theory').onclick=()=>showView('theory');
 }
 $('#clear-history').onclick=()=>modal('ล้างประวัติตรวจปฏิบัติในเครื่องนี้?',`<p>ล้างเฉพาะประวัติผลตรวจ โค้ดที่เขียนไว้ยังอยู่</p>`,[{label:'ยกเลิก'},{label:'ล้างประวัติ',primary:true,action:()=>{state.history=[];persist();renderHistory();updateOverview();}}]);
-$('#review-content').innerHTML='<div class="review-grid">'+reviewCards.map(c=>`<article class="review-card"><div class="review-label">${esc(c.tag)}</div><h3>${esc(c.title)}</h3>${c.body}<button class="text-button" data-review-chapter="${c.chapter}">อ่านบทเต็ม</button></article>`).join('')+'</div>';
+const reviewMarkup=cards=>'<div class="review-grid">'+cards.map(c=>`<article class="review-card"><div class="review-label">${esc(c.tag)}</div><h3>${esc(c.title)}</h3>${c.body}<button class="text-button" data-review-chapter="${c.chapter}">อ่านบทเต็ม</button></article>`).join('')+'</div>';
+const coreReview=['prisma','filtering','jwt','validation','errors'];
+$('#review-content').innerHTML='<p class="usage-note">ไฟนอล: MCQ 55 ข้อ 60 นาที Close Book · เฉลี่ยประมาณ 65 วินาทีต่อข้อ แผนฝึกแนะนำ: รอบแรก 45 นาที / ทบทวน 12 นาที / ตรวจส่ง 3 นาที ส่วนเวลาปฏิบัติยังไม่ระบุ</p>'+reviewMarkup(reviewCards.filter(c=>coreReview.includes(c.chapter)))+'<details class="hub-scope"><summary>พื้นฐานเสริมและมิดเทอมเดิม</summary>'+reviewMarkup(reviewCards.filter(c=>!coreReview.includes(c.chapter)))+'</details>';
+
 
 $$('[data-review-chapter]').forEach(button => button.onclick = () => { showView('lessons'); reading.openChapter(button.dataset.reviewChapter); });
 
@@ -262,13 +242,14 @@ const theoryExam = setupTheoryExam(modal, (id,topicId) => {
 const reading = setupLessons(id => {
   showView('theory');
   theoryExam.openTopic(id);
-}, () => showView('practice'), {getTheoryReturn:theoryExam.readingReturn,returnToTheory:()=>{theoryExam.resumeFromReading();showView('theory');}});
+}, () => showView('practice'), {openFinalPractice:()=>showView('final-lab'),getTheoryReturn:theoryExam.readingReturn,returnToTheory:()=>{theoryExam.resumeFromReading();showView('theory');}});
+const finalLab=setupFinalLab(modal);
 const learningHub = setupLearningHub(showView, () => {
   showView('theory');
   theoryExam.reviewWrong();
-});
+},()=>{showView('lessons');reading.openChapter('prisma');},()=>{showView('theory');theoryExam.openMock();});
 $('.brand').addEventListener('click', event => { event.preventDefault(); showView('home'); });
-showView(location.hash.slice(1) || 'home', false);
+showView(theoryExam.isExamRunning()?'theory':location.hash.slice(1) || 'home', false);
 window.addEventListener('hashchange', () => {
   const target = location.hash.slice(1);
   if (target !== 'main' && target !== 'workspace') showView(target || 'home', false);

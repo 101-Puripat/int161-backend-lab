@@ -5,3 +5,8 @@ practice-project/
 *.log
 test-report-*.json
 .DS_Store
+
+.browser-deps/
+assets/vendor/zod/
+final-practice/
+final-starter/

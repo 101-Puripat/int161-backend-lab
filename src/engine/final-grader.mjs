@@ -1,0 +1,32 @@
+export async function gradeFinal(request){
+ const results=[];let created;
+ const call=async(method,path,body)=>{const r=await request({method,url:'/api/final'+path,body,headers:{'content-type':'application/json'}});let json;try{json=JSON.parse(r.text);}catch{}return {...r,json};};
+ const assert=(ok,message)=>{if(!ok)throw new Error(message);};
+ const check=async(name,run)=>{try{await run();results.push({name,passed:true});}catch(e){results.push({name,passed:false,message:e.message});}};
+ const ok=async(path)=>{const r=await call('GET',path);assert(r.status===200,'Expected HTTP 200; got '+r.status);return r.json;};
+ const bad=async(method,path,body,status=400,code='VALIDATION_ERROR')=>{const r=await call(method,path,body);assert(r.status===status,'Expected '+status+'; got '+r.status);assert(r.json?.success===false&&r.json?.error?.code===code,'Expected error code '+code);assert(Array.isArray(r.json.error.details),'error.details must be an array');};
+ await check('Default page + total',async()=>{const r=await ok('/products');assert(r.success&&r.data.length===5&&r.pagination.total===8&&r.pagination.totalPages===2,'Default page must have 5 of 8 records');});
+ await check('Second page uses skip/take',async()=>{const r=await ok('/products?page=2&limit=5');assert(r.data.map(p=>p.id).join(',')==='6,7,8','Expected IDs 6,7,8');});
+ await check('brandId filter + matching count',async()=>{const r=await ok('/products?brandId=1&limit=10');assert(r.data.length===4&&r.pagination.total===4&&r.data.every(p=>p.brand.id===1),'Filter and count must both use brandId');});
+ await check('Name filter',async()=>{const r=await ok('/products?name=Tablet');assert(r.data.length===2&&r.pagination.total===2,'Expected two tablets');});
+ await check('Inclusive price range',async()=>{const r=await ok('/products?minPrice=200&maxPrice=500&limit=10');assert(r.data.length===4&&r.data.every(p=>p.price>=200&&p.price<=500),'Expected 200 through 500 inclusive');});
+ await check('Normalize reversed price bounds',async()=>{const r=await ok('/products?minPrice=500&maxPrice=200&limit=10');assert(r.pagination.total===4,'Reversed bounds should be normalized');});
+ await check('Empty relation result',async()=>{const r=await ok('/products?brandId=3');assert(r.data.length===0&&r.pagination.total===0&&r.pagination.totalPages===0,'Empty brand should give [], total=0');});
+ await check('Nested relation DTO',async()=>{const r=await ok('/products/1');assert(r.data.brand.id===1&&r.data.brand.name==='Alpha'&&!('country' in r.data.brand)&&typeof r.data.price==='number','Return nested brand id/name and numeric price');});
+ await check('Unknown product: 404',()=>bad('GET','/products/99999',undefined,404,'PRODUCT_NOT_FOUND'));
+ await check('Invalid path ID',()=>bad('GET','/products/abc'));
+ await check('Invalid page/limit',()=>bad('GET','/products?page=0&limit=101'));
+ await check('Unknown query key',()=>bad('GET','/products?secret=1'));
+ await check('Missing price bound',()=>bad('GET','/products?minPrice=100'));
+ const body={sku:'TST-FINAL-001',name:'  Practice Phone  ',brandId:1,price:999,stock:0,color:'Black'};
+ await check('Wrong body type rejected',()=>bad('POST','/products',{...body,price:'999'}));
+ await check('Unknown body key rejected',()=>bad('POST','/products',{...body,admin:true}));
+ await check('POST persists normalized data',async()=>{const r=await call('POST','/products',body);assert(r.status===201&&r.json?.data?.id,'Expected 201 and created ID');created=r.json.data.id;const got=await ok('/products/'+created);assert(got.data.name==='Practice Phone'&&got.data.stock===0,'Use parsed/trimmed body; preserve zero');});
+ await check('Duplicate SKU: 409',()=>bad('POST','/products',body,409,'DUPLICATE_SKU'));
+ await check('Missing brand: 404',()=>bad('POST','/products',{...body,sku:'TST-MISSING-BRAND',brandId:999},404,'BRAND_NOT_FOUND'));
+ await check('PUT partial update persists',async()=>{assert(created,'Complete POST first');const r=await call('PUT','/products/'+created,{price:123});assert(r.status===200,'Expected 200');const got=await ok('/products/'+created);assert(got.data.price===123&&got.data.name==='Practice Phone','Partial update must preserve other fields');});
+ await check('Empty update rejected',async()=>{assert(created,'Complete POST first');await bad('PUT','/products/'+created,{});});
+ await check('Invalid update leaves data unchanged',async()=>{assert(created,'Complete POST first');await bad('PUT','/products/'+created,{price:-1});assert((await ok('/products/'+created)).data.price===123,'Rejected update changed stored data');});
+ await check('DELETE 204 + subsequent 404',async()=>{assert(created,'Complete POST first');const r=await call('DELETE','/products/'+created);assert(r.status===204&&r.text==='','Expected 204 with no body');await bad('GET','/products/'+created,undefined,404,'PRODUCT_NOT_FOUND');});
+ return {results,passed:results.filter(r=>r.passed).length,total:results.length};
+}

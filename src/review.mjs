@@ -44,3 +44,7 @@ export const reviewCards = [
     <p>Identity ก่อน → GET List และ Pagination → DTO → GET Detail พร้อม cities/404 → POST พร้อมตรวจชื่อหรือรหัสซ้ำ → PUT → DELETE</p>
     <p>201 สร้างสำเร็จ · 204 ลบสำเร็จและ Body ว่าง · 404 ไม่พบ ID · 409 ข้อมูลซ้ำ ทุก Response ของใบงานไม่มี timestamp</p>`}
 ];
+
+reviewCards.unshift({chapter:'prisma',tag:'FINAL / RELATIONS',title:'Relation filters และรูปผลลัพธ์',body:'<p>some = มีลูกอย่างน้อยหนึ่งรายการผ่าน · every = ลูกทุกรายการผ่านแต่ไม่บังคับว่าต้องมีลูก · none = ไม่มีลูกที่ผ่าน เพิ่ม some:{} หากต้องมีลูกด้วย</p><p>where ของ parent ไม่กรอง array ลูกที่ include ให้อัตโนมัติ ใช้ nested where แยกกัน เลือก field ด้วย select/include คนละระดับ และใช้ _count เมื่อต้องการจำนวน relation</p>'});
+const finalOrder=['prisma','filtering','jwt','validation','errors','http','database','dto','midterm'];
+reviewCards.sort((a,b)=>finalOrder.indexOf(a.chapter)-finalOrder.indexOf(b.chapter));

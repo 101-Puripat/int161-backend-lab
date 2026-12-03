@@ -14,9 +14,9 @@ test('wrong-answer retry, topic filtering, direct reading and return work togeth
   exam=setupTheoryExam(()=>{},(chapter,topic)=>reading.openChapter(chapter,topic));
   reading=setupLessons(id=>exam.openTopic(id),()=>{},{getTheoryReturn:exam.readingReturn,returnToTheory:()=>exam.resumeFromReading()});
  }
- start();exam.openTopic('database');
- host.querySelector('[data-question="11"]').onclick();
- const q=theoryQuestions[11];
+ start();exam.openTopic('prisma');
+ const q=theoryQuestions.find(q=>q.reading.chapterId==='filtering');
+ host.querySelector('[data-question="'+(q.id-1)+'"]').onclick();
  host.querySelectorAll('input[name="theory-answer"]').find(n=>Number(n.value)===(q.answer+1)%4).onchange();
  host.querySelector('#theory-submit').onclick();
  assert(host.querySelectorAll('input[name="theory-answer"]').every(n=>n.disabled));
@@ -28,12 +28,12 @@ test('wrong-answer retry, topic filtering, direct reading and return work togeth
  assert.equal(exam.progress().correct,0);assert.equal(exam.progress().corrected,1);
  assert.equal(host.querySelectorAll('[data-question]').length,1);
  host.querySelector('#theory-read').onclick();
- assert.match(reader.innerHTML,/Placeholder, Prepared Statement/);
- assert.match(reader.innerHTML,/กลับไปข้อ 12 ที่กำลังทำ/);
- start();assert.equal(host.querySelector('#theory-topic').value,'database');
+ assert.match(reader.innerHTML,/สูตรแบ่งหน้า/);
+ assert(reader.innerHTML.includes('กลับไปข้อ '+q.id+' ที่กำลังทำ'));
+ start();assert.equal(host.querySelector('#theory-topic').value,'prisma');
  assert.equal(host.querySelector('#theory-wrong').getAttribute('aria-pressed'),'true');
  reader.querySelector('#reading-return-theory').onclick();
- assert.equal(host.querySelector('[data-question="11"]').getAttribute('aria-current'),'step');
+ assert.equal(host.querySelector('[data-question="'+(q.id-1)+'"]').getAttribute('aria-current'),'step');
  assert.equal(exam.readingReturn(),null);
  const toggle=reader.querySelector('#reading-chapters-toggle');
  toggle.onclick();assert.equal(toggle.getAttribute('aria-expanded'),'true');
@@ -57,14 +57,14 @@ test('language switching preserves a retry draft and restarting clears both type
  delete globalThis.document;delete globalThis.localStorage;
 });
 
-test('finishing the 60-question bank opens topic results without requiring a final submission',()=>{
+test('finishing the 55-question bank opens topic results without requiring a final submission',()=>{
  const session=restoreTheorySession(null);
  for(const q of theoryQuestions){chooseTheoryAnswer(session,q.id,q.answer);checkTheoryAnswer(session,q.id);}
  const env=createDomHarness({'int161-theory-v1':JSON.stringify(serializeTheorySession(session))});
  globalThis.document=env.doc;globalThis.localStorage=env.localStorage;
  const exam=setupTheoryExam(()=>{},()=>{});
- assert.equal(exam.progress().correct,60);
+ assert.equal(exam.progress().correct,55);
  assert.equal(env.hosts['#theory-content'].querySelector('#theory-topic-summary').open,true);
- assert.match(env.hosts['#theory-content'].innerHTML,/ตรวจครบ 60 ข้อ/);
+ assert.match(env.hosts['#theory-content'].innerHTML,/ตรวจครบ 55 ข้อ/);
  delete globalThis.document;delete globalThis.localStorage;
 });

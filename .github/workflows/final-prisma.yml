@@ -1,0 +1,60 @@
+name: Verify final Prisma Zod and MySQL
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  final-integration:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: lab-root
+          MYSQL_DATABASE: int161_final_lab
+          MYSQL_USER: practice
+          MYSQL_PASSWORD: practice
+        ports: ["3308:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -plab-root"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/materialize-final.mjs --solution
+      - run: npm install --no-audit --no-fund
+        working-directory: final-practice
+      - run: npm run generate
+        working-directory: final-practice
+      - run: npx prisma db push
+        working-directory: final-practice
+      - run: npm run seed
+        working-directory: final-practice
+      - name: Start real final API
+        working-directory: final-practice
+        run: |
+          npm start > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3001/api/final/brands; then exit 0; fi
+            sleep 1
+          done
+          cat server.log
+          exit 1
+      - run: npm test
+        working-directory: final-practice
+      - run: node scripts/materialize-final.mjs --starter
+      - name: Verify starter fails behavioral tests
+        run: |
+          ln -s ../final-practice/node_modules final-starter/node_modules
+          PORT=3002 node final-starter/src/app.js > starter.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:3002/api/final/brands; then break; fi
+            sleep 1
+          done
+          API_BASE=http://127.0.0.1:3002 EXPECT_FAILURE=1 node final-practice/tests/run.mjs

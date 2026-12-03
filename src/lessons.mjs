@@ -27,7 +27,7 @@ export function restoreReadingProgress(saved) {
   return {chapter,topic,completed};
 }
 
-export function setupLessons(openTheory, openPractice, {getTheoryReturn=()=>null,returnToTheory=()=>{}}={}) {
+export function setupLessons(openTheory, openPractice, {getTheoryReturn=()=>null,returnToTheory=()=>{},openFinalPractice=openPractice}={}) {
   const host = document.querySelector('#lessons-content');
   let saved;
   try { saved = JSON.parse(localStorage.getItem('int161-reading-v1') || 'null'); } catch {}
@@ -65,14 +65,19 @@ export function setupLessons(openTheory, openPractice, {getTheoryReturn=()=>null
     const examples=topic.examples || (topic.code?[{code:topic.code,output:topic.output}]:[]);
     const checks=topic.checks || (topic.check?[topic.check]:[]);
     host.innerHTML = `
-      <div class="section-title"><div><h2>อ่านทฤษฎีเตรียมสอบ</h2><p class="muted">${allTopics.filter(item=>item.chapter.kind==='theory').length} เรื่องทฤษฎี และแพทเทิร์นมิดเทอม ${allTopics.filter(item=>item.chapter.kind==='practice').length} เรื่องท้าย · อ่านแล้ว ${completed.size}/${allTopics.length}</p></div></div>
+      <div class="section-title"><div><h2>อ่านตามหัวข้อไฟนอล</h2><p class="muted">${allTopics.filter(item=>item.chapter.kind==='theory').length} เรื่องรวมพื้นฐานเสริม · แพทเทิร์นมิดเทอม ${allTopics.filter(item=>item.chapter.kind==='practice').length} เรื่องท้าย · อ่านแล้ว ${completed.size}/${allTopics.length}</p></div></div>
+      <p class="exam-bank-note">MCQ: Prisma (Pagination / Filtering / Relations), Auth และ Input Validation · ปฏิบัติเพิ่ม Exception Handler · พื้นฐานเสริมและมิดเทอมอยู่กลุ่มท้าย</p>
       <label class="reading-search">ค้นหาเนื้อหา<input id="reading-search" type="search" placeholder="เช่น JWT, nullable, cursor หรือ status" autocomplete="off"></label>
       <div id="reading-search-results" class="reading-search-results" aria-live="polite"></div>
       ${returnContext?`<div class="reading-return"><span>กำลังอ่านประกอบข้อ ${returnContext.questionId}</span><button id="reading-return-theory" class="button primary">กลับไปข้อ ${returnContext.questionId} ที่กำลังทำ</button></div>`:''}
       <div class="reading-layout">
         <div class="reading-chapter-menu ${chapterMenuOpen?'is-open':''}"><button id="reading-chapters-toggle" class="button secondary" aria-expanded="${chapterMenuOpen}" aria-controls="reading-chapter-list">เลือกบท · ${escape(chapter.title)} <span aria-hidden="true">▾</span></button>
         <nav id="reading-chapter-list" class="reading-chapters" aria-label="เลือกบทเรียน">
-          ${chapters.map(item => `<button type="button" data-chapter="${item.id}" aria-current="${item === chapter?'true':'false'}"><strong>${escape(item.title)}</strong><span>${item.kind === 'practice' ? 'ต่อยอดปฏิบัติ' : 'อ่านสอบทฤษฎี'} · อ่านแล้ว ${item.topics.filter(t=>completed.has(item.id+'/'+t.id)).length}/${item.topics.length} เรื่อง</span></button>`).join('')}
+          ${['core','background'].map(group=>{
+            const list=chapters.filter(c=>group==='core'?!['background','midterm'].includes(c.examFocus):['background','midterm'].includes(c.examFocus));
+            const buttons=list.map(item=>`<button type="button" data-chapter="${item.id}" aria-current="${item===chapter?'true':'false'}"><strong>${escape(item.title)}</strong><span>${({'theory-lab':'ทฤษฎี + ปฏิบัติ',theory:'ทฤษฎี',lab:'ปฏิบัติ',background:'พื้นฐานเสริม',midterm:'มิดเทอมเดิม'})[item.examFocus]} · อ่านแล้ว ${item.topics.filter(t=>completed.has(item.id+'/'+t.id)).length}/${item.topics.length} เรื่อง</span></button>`).join('');
+            return group==='core'?'<h3 class="reading-group-title">Topics ไฟนอล</h3>'+buttons:`<details class="reading-background" ${['background','midterm'].includes(chapter.examFocus)?'open':''}><summary>พื้นฐานเสริม / มิดเทอม</summary>${buttons}</details>`;
+          }).join('')}
         </nav></div>
         <div class="reading-main">
           <div class="reading-chapter-heading"><h3>${escape(chapter.title)}</h3><p>${escape(chapter.description)}</p></div>
@@ -90,7 +95,8 @@ export function setupLessons(openTheory, openPractice, {getTheoryReturn=()=>null
             <div class="reading-controls">
               <button id="reading-prev" class="button secondary" ${before?'':'disabled'}>เรื่องก่อนหน้า</button>
               <button id="reading-next" class="button secondary" ${after?'':'disabled'}>${after && after.chapter!==chapter?'บทถัดไป':'เรื่องถัดไป'}</button>
-              <button id="reading-theory" class="button primary">${returnContext?'กลับไปข้อ '+returnContext.questionId+' ที่กำลังทำ':'ทำทฤษฎีบทนี้'}</button>
+              <button id="reading-theory" class="button primary">${returnContext?'กลับไปข้อ '+returnContext.questionId+' ที่กำลังทำ':(['background','midterm'].includes(chapter.examFocus)?'ไปชุดทฤษฎีไฟนอล':'ทำทฤษฎีบทนี้')}</button>
+              ${['theory-lab','lab'].includes(chapter.examFocus)?'<button id="reading-final-practice" class="button secondary">ไปฝึกปฏิบัติไฟนอล</button>':''}
               ${chapter.kind === 'practice' ? '<button id="reading-practice" class="button secondary">ไปฝึกปฏิบัติ</button>' : ''}
             </div>
           </article>
@@ -115,6 +121,7 @@ export function setupLessons(openTheory, openPractice, {getTheoryReturn=()=>null
     host.querySelector('#reading-prev').onclick = () => {if(before)navigate(before.chapter,before.topic);};
     host.querySelector('#reading-next').onclick = () => {if(after)navigate(after.chapter,after.topic);};
     host.querySelector('#reading-theory').onclick = () => returnContext?returnToTheory():openTheory(chapter.id);
+    const finalPractice=host.querySelector('#reading-final-practice');if(finalPractice)finalPractice.onclick=openFinalPractice;
     const practice = host.querySelector('#reading-practice');
     if (practice) practice.onclick = openPractice;
     host.querySelector('#reading-complete').onclick = () => {
