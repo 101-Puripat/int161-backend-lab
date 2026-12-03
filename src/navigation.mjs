@@ -62,7 +62,7 @@ export function setupNavigation() {
     }
   });
   sidebar.addEventListener('click', event => {
-    if (drawer.open && event.target.closest('[data-view], [data-task], .brand')) closeMenu();
+    if (drawer.open && event.target.closest('[data-view], [data-task], [data-final-task], .brand')) closeMenu();
   });
   compact.addEventListener('change', changeLayout);
   changeLayout();

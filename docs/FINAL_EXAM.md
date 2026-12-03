@@ -1,39 +1,64 @@
-# ใบงานฝึกปฏิบัติ INT161 — Final Exam Practice
+# ใบงานข้อสอบปฏิบัติการจำลอง: INT161 Basic Backend Development
 
-## ระบบจัดการสินค้าและแบรนด์ (Products & Brands Service)
+## ระบบบริการข้อมูลสินค้าและแบรนด์ (Products & Brands Service)
 
-ใบงานนี้สร้างเพื่อฝึกตามหัวข้อไฟนอลล่าสุด โดยใช้แพทเทิร์นมิดเทอม: สถานการณ์ → ตารางข้อมูล → Template → มาตรฐาน Response → โจทย์แยกข้อ → ตรวจเทส → Checklist มีเฉลยในเว็บและ ZIP แยก
+**สอบจำลองปลายภาค — Prisma / Input Validation / Exception Handler**
 
-**ไม่ใช่ข้อสอบจริงหรือ Project Template ที่อาจารย์จะแจก** ชื่อระบบ, endpoint, กฎข้อมูล และคะแนน 100 คะแนนเป็นเกณฑ์ของชุดฝึกนี้ อาจารย์ยังไม่ประกาศเวลา/คะแนนย่อย/Domain/Endpoint ของปฏิบัติ จึงไม่ยกเวลา 120 นาทีของมิดเทอมมากำหนดให้ไฟนอล
+ชุดนี้ออกแบบตามหัวข้อไฟนอลที่อาจารย์ประกาศ และใช้รูปแบบใบงานมิดเทอมเป็นต้นแบบ เป็นโจทย์ฝึก ไม่ใช่ข้อสอบจริง ชื่อระบบ Endpoint และคะแนนย่อยเป็นข้อกำหนดของชุดจำลองนี้เท่านั้น
 
-หัวข้อปฏิบัติที่ยืนยัน: Prisma Pagination, Data Filtering, Relations, Input Validation และ Exception Handler มี Template พร้อม Express, MySQL2/Adapter, Prisma และ Zod ส่วน Authentication/Authorization อยู่ใน MCQ จึงไม่เพิ่มเป็นข้อบังคับของปฏิบัติชุดนี้
+## 1. รายละเอียดทั่วไป (Exam Overview)
 
-## 1. สถานการณ์และสิ่งที่ต้องส่ง
-
-คุณได้รับ Template API สำหรับร้านขายอุปกรณ์อิเล็กทรอนิกส์ ให้พัฒนาบริการค้นหาสินค้า อ่านข้อมูลพร้อมแบรนด์ เพิ่ม แก้ไข และลบข้อมูล โดยตรวจ input ก่อนเข้าฐานข้อมูลและตอบข้อผิดพลาดอย่างสม่ำเสมอ
-
-แก้เพียง 3 ไฟล์ ไม่ต้องเขียน Router หรือเชื่อมฐานข้อมูลใหม่:
-
-| ไฟล์ | สิ่งที่ต้องพัฒนา |
+| รายการ | รายละเอียด |
 | --- | --- |
-| src/schemas.js | paramsSchema, querySchema, createSchema, updateSchema |
-| src/service.js | listProducts, getProduct, createProduct, updateProduct, deleteProduct |
-| src/errors.js | AppError และ errorHandler(err, req, res, next) |
+| รายวิชา | INT161 Basic Backend Development |
+| สถานการณ์ | พัฒนา REST API จัดการสินค้าและแบรนด์สำหรับร้านอุปกรณ์อิเล็กทรอนิกส์ |
+| จำนวนข้อ | 6 ข้อ คะแนนฝึกรวม 100 คะแนน |
+| หัวข้อที่ประเมิน | Prisma Pagination, Data Filtering, Relations, Input Validation, Exception Handler |
+| สิ่งที่มีให้ | Project Template, Routing, Prisma Schema/Config, Database Seed และตัวตรวจ |
+| ไฟล์ที่ต้องพัฒนา | src/schemas.js, src/service.js, src/errors.js |
+| เวลาปฏิบัติ | ประกาศล่าสุดยังไม่ระบุ ชุดนี้จึงไม่กำหนดเวลาแทนอาจารย์ |
 
-Template ให้ src/app.js, src/db.js, Prisma schema/config, seed, package.json และ Docker Compose แล้ว โครงทำงานคือ Route → Zod validation → Service → Prisma → MySQL และ Exception Handler ท้ายสุด
+### คำชี้แจง
 
-GET /api/final/brands เป็น endpoint ตัวอย่างที่ทำให้แล้ว ใช้ตรวจว่ารันได้ ไม่คิดคะแนน ไม่ต้องเพิ่มรหัสนักศึกษาหรือระบบ Login ชุดฝึกใช้ Prisma 7 + adapter-mariadb เชื่อม MySQL และ MySQL2 สำหรับ seed **วันสอบยึด adapter/version/import ของ Template ที่แจกจริง**
+1. อ่านโครงสร้างข้อมูลและมาตรฐาน Response ให้ครบก่อนเริ่มทำ
+2. พัฒนาฟังก์ชันที่เว้นไว้ใน Template ให้ตรงชื่อ export และข้อกำหนดของแต่ละข้อ
+3. ข้อมูลต้องถูกอ่านและแก้ไขผ่าน Prisma ห้ามตอบด้วยข้อมูลที่เขียนตายตัวเพื่อให้ผ่านตัวตรวจ
+4. ตรวจ Input ก่อนดำเนินการกับข้อมูล และส่ง Error ไปยัง Exception Handler กลาง
+5. Endpoint ที่สำเร็จต้องตอบ Status และ JSON ตามที่กำหนด ทุกกรณีไม่ต้องมี timestamp
+6. การเพิ่ม แก้ไข และลบต้องเปลี่ยนข้อมูลจริง Input ที่ไม่ผ่าน Validation ต้องไม่ทำให้ข้อมูลเดิมเปลี่ยน
+7. ไม่แก้ Router, ชื่อ Model, Seed, กติกา Response หรือตัวตรวจเพื่อให้ได้คะแนน
 
-## 2. โครงสร้างฐานข้อมูลและข้อมูลเริ่มต้น
+## 2. โครงสร้างฐานข้อมูล (Database Schema)
 
-| ตาราง | ฟิลด์ |
-| --- | --- |
-| brands | id Int PK auto increment, name String, country String |
-| products | id Int PK auto increment, sku String unique, name String, brandId Int FK, price Decimal(10,2), stock Int default 0, color String |
+### 2.1 ตาราง brands — ข้อมูลแบรนด์
 
-ความสัมพันธ์ Brand 1:N Product; ชื่อ Prisma Model คือ brands และ products ใช้ prisma.brands / prisma.products
+| ฟิลด์ | ชนิดข้อมูล | ข้อกำหนด |
+| --- | --- | --- |
+| id | Int | Primary key, Auto increment |
+| name | String(100) | ชื่อแบรนด์ |
+| country | String(100) | ประเทศของแบรนด์ |
 
-แบรนด์: 1 = Alpha (TH), 2 = Beta (JP), 3 = No Products (TH) โดยแบรนด์ 3 ไม่มีสินค้า
+### 2.2 ตาราง products — ข้อมูลสินค้า
+
+| ฟิลด์ | ชนิดข้อมูล | ข้อกำหนด |
+| --- | --- | --- |
+| id | Int | Primary key, Auto increment |
+| sku | String(50) | Unique |
+| name | String(100) | ชื่อสินค้า |
+| brandId | Int | Foreign key อ้างถึง brands.id |
+| price | Decimal(10,2) | ราคาสินค้า |
+| stock | Int | จำนวนคงเหลือ ค่าเริ่มต้น 0 |
+| color | String(30) | สีสินค้า |
+
+ความสัมพันธ์: หนึ่งแบรนด์มีสินค้าหลายรายการ (Brand 1:N Product) ชื่อ Prisma Model คือ brands และ products ชื่อ Relation จาก Product ไป Brand คือ brand
+
+### 2.3 ข้อมูลเริ่มต้นสำหรับตรวจ
+
+| id | ชื่อแบรนด์ | country | จำนวนสินค้า |
+| --- | --- | --- | --- |
+| 1 | Alpha | TH | 4 |
+| 2 | Beta | JP | 4 |
+| 3 | No Products | TH | 0 |
 
 | id | sku | name | brandId | price | stock | color |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -46,17 +71,58 @@ GET /api/final/brands เป็น endpoint ตัวอย่างที่ท
 | 7 | LAB-007 | Beta Phone B | 2 | 700 | 10 | Black |
 | 8 | LAB-008 | Beta Phone C | 2 | 800 | 10 | White |
 
-## 3. มาตรฐาน API และ Response Envelope
+ID ของสินค้าที่เพิ่มใหม่ให้ฐานข้อมูลสร้าง ไม่กำหนดว่าต้องต่อจากเลขใด และไม่จำเป็นต้องเรียงติดกันหลังการลบหรือทดสอบซ้ำ
 
-Base path: /api/final ใช้ JSON โดยไม่มี timestamp
+## 3. Project Template และไฟล์งาน
 
-- รายตัว / POST / PUT: {success:true,data:productDTO}
-- รายการ: {success:true,data:productDTO[],pagination:{page,limit,total,totalPages,hasNextPage,hasPrevPage}}
-- productDTO มี id, sku, name, price, stock, color และ brand:{id,name} เท่านั้นสำหรับข้อมูลแบรนด์ ไม่ส่ง country; price ต้องเป็น JSON number
-- DELETE สำเร็จ: HTTP 204 และไม่มี response body
-- Error ทุกกรณี: {success:false,error:{code,message,details:[]}}; details เป็น array เสมอ ข้อความ Zod ต่างเวอร์ชันได้ แต่ต้องบอก field และ message
+| ไฟล์ | สิ่งที่มีให้ / สิ่งที่ต้องทำ |
+| --- | --- |
+| package.json | มี Express, MySQL2/Adapter, Prisma และ Zod |
+| src/app.js | มี Router, Validation Middleware และการเรียก Service ให้แล้ว |
+| src/db.js | เตรียม Prisma Client และ Driver Adapter ให้แล้ว |
+| prisma/schema.prisma | มี Model, Relation และ Unique Constraint ให้แล้ว |
+| prisma.config.ts | ตั้งค่าฐานข้อมูลไว้แล้ว |
+| src/schemas.js | ให้พัฒนา paramsSchema, querySchema, createSchema, updateSchema |
+| src/service.js | ให้พัฒนา listProducts, getProduct, createProduct, updateProduct, deleteProduct |
+| src/errors.js | ให้พัฒนา AppError และ errorHandler(err, req, res, next) |
 
-ตัวอย่าง Error:
+Base path ของ API: /api/final
+
+GET /api/final/brands เป็น Endpoint ตัวอย่างที่ให้มา ใช้ตรวจการเชื่อมต่อ ไม่คิดคะแนน แก้ 3 ไฟล์ที่ระบุโดยคงชื่อ export เดิม Router จะส่งผลที่ผ่าน Schema ไปให้ Service
+
+Template ชุดฝึกใช้ Prisma 7 + adapter-mariadb เชื่อม MySQL และ MySQL2 สำหรับ Seed ในวันสอบจริงให้ใช้ Version, Adapter และโครงสร้าง Import ตาม Template ที่อาจารย์แจก
+
+## 4. มาตรฐาน API และ Response Envelope
+
+### 4.1 ข้อมูลสินค้า (Product DTO)
+
+ทุก Endpoint ที่คืนสินค้าต้องใช้ DTO ดังนี้: id, sku, name, price, stock, color และ brand:{id,name} โดย brand ส่งเฉพาะ id/name ไม่ส่ง country และ price ต้องเป็น JSON number
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "sku": "LAB-001",
+    "name": "Alpha Phone A",
+    "price": 100,
+    "stock": 0,
+    "color": "Black",
+    "brand": {
+      "id": 1,
+      "name": "Alpha"
+    }
+  }
+}
+```
+
+### 4.2 รายการแบบแบ่งหน้า
+
+ใช้ {success:true,data:[...],pagination:{page,limit,total,totalPages,hasNextPage,hasPrevPage}} ต้องแยก pagination ออกจาก Array ของข้อมูล ดูตัวอย่างเต็มในข้อ 1
+
+### 4.3 กรณีเกิดข้อผิดพลาด
+
+ใช้ {success:false,error:{code,message,details:[]}} โดย details ต้องเป็น Array เสมอ กรณี Zod ให้มี field และ message ในแต่ละปัญหา ข้อความจาก Zod อาจต่างตามเวอร์ชัน แต่ต้องระบุฟิลด์ที่ผิด
 
 ```json
 {
@@ -74,15 +140,31 @@ Base path: /api/final ใช้ JSON โดยไม่มี timestamp
 }
 ```
 
-## 4. รายการโจทย์ที่ต้องพัฒนา — รวม 100 คะแนนฝึก
+### 4.4 การลบสำเร็จ
+
+ตอบ HTTP 204 โดยไม่มี Response Body ห้ามส่ง JSON ต่อท้าย
+
+## 5. รายการ Endpoints ที่ต้องพัฒนา (Required Endpoints)
+
+| ข้อ | Method / Endpoint | คะแนนฝึก |
+| --- | --- | --- |
+| 1 | GET /api/final/products | 25 |
+| 2 | GET /api/final/products/:id | 15 |
+| 3 | POST /api/final/products | 20 |
+| 4 | PUT /api/final/products/:id | 15 |
+| 5 | DELETE /api/final/products/:id | 10 |
+| 6 | ALL Params / Query / Body / Errors | 15 |
+| รวม | 6 ข้อ | 100 |
 
 ### ข้อ 1. ค้นหาและแบ่งหน้าสินค้า — 25 คะแนนฝึก
 
-GET /api/final/products
+**Endpoint:** GET /api/final/products
 
-คืนรายการสินค้าพร้อมชื่อแบรนด์ กรองหลายเงื่อนไขและแบ่งหน้า โดย total ต้องนับจากเงื่อนไขเดียวกับรายการ
+**โจทย์:** คืนรายการสินค้าพร้อมชื่อแบรนด์ กรองหลายเงื่อนไขและแบ่งหน้า โดย total ต้องนับจากเงื่อนไขเดียวกับรายการ
 
-ไฟล์ที่เกี่ยวข้อง: src/service.js, src/schemas.js
+**ข้อมูลรับเข้า:** Query parameters: page, limit, brandId, name, color, minPrice, maxPrice ตามตารางข้อกำหนดส่วนที่ 5 ไม่รับ Body
+
+**ข้อกำหนด:**
 
 1. page เริ่มที่ 1, limit เริ่มที่ 5 และไม่เกิน 100; เรียง id จากน้อยไปมาก
 2. กรอง brandId แบบตรงตัว และ name/color แบบ contains; หลายเงื่อนไขใช้ AND
@@ -90,13 +172,15 @@ GET /api/final/products
 4. คืน data และ pagination: page, limit, total, totalPages, hasNextPage, hasPrevPage
 5. แต่ละสินค้ามี brand เฉพาะ id/name และ price เป็น JSON number; ไม่พบผลลัพธ์คืน 200 พร้อม []
 
-ตัวอย่าง Request:
+**Status ที่ต้องตอบ:** 200 เมื่อประมวลผลสำเร็จ แม้ไม่มีข้อมูล; 400 VALIDATION_ERROR เมื่อ Query ผิดข้อกำหนด
+
+**ตัวอย่าง Request:**
 
 ```http
 GET /api/final/products?brandId=1&page=2&limit=2
 ```
 
-ผลลัพธ์ที่ต้องได้:
+**ผลลัพธ์ที่ต้องได้:**
 
 ```json
 {
@@ -140,24 +224,28 @@ GET /api/final/products?brandId=1&page=2&limit=2
 
 ### ข้อ 2. อ่านสินค้ารายตัวพร้อมแบรนด์ — 15 คะแนนฝึก
 
-GET /api/final/products/:id
+**Endpoint:** GET /api/final/products/:id
 
-อ่านสินค้าตาม primary key พร้อมข้อมูล relation และแยกกรณี ID ผิดรูปแบบออกจาก ID ที่ไม่มีจริง
+**โจทย์:** อ่านสินค้าตาม primary key พร้อมข้อมูล relation และแยกกรณี ID ผิดรูปแบบออกจาก ID ที่ไม่มีจริง
 
-ไฟล์ที่เกี่ยวข้อง: src/service.js, src/errors.js
+**ข้อมูลรับเข้า:** Path parameter: id เป็นจำนวนเต็มบวก ไม่รับ Body
+
+**ข้อกำหนด:**
 
 1. id ต้องเป็นจำนวนเต็มบวก; ผิดรูปแบบคืน 400 VALIDATION_ERROR
 2. ใช้ Prisma findUnique และโหลด brand เฉพาะ id/name
 3. พบสินค้า: 200 {success:true,data:...}; price ต้องเป็น number
 4. ไม่พบ ID: 404 PRODUCT_NOT_FOUND ผ่าน exception handler
 
-ตัวอย่าง Request:
+**Status ที่ต้องตอบ:** 200 เมื่อพบสินค้า; 400 VALIDATION_ERROR เมื่อ id ผิดรูปแบบ; 404 PRODUCT_NOT_FOUND เมื่อไม่มีสินค้านั้น
+
+**ตัวอย่าง Request:**
 
 ```http
 GET /api/final/products/1
 ```
 
-ผลลัพธ์ที่ต้องได้:
+**ผลลัพธ์ที่ต้องได้:**
 
 ```json
 {
@@ -179,11 +267,13 @@ GET /api/final/products/1
 
 ### ข้อ 3. เพิ่มสินค้าและตรวจข้อมูลซ้ำ — 20 คะแนนฝึก
 
-POST /api/final/products
+**Endpoint:** POST /api/final/products
 
-รับ JSON ที่ผ่าน Zod บันทึกสินค้าจริง และตอบรหัส HTTP ตามผลการเพิ่ม
+**โจทย์:** รับ JSON ที่ผ่าน Zod บันทึกสินค้าจริง และตอบรหัส HTTP ตามผลการเพิ่ม
 
-ไฟล์ที่เกี่ยวข้อง: src/schemas.js, src/service.js, src/errors.js
+**ข้อมูลรับเข้า:** JSON Body: sku, name, brandId, price, color เป็นฟิลด์บังคับ; stock ละได้ โดยใช้ค่า 0
+
+**ข้อกำหนด:**
 
 1. sku 3–50, name 1–100, color 1–30 ตัวอักษรหลัง trim
 2. brandId เป็น JSON number จำนวนเต็มบวก; price เป็น number 0–99999999.99
@@ -191,7 +281,9 @@ POST /api/final/products
 4. ห้าม key เกิน schema; ไม่รับ string แทน number ใน body
 5. เพิ่มสำเร็จ 201 พร้อม DTO; SKU ซ้ำ 409 DUPLICATE_SKU; ไม่พบ brand 404 BRAND_NOT_FOUND
 
-ตัวอย่าง Request:
+**Status ที่ต้องตอบ:** 201 เมื่อสร้างสำเร็จ; 400 VALIDATION_ERROR เมื่อ Body ผิด; 404 BRAND_NOT_FOUND เมื่อแบรนด์ไม่มีจริง; 409 DUPLICATE_SKU เมื่อ SKU ซ้ำ
+
+**ตัวอย่าง Request:**
 
 ```http
 POST /api/final/products
@@ -207,7 +299,7 @@ Content-Type: application/json
 }
 ```
 
-ผลลัพธ์ที่ต้องได้ (ID สร้างโดยฐานข้อมูล ไม่กำหนดเลขตายตัว):
+**ผลลัพธ์ที่ต้องได้ (ID สร้างโดยฐานข้อมูล):**
 
 ```json
 {
@@ -229,18 +321,22 @@ Content-Type: application/json
 
 ### ข้อ 4. แก้ไขสินค้าเฉพาะฟิลด์ที่ส่ง — 15 คะแนนฝึก
 
-PUT /api/final/products/:id
+**Endpoint:** PUT /api/final/products/:id
 
-ชุดฝึกนี้กำหนด PUT ให้แก้เฉพาะฟิลด์ที่ส่งมา ฟิลด์อื่นต้องยังเหมือนเดิม และข้อมูลผิดต้องไม่ถูกบันทึก
+**โจทย์:** ชุดฝึกนี้กำหนด PUT ให้แก้เฉพาะฟิลด์ที่ส่งมา ฟิลด์อื่นต้องยังเหมือนเดิม และข้อมูลผิดต้องไม่ถูกบันทึก
 
-ไฟล์ที่เกี่ยวข้อง: src/schemas.js, src/service.js, src/errors.js
+**ข้อมูลรับเข้า:** Path parameter: id; JSON Body ใช้ฟิลด์เดียวกับ POST แต่ส่งเฉพาะฟิลด์ที่แก้ ต้องมีอย่างน้อย 1 ฟิลด์
+
+**ข้อกำหนด:**
 
 1. ใช้กฎชนิดข้อมูลเดียวกับ POST แต่ทุกฟิลด์ optional; ห้าม body ว่าง
 2. id ไม่มีจริงคืน 404 PRODUCT_NOT_FOUND
 3. ถ้าแก้ brandId ต้องตรวจแบรนด์ใหม่; SKU ซ้ำคืน 409
 4. สำเร็จคืน 200 พร้อม DTO ใหม่; input ผิดคืน 400 และข้อมูลเดิมไม่เปลี่ยน
 
-ตัวอย่าง Request:
+**Status ที่ต้องตอบ:** 200 เมื่อแก้ไขสำเร็จ; 400 VALIDATION_ERROR เมื่อ id/Body ผิด; 404 PRODUCT_NOT_FOUND เมื่อไม่มีสินค้า; 404 BRAND_NOT_FOUND เมื่อแบรนด์ใหม่ไม่มีจริง; 409 DUPLICATE_SKU เมื่อ SKU ซ้ำ
+
+**ตัวอย่าง Request:**
 
 ```http
 PUT /api/final/products/1
@@ -252,7 +348,7 @@ Content-Type: application/json
 }
 ```
 
-ผลลัพธ์ที่ต้องได้:
+**ผลลัพธ์ที่ต้องได้:**
 
 ```json
 {
@@ -274,23 +370,27 @@ Content-Type: application/json
 
 ### ข้อ 5. ลบสินค้าและตอบ 204 — 10 คะแนนฝึก
 
-DELETE /api/final/products/:id
+**Endpoint:** DELETE /api/final/products/:id
 
-ลบสินค้าออกจากฐานข้อมูลจริง โดย HTTP 204 ต้องไม่มี response body
+**โจทย์:** ลบสินค้าออกจากฐานข้อมูลจริง โดย HTTP 204 ต้องไม่มี response body
 
-ไฟล์ที่เกี่ยวข้อง: src/service.js, src/errors.js
+**ข้อมูลรับเข้า:** Path parameter: id เป็นจำนวนเต็มบวก ไม่รับ Body
+
+**ข้อกำหนด:**
 
 1. id ต้องเป็นจำนวนเต็มบวก
 2. สินค้าที่ไม่มีจริงคืน 404 PRODUCT_NOT_FOUND
 3. ลบสำเร็จคืน 204 และ body ว่าง; อ่าน ID เดิมซ้ำต้องไม่พบสินค้า
 
-ตัวอย่าง Request:
+**Status ที่ต้องตอบ:** 204 เมื่อสำเร็จ โดยไม่มี Body; 400 VALIDATION_ERROR เมื่อ id ผิด; 404 PRODUCT_NOT_FOUND เมื่อไม่มีสินค้า
+
+**ตัวอย่าง Request:**
 
 ```http
 DELETE /api/final/products/1
 ```
 
-ผลลัพธ์ที่ต้องได้:
+**ผลลัพธ์ที่ต้องได้:**
 
 ```text
 HTTP 204 — ไม่มี response body
@@ -298,11 +398,13 @@ HTTP 204 — ไม่มี response body
 
 ### ข้อ 6. Validation และ Exception Handler — 15 คะแนนฝึก
 
-ALL Params / Query / Body / Errors
+**Endpoint:** ALL Params / Query / Body / Errors
 
-ทำกฎ validation และจัด error response ให้เป็นรูปแบบเดียวกันทุก endpoint
+**โจทย์:** ทำกฎ validation และจัด error response ให้เป็นรูปแบบเดียวกันทุก endpoint
 
-ไฟล์ที่เกี่ยวข้อง: src/schemas.js, src/errors.js
+**ข้อมูลรับเข้า:** ตรวจ Path parameters / Query parameters / JSON Body ทุก Endpoint และจัดการ Error ที่ถูกส่งมายัง Middleware กลาง
+
+**ข้อกำหนด:**
 
 1. Zod error → 400 VALIDATION_ERROR พร้อม details array; แปลง path/query เป็น number แต่ body ต้องมีชนิดถูกต้อง
 2. unknown query/body, page=0, limit>100 และส่งราคาเพียงขอบเดียวต้องถูกปฏิเสธ
@@ -310,13 +412,15 @@ ALL Params / Query / Body / Errors
 4. JSON เสีย → 400 INVALID_JSON; error อื่น → 500 INTERNAL_ERROR ไม่เผย stack/SQL/รหัสผ่าน
 5. AppError ระดับ 4xx ใช้ status/code/message ของมัน; headersSent ให้ next(err)
 
-ตัวอย่าง Request:
+**Status ที่ต้องตอบ:** ตอบตามตาราง Exception Handler ในข้อกำหนดส่วนที่ 6; ทุก Error ใช้ Error Envelope เดียวกัน
+
+**ตัวอย่าง Request:**
 
 ```http
 GET /api/final/products?page=0
 ```
 
-ผลลัพธ์ที่ต้องได้:
+**ผลลัพธ์ที่ต้องได้:**
 
 ```json
 {
@@ -335,79 +439,75 @@ GET /api/final/products?page=0
 ```
 
 
-## 5. กฎรับข้อมูลโดยละเอียด
+### 5.7 ข้อกำหนด Query และ Body ที่ใช้ร่วมกัน
 
-| ส่วน | กฎ |
+| ส่วน | ข้อกำหนด |
 | --- | --- |
-| Path id | coerce เป็นจำนวนเต็มบวก |
-| Query page / limit | จำนวนเต็มบวก; default 1 / 5; limit ไม่เกิน 100 |
-| Query brandId | จำนวนเต็มบวก optional |
-| Query name / color | trim แล้ว 1–100 / 1–30 ตัวอักษร optional; contains ตาม collation ฐานข้อมูล |
-| Query minPrice / maxPrice | coerce เป็นตัวเลขไม่ติดลบ ต้องส่งคู่กันหรือไม่ส่งทั้งคู่; ส่งกลับด้านให้สลับ |
-| POST sku / name / color | string หลัง trim: 3–50 / 1–100 / 1–30 ตัวอักษร |
-| POST brandId / price / stock | JSON integer >0 / JSON number 0–99999999.99 / JSON integer >=0; stock ละได้ default 0 |
-| PUT | ฟิลด์เหมือน POST แต่ทุกฟิลด์ optional; ห้าม {}; ไม่เติม default ทับฟิลด์เดิม |
-| Unknown keys | ปฏิเสธ query/body ที่มี key นอก schema |
+| Path id | แปลงเป็นจำนวนเต็มบวก |
+| Query page | จำนวนเต็มบวก ค่าเริ่มต้น 1 |
+| Query limit | จำนวนเต็ม 1–100 ค่าเริ่มต้น 5 |
+| Query brandId | จำนวนเต็มบวก Optional; กรองแบบตรงตัว |
+| Query name / color | String หลัง trim ยาว 1–100 / 1–30; Optional; ค้นแบบ contains ตาม Collation ของฐานข้อมูล |
+| Query minPrice / maxPrice | ตัวเลขไม่ติดลบ ต้องส่งคู่กันหรือไม่ส่งทั้งคู่; หากส่งกลับด้านให้สลับขอบเขต; รวมราคาที่ตรงขอบทั้งสอง |
+| POST sku / name / color | String หลัง trim ยาว 3–50 / 1–100 / 1–30 ตัวอักษร ตามลำดับ |
+| POST brandId | JSON integer มากกว่า 0 |
+| POST price | JSON number ตั้งแต่ 0 ถึง 99999999.99 |
+| POST stock | JSON integer ตั้งแต่ 0; ละได้แล้วใช้ 0 |
+| PUT | ทุกฟิลด์ Optional แต่ต้องส่งอย่างน้อย 1 ฟิลด์; ไม่เติมค่าเริ่มต้นทับฟิลด์ที่ไม่ได้ส่ง |
+| Unknown keys | ปฏิเสธ Query/Body ที่มี Key นอก Schema |
 
-Body ไม่ coerce string เป็น number: {"price":"999"} ต้องถูกปฏิเสธ ห้ามใช้ if(!value) จนปฏิเสธราคา/stock ที่เป็น 0 ให้ service ใช้ parsed output
+ตัวเลขใน Path/Query มาจาก String จึงต้องแปลงก่อนใช้ แต่ Body ต้องตรงชนิด JSON อยู่แล้ว เช่น {"price":"999"} ต้องถูกปฏิเสธ ส่วน price=0 และ stock=0 เป็นค่าที่ถูกต้อง
 
-skip=(page−1)×limit, take=limit, orderBy id ASC; findMany และ count ต้องใช้ where เดียวกัน; totalPages=Math.ceil(total/limit), hasNextPage=page×limit<total, hasPrevPage=page>1 หน้าเกินช่วงคืน [] แต่ยังเก็บ total เดิม แบรนด์ไม่มีสินค้าคืน total=0 และ totalPages=0
+Pagination: เรียง id ASC; skip=(page−1)×limit; take=limit; total เป็นจำนวนหลัง Filter ก่อนแบ่งหน้า; totalPages=Math.ceil(total/limit); hasNextPage=page×limit<total; hasPrevPage=page>1
 
-## 6. ตาราง Exception Handler
+หลาย Filter ใช้ AND และ count ต้องใช้เงื่อนไขเดียวกับรายการ หาก page เกินหน้าสุดท้ายให้ data=[] โดย total ยังเป็นจำนวนข้อมูลหลังกรอง หากไม่มีผลลัพธ์เลยให้ total=0 และ totalPages=0
+
+## 6. ข้อกำหนด Input Validation และ Exception Handler
 
 | กรณี | Status | code |
 | --- | --- | --- |
-| Zod ไม่ผ่าน | 400 | VALIDATION_ERROR |
-| JSON malformed | 400 | INVALID_JSON |
-| Product ไม่พบ / P2025 | 404 | PRODUCT_NOT_FOUND |
-| Brand ไม่พบ | 404 | BRAND_NOT_FOUND |
-| SKU ซ้ำ / P2002 | 409 | DUPLICATE_SKU |
-| Foreign key / P2003 | 400 | INVALID_RELATION |
+| Path/Query/Body ไม่ผ่าน Zod | 400 | VALIDATION_ERROR |
+| JSON ผิดรูปแบบ | 400 | INVALID_JSON |
+| ไม่พบสินค้า / Prisma P2025 | 404 | PRODUCT_NOT_FOUND |
+| ไม่พบแบรนด์ | 404 | BRAND_NOT_FOUND |
+| SKU ซ้ำ / Prisma P2002 | 409 | DUPLICATE_SKU |
+| Foreign key Error / Prisma P2003 | 400 | INVALID_RELATION |
 | ปัญหาภายในอื่น | 500 | INTERNAL_ERROR |
 
-errorHandler ต้องมี 4 arguments ใช้ AppError สำหรับ 4xx; error ที่ไม่รู้จักตอบ message=Internal server error โดยไม่ส่ง stack/SQL/secret ถ้า res.headersSent ให้ next(err)
+1. ทุกกรณีต้องใช้ Error Envelope ในส่วนที่ 4.3
+2. ใช้ Exception Handler กลางที่มี Signature (err, req, res, next) หลัง Router
+3. AppError ระดับ 4xx ใช้ status/code/message ที่กำหนดใน Error นั้น
+4. Error ที่ไม่รู้จักตอบ 500 INTERNAL_ERROR ด้วย message=Internal server error และไม่ส่ง Stack, SQL หรือ Secret
+5. เมื่อ res.headersSent ให้ส่ง Error ต่อด้วย next(err)
 
-## 7. วิธีทำและรันเทสเหมือนมิดเทอม
+## 7. การรันและตรวจงาน (Testing)
 
-1. อ่านใบงานก่อน แล้วกด “เริ่มทำข้อ 1” เลือกข้อจากแถบ 6 ข้อด้านบน
-2. อ่านสิ่งที่ต้องทำและ Request/Response ด้านซ้าย กดชื่อไฟล์เพื่อไปยังโค้ดที่ต้องแก้
-3. เริ่มทำ Schema กับ Exception Handler ที่ใช้ร่วมกัน แล้วทำ service ทีละ endpoint ถ้าติดให้เปิดคำใบ้ได้ 3 ระดับ
-4. กด “รันโค้ด” เพื่อตรวจ syntax/import และดู Console; ใช้ “ลองเรียก API” เพื่อยิง request เอง หรือ “ข้อมูลฝึก” เพื่อดูฐานข้อมูลใน runtime
-5. กด “ตรวจข้อนี้” เพื่อดูเฉพาะเคสของข้อที่เลือก เปิดเคสที่ไม่ผ่านเพื่ออ่าน Expected / Actual / Request และกลับไปยังโจทย์ที่เกี่ยวข้อง
-6. PUT/DELETE มีข้อมูลทดสอบเตรียมให้แยกจาก POST จึงทำก่อน POST ได้; แต่ละรอบตรวจในเว็บเริ่มจาก seed ใหม่ การแก้โค้ดทำให้ผลเดิมเป็นผลของเวอร์ชันก่อน ต้องตรวจใหม่
-7. กด “ตรวจทั้งชุด” เมื่อพร้อม: 31 เคส รวม 100 คะแนนฝึก แท็บเฉลยมีแนวคิดรายข้อและโค้ดเต็ม 3 ไฟล์ ดาวน์โหลด ZIP งาน/เฉลยได้
+ในเว็บ: เปิด “เขียนโค้ดและตรวจเทส” เลือกข้อจากเมนูซ้าย กด “รันโค้ด” แล้ว “ตรวจข้อนี้” หรือ “ตรวจทั้งชุด” เปิดอ่านใบโจทย์ฉบับนี้ระหว่างทำได้ด้วยปุ่ม “อ่านโจทย์และข้อกำหนด” โดยไม่ต้องดาวน์โหลด
 
-เทสตรวจผลการรันจริง ไม่ค้นคำในโค้ด: request ผ่าน Router/Validation/Service แล้วตรวจ status, JSON และข้อมูลที่บันทึก นอกจากนี้มีการเรียก errorHandler โดยตรงเพื่อตรวจ P2025/P2003/500 โดยไม่สร้าง endpoint ลับ
+ตัวตรวจมี 31 เคส รวม 100 คะแนนฝึก ตรวจทั้ง HTTP Status, JSON, Pagination, Relation, การเปลี่ยนข้อมูล และ Exception Handler โดยตรงสำหรับ Error บางประเภท แต่ละรอบตรวจในเว็บคืน Seed เริ่มต้นให้ ข้อ PUT/DELETE มีข้อมูลทดสอบเตรียมแยกจาก POST จึงตรวจรายข้อได้
 
-เว็บใช้ JavaScript และ Zod จริงใน Worker แต่ Express/Prisma เป็น simulator เฉพาะชุดนี้ ไม่ใช่ MySQL/Prisma Engine จริง ไม่รองรับ Prisma API ทุกตัวหรือ transaction isolation/rollback เต็มรูปแบบ การตรวจ malformed JSON streaming ใช้ Express จริงในชุด Node
-
-## 8. รัน Template กับ Node / Prisma / MySQL จริง
-
-ดาวน์โหลด ZIP แล้วแตกไฟล์ ต้องมี Node 24 และ Docker Desktop เปิด Terminal ในโฟลเดอร์ที่มี package.json:
+รันด้วย Node/Prisma/MySQL จริง: ดาวน์โหลดโค้ด ZIP แตกไฟล์ เปิด Terminal ในโฟลเดอร์ package.json ต้องมี Node 24 และ Docker Desktop จากนั้นรัน:
 
 ```sh
 npm run ready
 ```
 
-คำสั่งเดียวติดตั้งแพ็กเกจ Generate Prisma เปิด MySQL ด้วย Compose เตรียม schema/seed และเริ่ม API บน port 3001 จากนั้นเปิด Terminal ที่สองในโฟลเดอร์เดิม:
+เปิด Terminal ที่สองในโฟลเดอร์เดิม:
 
 ```sh
 npm test
 ```
 
-ตรวจรายข้อด้วย npm test -- --group=list (ชื่อกลุ่ม: list, detail, create, update, delete, validation) ก่อนตรวจซ้ำหลังลอง API เองให้คืน seed ด้วย npm run seed ตารางในฐานข้อมูล int161_final_lab จะถูกแทนที่ ห้ามใช้ฐานข้อมูลฝึกนี้เก็บงานอื่น ตัวตรวจเรียกฐานข้อมูลเดียวกับ API เพื่อเตรียมและล้าง fixture
+ตรวจรายข้อด้วย npm test -- --group=list (ชื่อกลุ่ม: list, detail, create, update, delete, validation) ก่อนตรวจซ้ำหลังทดลอง API เองให้คืน Seed ด้วย npm run seed ซึ่งแทนข้อมูลเฉพาะฐานข้อมูลฝึก int161_final_lab อ่านวิธีเต็มใน RUN-LOCALLY.md
 
-ZIP มี FINAL_EXAM.md, RUN-LOCALLY.md, schema/seed, Docker Compose และ test runner เฉลยเป็นอีก ZIP แยก อ่าน RUN-LOCALLY.md สำหรับค่าการเชื่อมต่อ
+## 8. รายการตรวจสอบก่อนส่งงาน (Submission Checklist)
 
-## 9. Checklist ก่อนจบการฝึก
+- [ ] ชื่อไฟล์และ Export ตรง Template และรันได้โดยไม่มี Syntax/Import Error
+- [ ] Status และ Response Envelope ตรงข้อกำหนดทุก Endpoint
+- [ ] Input ผ่าน Validation ก่อนใช้ และรับค่า 0 ได้ถูกต้อง
+- [ ] Filter, Count, Pagination และ Relation ทำงานตรงโจทย์
+- [ ] เพิ่ม/แก้/ลบข้อมูลจริง และ Input ที่ถูกปฏิเสธไม่เปลี่ยนข้อมูลเดิม
+- [ ] DELETE สำเร็จไม่มี Body และ Error ไม่เผยข้อมูลภายใน
+- [ ] ตรวจทั้งชุดกับโค้ดล่าสุด แล้วสำรองงานด้วย “ดาวน์โหลดโค้ด ZIP”
 
-- [ ] อ่านกฎ Query/Body/Response ครบและเข้าใจความต่าง 400 / 404 / 409 / 500
-- [ ] ไม่แก้ชื่อ export หรือ Router ของ Template
-- [ ] ใช้ parsed data, รับค่า 0 ได้, ปฏิเสธ unknown keys และข้อมูลผิดชนิด
-- [ ] Filter และ count ใช้ where เดียวกัน; skip/take/orderBy ถูกต้อง
-- [ ] DTO มี nested brand ตาม contract และ price เป็น number
-- [ ] เพิ่ม/แก้/ลบเปลี่ยนข้อมูลจริง; ข้อมูลผิดไม่ถูกบันทึก
-- [ ] DELETE ไม่มี body; error มีรูปแบบเดียวกันและไม่เผยข้อมูลภายใน
-- [ ] รันตรวจทั้งชุดกับโค้ดล่าสุด แล้วสำรอง ZIP งาน
-
-คะแนนและเคสทดสอบเป็นเครื่องมือฝึก ไม่รับประกันรูปแบบหรือความครอบคลุมของข้อสอบจริง
+หมายเหตุสภาพแวดล้อม: เว็บใช้ JavaScript และ Zod จริง ผ่าน Express/Prisma Simulator เฉพาะขอบเขตชุดฝึก ไม่ใช่ MySQL/Prisma Engine จริง การตรวจ Malformed JSON Streaming ใช้ Express จริงในชุด Node คะแนนและเคสฝึกไม่ใช่เกณฑ์ตัดสินข้อสอบจริง

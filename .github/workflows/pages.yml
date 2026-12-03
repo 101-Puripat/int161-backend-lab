@@ -18,10 +18,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm install --prefix .browser-deps --ignore-scripts --no-audit --no-fund zod@4.6.7
+      - run: npm install --prefix .browser-deps --ignore-scripts --no-audit --no-fund zod@4.6.7 playwright@1.58.2
       - run: node scripts/vendor-zod.mjs
       - run: npm test
       - run: npm run build
+      - name: Verify final exam navigation and worksheet in Chrome
+        run: node tests/browser-final-smoke.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -27,8 +27,14 @@
         <h2 class="nav-group-title" id="nav-theory-title">ข้อสอบทฤษฎี</h2>
         <button class="nav-item" data-view="theory"><span>ทำข้อสอบ 55 ข้อ<small class="nav-item-note">ภาษาไทย / English</small></span></button>
       </section>
-      <section class="nav-group" aria-labelledby="nav-practice-title">
-        <h2 class="nav-group-title" id="nav-practice-title">ปฏิบัติไฟนอล</h2><button class="nav-item" data-view="final-lab">Prisma + Zod · ใบงาน / โค้ด / เทส / เฉลย</button></section><details id="midterm-navigation" class="nav-group"><summary class="nav-group-title">ทบทวนมิดเทอมเดิม</summary>
+      <details id="final-navigation" class="nav-group" open>
+        <summary class="nav-group-title">ปฏิบัติไฟนอล</summary>
+        <button class="nav-item" data-view="final-doc">อ่านโจทย์และข้อกำหนด</button>
+        <button class="nav-item" data-view="final-lab">เขียนโค้ดและตรวจเทส</button>
+        <button class="nav-item" data-view="final-solutions">ดูเฉลยปฏิบัติ</button>
+        <div id="final-practice-shortcuts" hidden><h3 class="practice-shortcut-title">เลือกข้อที่ต้องการฝึก</h3><nav id="final-task-nav" aria-label="หัวข้อโจทย์ไฟนอล"></nav></div>
+      </details>
+      <details id="midterm-navigation" class="nav-group"><summary class="nav-group-title">ทบทวนมิดเทอมเดิม</summary>
         <button class="nav-item" data-view="exam-doc">อ่านโจทย์และข้อกำหนด</button>
         <button class="nav-item" data-view="practice">เขียนโค้ดและตรวจเทส</button>
         <button class="nav-item" data-view="solutions">ดูเฉลยปฏิบัติ</button>

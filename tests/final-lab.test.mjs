@@ -8,13 +8,34 @@ import {loadFinalProject} from '../src/engine/final-runtime.mjs';
 import {createDomHarness} from './helpers/dom.mjs';
 
 function harness(initial={}){
- const env=createDomHarness(initial),messages=[];globalThis.document=env.doc;globalThis.localStorage=env.localStorage;
- const api=setupFinalLab(()=>{},{fetcher:async()=>({ok:true,text:async()=>'# ใบงานฝึก'}),createWorker:()=>({terminate(){},postMessage(message){messages.push(message);const result=message.action==='grade'?{revision:FINAL_GRADER_REVISION,group:message.group,results:[],passed:0,total:message.group==='all'?31:6,score:0,maxScore:message.group==='all'?100:15}:message.action==='request'?{status:200,text:'{"success":true}'}:{ready:true};queueMicrotask(()=>this.onmessage({data:{id:message.id,result}}));}})});
- return {...env,api,messages,host:env.hosts['#final-lab-content'],close(){api.dispose();delete globalThis.document;delete globalThis.localStorage;}};
+ const env=createDomHarness(initial),messages=[],requests=[],routes=[];globalThis.document=env.doc;globalThis.localStorage=env.localStorage;
+ const api=setupFinalLab(()=>{},{onNavigate:tab=>routes.push(tab),fetcher:async url=>{requests.push(String(url));return {ok:true,text:async()=>'# ข้อสอบจำลอง\n\n'+finalTasks.map(t=>'### ข้อ '+t.title+' — '+t.points+' คะแนนฝึก\n\n'+t.text).join('\n\n')};},createWorker:()=>({terminate(){},postMessage(message){messages.push(message);const result=message.action==='grade'?{revision:FINAL_GRADER_REVISION,group:message.group,results:[],passed:0,total:message.group==='all'?31:6,score:0,maxScore:message.group==='all'?100:15}:message.action==='request'?{status:200,text:'{"success":true}'}:{ready:true};queueMicrotask(()=>this.onmessage({data:{id:message.id,result}}));}})});
+ return {...env,api,messages,requests,routes,host:env.hosts['#final-lab-content'],close(){api.dispose();delete globalThis.document;delete globalThis.localStorage;}};
 }
+test('in-practice worksheet opens without downloading or losing code and closes back to the editor',async()=>{
+ const env=harness();try{
+  await env.api.worksheetReady;const $=s=>env.doc.querySelector(s);$('#final-start').onclick();
+  $('#final-task-nav').querySelector('[data-final-task="update"]').onclick();assert.equal(env.routes.at(-1),'code');
+  $('#final-code').value='// keep this exact work';$('#final-code').oninput();const stored=env.storage.get('int161-final-lab-v1');
+  $('#final-read-requirements').onclick();assert($('#final-requirements-dialog').open);assert.equal($('#final-code-panel').hidden,false);
+  assert.match($('#final-requirements-content').innerHTML,/final-modal-sheet-update/);assert.equal(env.requests.length,1);assert.equal(env.messages.length,0);
+  $('#final-requirements-close').onclick();assert.equal($('#final-requirements-dialog').open,false);assert.equal($('#final-code').value,'// keep this exact work');assert.equal(env.storage.get('int161-final-lab-v1'),stored);assert.equal(env.doc.activeElement,$('#final-read-requirements'));
+  env.api.open('doc');env.api.open('code');assert.equal($('#final-file').value,'src/service.js');assert.equal($('#final-code').value,'// keep this exact work');
+ }finally{env.close();}
+});
+test('downloads are separated from reading and each file action explicitly says download',()=>{
+ const env=harness();try{
+  const downloads=env.host.querySelector('#final-downloads');assert(downloads);assert.equal(downloads.open,false);
+  assert.equal(env.host.querySelectorAll('[data-final-tab]').length,0);
+  assert.match(env.host.innerHTML,/กดแล้วจะดาวน์โหลดลงเครื่องทันที/);
+  assert.equal(env.host.querySelector('#final-read-requirements').getAttribute('download'),undefined);
+  const md=env.host.querySelectorAll('a[download]');assert.equal(md.length,1);assert.equal(md[0].getAttribute('download'),'INT161_FINAL_EXAM.md');
+  assert.equal(env.host.querySelector('#final-task-nav'),null);assert.equal(env.doc.querySelector('#final-task-nav').querySelectorAll('[data-final-task]').length,6);
+ }finally{env.close();}
+});
 test('final worksheet opens before coding, has concrete requests and task-specific hints/solutions',async()=>{
  const env=harness();try{
-  const $=s=>env.host.querySelector(s);
+  const $=s=>env.doc.querySelector(s);
   assert.equal($('#final-doc-panel').hidden,false);assert.equal($('#final-code-panel').hidden,true);
   $('#final-start').onclick();assert.equal($('#final-code-panel').hidden,false);
   const nav=$('#final-task-nav');assert.equal(nav.querySelectorAll('[data-final-task]').length,6);
@@ -27,7 +48,7 @@ test('final worksheet opens before coding, has concrete requests and task-specif
 });
 test('final lab runs, grades only the selected task, grades all, and marks changed code stale',async()=>{
  const env=harness();try{
-  const $=s=>env.host.querySelector(s);$('#final-start').onclick();
+  const $=s=>env.doc.querySelector(s);$('#final-start').onclick();
   await $('#final-run').onclick();assert.equal(env.messages.at(-1).action,'boot');assert.equal($('#final-console-panel').hidden,false);
   $('#final-task-nav').querySelector('[data-final-task="update"]').onclick();
   await $('#final-check-current').onclick();assert.equal(env.messages.at(-1).group,'update');assert.equal(env.api.progress(),null);

@@ -15,6 +15,8 @@ export function createDomHarness(initial={}) {
   setAttribute(key,value){this.attrs[key]=String(value);}
   getAttribute(key){return this.attrs[key];}
   focus(){doc.activeElement=this;}
+  showModal(){this.open=true;}
+  close(){this.open=false;}
   scrollIntoView(){}
   closest(selector){return this.root.querySelector(selector);}
   querySelector(selector){return this.querySelectorAll(selector)[0]||null;}
@@ -42,5 +44,6 @@ export function createDomHarness(initial={}) {
   for(const host of Object.values(hosts)){const found=host.querySelector(selector);if(found)return found;}return null;
  }};
  hosts['#theory-content']=new Element();hosts['#lessons-content']=new Element();hosts['#final-lab-content']=new Element();
+ hosts['#final-task-nav']=new Element();
  return {doc,hosts,storage,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}};
 }
