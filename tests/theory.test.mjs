@@ -73,7 +73,7 @@ test('reading material puts practice last and includes theory sections from the 
   assert.equal(chapters.length, 9);
   assert.equal(chapters.at(-1).id, 'midterm');
   assert.equal(chapters.filter(chapter => chapter.kind === 'theory').length, 8);
-  assert.equal(chapters.reduce((total,chapter)=>total+chapter.topics.length,0),71);
+  assert.equal(chapters.reduce((total,chapter)=>total+chapter.topics.length,0),59);
   assert.equal(new Set(chapters.map(chapter=>chapter.id)).size,9);
   for (const chapter of chapters) {
     assert.equal(new Set(chapter.topics.map(topic=>topic.id)).size, chapter.topics.length);
@@ -89,7 +89,7 @@ test('reading search finds concepts inside text and comparison tables', () => {
   assert(searchReading('RBAC').some(item=>item.topic.id==='authorization-models'));
   assert(searchReading('PKCE').some(item=>item.topic.id==='pkce'));
   assert(searchReading('deepPartial').some(item=>item.topic.id==='metadata-version'));
-  assert(searchReading('skipDuplicates').some(item=>item.topic.id==='bulk-crud'));
+  assert(searchReading('skipDuplicates').some(item=>item.topic.id==='crud'));
   assert(searchReading('Event Loop').some(item=>item.topic.id==='runtime'));
   assert(searchReading('prepared statement').some(item=>item.chapter.id==='database'));
   assert(searchReading('return new Error').some(item=>item.chapter.id==='errors'));

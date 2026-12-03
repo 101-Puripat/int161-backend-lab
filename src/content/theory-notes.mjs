@@ -14,7 +14,7 @@ export const theoryNotes = {
           ['Stateless','แต่ละ Request มีข้อมูลที่จำเป็นต่อการประมวลผล','แนบ Token ทุกครั้งที่เรียก Protected Route']
         ]}},
         {heading:'อ่านสถานการณ์ให้เป็น', paragraphs:['GET ใช้อ่านข้อมูล POST ใช้สร้างข้อมูลตามสัญญา API PUT ใช้ปรับข้อมูลเป้าหมาย และ DELETE ใช้ลบ ความหมายของ Request Body และ Response ต้องยึดใบงาน เช่น ตัวตรวจ PUT ในมิดเทอมส่งเฉพาะฟิลด์ที่เปลี่ยน',
-          'Layered System แบ่งความรับผิดชอบ Presentation, Business Logic และ Persistence ให้ผู้เรียกใช้ API โดยไม่ต้องรู้รายละเอียดภายใน การแยก Controller/Service/Repository ช่วยบำรุงรักษาและเปลี่ยนชั้นข้อมูลได้']}
+          'Layered System ของ REST ช่วยให้ Client ไม่ต้องรู้ว่ากำลังติดต่อ Server โดยตรงหรือผ่านตัวกลาง เช่น Proxy/Cache ส่วน Controller/Service/Repository คือการแยกหน้าที่ภายในโค้ด ทั้งสองแนวคิดสัมพันธ์กันแต่ไม่ใช่คำจำกัดความเดียวกัน']}
       ],
       'แยก Method, Endpoint, Status และรูปแบบ JSON ให้ได้จากสถานการณ์',
       {question:'ถ้าต้องการอ่านรายละเอียดประเทศ ID 7 ข้อมูลใดบอกเป้าหมายและข้อมูลใดบอกการกระทำ?',answer:'URI /countries/7 บอก Resource เป้าหมาย ส่วน GET บอกการกระทำที่ต้องการอ่าน'})

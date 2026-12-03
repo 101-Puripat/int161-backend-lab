@@ -1,166 +1,92 @@
-import {theoryQuestions,legacyTheoryQuestions,theoryBankRevision,questionSignature,theoryTopics} from './content/theory-questions.mjs';
+import {theoryQuestions,theoryBankRevision,theoryTopics} from './content/theory-questions.mjs';
+import {questionReading} from './content/question-reading.mjs';
+import {filterTheoryQuestions,theoryScore,restoreTheorySession,beginTheoryRetry,chooseTheoryAnswer,checkTheoryAnswer,theoryTopicStats,rememberTheoryReading,resumeTheoryReading,serializeTheorySession} from './theory-session.mjs';
+export {filterTheoryQuestions,theoryScore,restoreTheoryAttempt} from './theory-session.mjs';
 
-const labels = {
-  th: {
-    title:'ข้อสอบทฤษฎี 60 ข้อ', intro:'ชุดฝึกจากเนื้อหาที่เรียน เลือกคำตอบแล้วกดตรวจข้อนี้ อ่านเฉลยและเหตุผลได้ทันที จากนั้นไปข้อถัดไป',
-    answered:'ตอบแล้ว', question:'ข้อ', previous:'ข้อก่อนหน้า', next:'ข้อต่อไป', submit:'ตรวจข้อนี้และดูเฉลย', checked:'ตรวจแล้ว', reset:'เริ่มทำใหม่',
-    correct:'ตอบถูก', wrong:'ยังไม่ถูก', unanswered:'ยังไม่ได้ตอบ', answer:'คำตอบที่ถูก', explain:'คำอธิบาย', saved:'บันทึกคำตอบในเบราว์เซอร์นี้อัตโนมัติ',
-    cancel:'กลับไปทำต่อ', send:'ส่งคำตอบ', resetTitle:'เริ่มข้อสอบทฤษฎีใหม่?', resetText:'คำตอบเดิมและผลตรวจของชุดนี้จะถูกล้าง', resetConfirm:'เริ่มใหม่',
-    score:'คะแนน', topics:{http:'HTTP / Express และแพทเทิร์นมิดเทอม',prisma:'Prisma ORM',jwt:'JWT และสิทธิ์การเข้าถึง',validation:'Input Validation / Zod',filtering:'Filtering และ Pagination'}
-  },
-  en: {
-    title:'Theory exam · 60 questions', intro:'Practice questions based on your course materials. Choose one answer, check this question to see its explanation, then continue to the next question.',
-    answered:'Answered', question:'Question', previous:'Previous', next:'Next', submit:'Check this answer', checked:'Checked', reset:'Start again',
-    correct:'Correct', wrong:'Incorrect', unanswered:'Unanswered', answer:'Correct answer', explain:'Explanation', saved:'Your answers are saved automatically in this browser.',
-    cancel:'Continue exam', send:'Submit', resetTitle:'Start a new theory attempt?', resetText:'This clears the current theory answers and score.', resetConfirm:'Start again',
-    score:'Score', topics:{http:'HTTP / Express and midterm patterns',prisma:'Prisma ORM',jwt:'JWT and access control',validation:'Input validation / Zod',filtering:'Filtering and pagination'}
-  }
+const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels={
+ th:{title:'ข้อสอบทฤษฎี 60 ข้อ',intro:'เลือกคำตอบ ตรวจและอ่านเหตุผลทีละข้อ ถ้ายังไม่ถูกสามารถลองข้อนั้นใหม่ได้ คะแนนครั้งแรกเก็บแยกจากผลทบทวน',question:'ข้อ',previous:'ข้อก่อนหน้า',next:'ข้อต่อไป',submit:'ตรวจข้อนี้และดูเฉลย',retry:'ลองตอบข้อนี้ใหม่',first:'คะแนนครั้งแรก',correct:'ตอบถูก',wrong:'ยังไม่ถูก',corrected:'แก้ถูกหลังทบทวน',answer:'คำตอบที่ถูก',explain:'คำอธิบาย',reset:'เริ่มทั้งชุดใหม่',topic:'เลือกบท',all:'ทุกบท · 60 ข้อ',review:'ทบทวนข้อที่เคยผิด',read:'อ่านเรื่องที่เกี่ยวข้อง',summary:'ผลสรุปรายบท',details:'ดูความคืบหน้าและเรื่องที่ควรทบทวน',empty:'ยังไม่ได้ตรวจคำตอบ'},
+ en:{title:'Theory exam · 60 questions',intro:'Choose and check one question at a time. Retry incorrect answers while keeping your first-attempt score separate.',question:'Question',previous:'Previous',next:'Next',submit:'Check this answer',retry:'Try this question again',first:'First-attempt score',correct:'Correct',wrong:'Incorrect',corrected:'Correct after review',answer:'Correct answer',explain:'Explanation',reset:'Restart all questions',topic:'Topic',all:'All topics · 60 questions',review:'Review previously wrong answers',read:'Read the related lesson',summary:'Results by topic',details:'View progress and recommended reading',empty:'No answers checked yet'}
 };
-const storageKey = 'int161-theory-v1';
-for (const language of ['th','en']) {
-  labels[language].topics = Object.fromEntries(Object.entries(theoryTopics).map(([id,title])=>[id,title[language]]));
-}
-export function filterTheoryQuestions(topic, answers, checked, wrongOnly = false) {
-  return theoryQuestions.filter(question =>
-    (topic === 'all' || question.topic === topic) &&
-    (!wrongOnly || checked[question.id] === true && answers[question.id] !== question.answer)
-  );
-}
-const escape = value => String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-export function theoryScore(answers, checked) {
-  return theoryQuestions.reduce((total, question) => {
-    const eligible = checked === undefined || checked[question.id] === true;
-    return total + (eligible && answers[question.id] === question.answer ? 1 : 0);
-  }, 0);
-}
-
-export function restoreTheoryAttempt(previous) {
-  const answers = {};
-  const checked = {};
-  const oldSignatures = previous?.signatures || Object.fromEntries(legacyTheoryQuestions.map(q=>[q.id,questionSignature(q)]));
-  const oldIds = new Map(Object.entries(oldSignatures).map(([id,signature])=>[signature,id]));
-  for (const question of theoryQuestions) {
-    const oldId = oldIds.get(questionSignature(question));
-    const choice = previous?.answers?.[oldId];
-    if (!Number.isInteger(choice) || choice < 0 || choice > 3) continue;
-    answers[question.id] = choice;
-    if (previous?.submitted === true || previous?.checked?.[oldId] === true) {
-      checked[question.id] = true;
-    }
-  }
-  return {answers, checked};
-}
-
-export function setupTheoryExam(confirm, openReading) {
-  const container = document.querySelector('#theory-content');
-  let previous;
-  try { previous = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch {}
-  const {answers, checked} = restoreTheoryAttempt(previous);
-  const updatedBank = Boolean(previous && previous.bankRevision !== theoryBankRevision);
-  let index = !updatedBank && Number.isInteger(previous?.index) && previous.index>=0 && previous.index<60 ? previous.index : 0;
-  let language = previous?.language==='en'?'en':'th';
-  let topicFilter = 'all';
-  let wrongOnly = false;
-  function save() {
-    try {localStorage.setItem(storageKey,JSON.stringify({version:3,bankRevision:theoryBankRevision,signatures:Object.fromEntries(theoryQuestions.map(q=>[q.id,questionSignature(q)])),answers,checked,index,language}));} catch {}
-  }
-  function status(question) {
-    if (!(question.id in answers)) return 'unanswered';
-    if (!checked[question.id]) return 'answered';
-    return answers[question.id]===question.answer?'correct':'wrong';
-  }
-  function updateProgress() {
-    const text = labels[language];
-    document.querySelector('#theory-progress').textContent = text.checked+' '+Object.keys(checked).length+' / 60';
-    container.querySelectorAll('[data-question]').forEach(button=>{
-      const question=theoryQuestions[Number(button.dataset.question)];
-      button.className='question-jump '+status(question)+(question.id===index+1?' current':'');
-      button.setAttribute('aria-current',question.id===index+1?'step':'false');
-      button.setAttribute('aria-label',text.question+' '+question.id+' · '+(question.id in answers?checked[question.id]?(status(question)==='correct'?text.correct:text.wrong):text.answered:text.unanswered));
-    });
-  }
-  function render() {
-    let visible = filterTheoryQuestions(topicFilter, answers, checked, wrongOnly);
-    if (!visible.length) {
-      wrongOnly = false;
-      visible = filterTheoryQuestions(topicFilter, answers, checked);
-    }
-    if (!visible.some(question => question.id === index + 1)) index = visible[0].id - 1;
-    const position = visible.findIndex(question => question.id === index + 1);
-    const text=labels[language], question=theoryQuestions[index];
-    const answerStatus=status(question);
-    const submitted = checked[question.id] === true;
-    container.lang=language;
-    container.innerHTML=`
-      <div class="theory-header"><div><h2>${text.title}</h2><p>${text.intro}</p></div><div class="language-switch" role="group" aria-label="Language"><button type="button" data-language="th" aria-pressed="${language==='th'}">TH</button><button type="button" data-language="en" aria-pressed="${language==='en'}">ENG</button></div></div>
-      <p class="exam-bank-note">${language==='th'?'แนวข้อสอบเรียบเรียงตามบทเรียนและรูปแบบโจทย์ที่ให้มา เป็นการคาดการณ์เพื่อฝึก ไม่ใช่ข้อสอบจริง':'Original practice based on the supplied lessons and exam patterns. These are anticipated questions, not the actual exam.'}</p>
-      ${updatedBank?`<p class="usage-note" role="status">${language==='th'?'ปรับชุดคำถามตามเนื้อหาใหม่แล้ว คำตอบเดิมจะคงไว้เฉพาะข้อที่คำถาม ตัวเลือก และเฉลยยังตรงกัน ส่วนข้อใหม่เริ่มทำได้ทันที':'The question bank has been updated. Previous answers are retained only for unchanged questions, options and explanations; new questions start unanswered.'}</p>`:''}
-      <div class="theory-status"><strong id="theory-progress"></strong><span>${Object.keys(checked).length ? text.score+' '+theoryScore(answers,checked)+' / '+Object.keys(checked).length : text.saved}</span><button id="theory-reset" class="text-button">${text.reset}</button></div>
-      <div class="theory-filter-bar">
-        <label>${language==='th'?'เลือกบท':'Topic'}<select id="theory-topic"><option value="all">${language==='th'?'ทุกบท · 60 ข้อ':'All topics · 60 questions'}</option>${Object.entries(text.topics).map(([id,title])=>'<option value="'+id+'">'+escape(title)+'</option>').join('')}</select></label>
-        <button id="theory-wrong" class="button secondary" aria-pressed="${wrongOnly}" ${filterTheoryQuestions(topicFilter,answers,checked,true).length?'':'disabled'}>${language==='th'?'ทบทวนข้อที่ผิด':'Review wrong answers'}</button>
-        <button id="theory-read" class="text-button">${language==='th'?'อ่านบทที่เกี่ยวข้อง':'Read this chapter'}</button>
-      </div>
-      <div class="theory-layout"><article class="theory-question">
-        <div class="theory-question-meta">${text.question} ${index+1} / 60 · ${text.topics[question.topic]}</div>
-        <fieldset><legend>${escape(question.question[language])}</legend>
-          ${question.options.map((option,number)=>`<label class="theory-option ${submitted&&number===question.answer?'answer-correct':''} ${submitted&&answers[question.id]===number&&number!==question.answer?'answer-wrong':''}"><input type="radio" name="theory-answer" value="${number}" ${answers[question.id]===number?'checked':''} ${submitted?'disabled':''}><span><b>${String.fromCharCode(65+number)}.</b> ${escape(option[language])}</span></label>`).join('')}
-        </fieldset>
-        ${submitted?`<div id="theory-feedback" class="theory-explanation ${answerStatus}" tabindex="-1" role="status"><strong>${answerStatus==='correct'?text.correct:answerStatus==='unanswered'?text.unanswered:text.wrong}</strong><p>${text.answer} · ${String.fromCharCode(65+question.answer)}. ${escape(question.options[question.answer][language])}</p><h3>${text.explain}</h3><p>${escape(question.explanation[language])}</p></div>`:''}
-        <div class="theory-controls"><button id="theory-prev" class="button secondary" ${position===0?'disabled':''}>${text.previous}</button><button id="theory-next" class="button ${submitted?'primary':'secondary'}" ${position===visible.length-1?'disabled':''}>${text.next}</button>${!submitted?`<button id="theory-submit" class="button primary" ${question.id in answers?'':'disabled'}>${text.submit}</button>`:''}</div>
-      </article><nav class="theory-question-map" aria-label="${text.title}">
-        ${visible.map(question=>`<button type="button" class="question-jump" data-question="${question.id-1}">${question.id}</button>`).join('')}
-      </nav></div>`;
-    container.querySelectorAll('[data-language]').forEach(button=>button.onclick=()=>{
-      language=button.dataset.language;save();render();
-    });
-    container.querySelectorAll('[data-question]').forEach(button=>button.onclick=()=>{
-      index=Number(button.dataset.question);save();render();
-      container.querySelector('legend').scrollIntoView({block:'nearest'});
-    });
-    container.querySelectorAll('input[name="theory-answer"]').forEach(input=>input.onchange=()=>{
-      if (checked[question.id]) return;
-      answers[question.id]=Number(input.value);save();updateProgress();
-      container.querySelector('#theory-submit').disabled = false;
-    });
-    container.querySelector('#theory-prev').onclick=()=>{if(position>0){index=visible[position-1].id-1;save();render();}};
-    container.querySelector('#theory-next').onclick=()=>{if(position<visible.length-1){index=visible[position+1].id-1;save();render();}};
-    container.querySelector('#theory-reset').onclick=()=>confirm(text.resetTitle,'<p>'+text.resetText+'</p>',[
-      {label:text.cancel},
-      {label:text.resetConfirm,primary:true,action:()=>{
-        for(const key of Object.keys(answers))delete answers[key];
-        for(const key of Object.keys(checked))delete checked[key];
-        index=0;wrongOnly=false;save();render();
-      }}
-    ]);
-    const submit=container.querySelector('#theory-submit');
-    if (submit) submit.onclick = () => {
-      if (!(question.id in answers) || checked[question.id]) return;
-      checked[question.id] = true;
-      save();
-      render();
-      container.querySelector('#theory-feedback').focus();
-    };
-    const topicSelect = container.querySelector('#theory-topic');
-    topicSelect.value = topicFilter;
-    topicSelect.onchange = () => { topicFilter=topicSelect.value; wrongOnly=false; render(); save(); };
-    container.querySelector('#theory-wrong').onclick = () => { wrongOnly=!wrongOnly; render(); save(); };
-    container.querySelector('#theory-read').onclick = () => openReading?.(question.topic);
-    updateProgress();
-  }
-  save();render();
-  return {
-    progress:() => ({checked:Object.keys(checked).length, correct:theoryScore(answers,checked), wrong:filterTheoryQuestions('all',answers,checked,true).length}),
-    openTopic(id) {
-      topicFilter = Object.hasOwn(labels.th.topics,id) ? id : 'http';
-      wrongOnly = false;
-      const questions = filterTheoryQuestions(topicFilter,answers,checked);
-      index = (questions.find(question=>!checked[question.id]) || questions[0]).id-1;
-      save();render();
-    },
-    reviewWrong() {
-      if (!filterTheoryQuestions('all',answers,checked,true).length) return false;
-      topicFilter='all';wrongOnly=true;render();save();return true;
-    }
-  };
+export function setupTheoryExam(confirm,openReading){
+ const container=document.querySelector('#theory-content');
+ let previous;
+ try{previous=JSON.parse(localStorage.getItem('int161-theory-v1')||'null');}catch{}
+ const session=restoreTheorySession(previous);
+ const updatedBank=Boolean(previous&&previous.bankRevision!==theoryBankRevision);
+ let summaryOpen=false;
+ const save=()=>{try{localStorage.setItem('int161-theory-v1',JSON.stringify(serializeTheorySession(session)));}catch{}};
+ const title=id=>theoryTopics[id][session.language];
+ function state(q){
+  if(!session.checked[q.id])return q.id in session.answers?'answered':'unanswered';
+  if(session.answers[q.id]===q.answer)return 'correct';
+  const retry=session.retries[q.id];return retry?.checked&&retry.answer===q.answer?'corrected':'wrong';
+ }
+ function navigate(index){session.index=index;session.readingReturn=null;save();render();container.querySelector('legend').focus();}
+ function readQuestion(id){rememberTheoryReading(session,id);save();const target=questionReading(id);openReading?.(target.chapterId,target.topicId);}
+ function jumpTopic(id){
+  session.topicFilter=Object.hasOwn(theoryTopics,id)?id:'http';session.wrongOnly=false;session.readingReturn=null;
+  const items=filterTheoryQuestions(session.topicFilter,session.answers,session.checked);
+  session.index=(items.find(q=>!session.checked[q.id])||items[0]).id-1;save();render();
+ }
+ function render(){
+  const {answers,checked,retries,language}=session,text=labels[language];
+  let visible=filterTheoryQuestions(session.topicFilter,answers,checked,session.wrongOnly);
+  if(!visible.length){session.wrongOnly=false;visible=filterTheoryQuestions(session.topicFilter,answers,checked);}
+  if(!visible.some(q=>q.id===session.index+1))session.index=visible[0].id-1;
+  const q=theoryQuestions[session.index],position=visible.indexOf(q),retry=retries[q.id];
+  const choice=retry?retry.answer:answers[q.id],submitted=retry?retry.checked:checked[q.id]===true;
+  const correct=choice===q.answer,stats=theoryTopicStats(session),checkedCount=Object.keys(checked).length;
+  const correctedCount=stats.reduce((n,t)=>n+t.corrected,0),wrongCount=stats.reduce((n,t)=>n+t.wrong,0);
+  const localDone=visible.filter(q=>checked[q.id]).length;
+  container.lang=language;
+  container.innerHTML=`
+   <div class="theory-header"><div><h2>${text.title}</h2><p>${text.intro}</p></div><div class="language-switch" role="group" aria-label="Language"><button type="button" data-language="th" aria-pressed="${language==='th'}">TH</button><button type="button" data-language="en" aria-pressed="${language==='en'}">ENG</button></div></div>
+   <p class="exam-bank-note">${language==='th'?'แนวข้อสอบคาดการณ์จากบทเรียนและตัวอย่างที่ให้มา ไม่ใช่ข้อสอบจริง':'Original practice based on the supplied course materials, not the actual exam paper.'}</p>
+   ${updatedBank?`<p class="usage-note" role="status">${language==='th'?'อัปเดตชุดคำถามแล้ว เก็บคำตอบเดิมเฉพาะข้อที่คำถาม ตัวเลือก และเฉลยยังตรงกัน':'Question bank updated. Only answers to unchanged questions are retained.'}</p>`:''}
+   <div class="theory-status"><strong id="theory-progress">${language==='th'?'ตรวจแล้ว':'Checked'} ${checkedCount}/60</strong><span>${checkedCount?text.first+' '+theoryScore(answers,checked)+'/'+checkedCount:text.empty}</span><button id="theory-reset" class="text-button">${text.reset}</button></div>
+   <div class="theory-filter-bar"><label>${text.topic}<select id="theory-topic"><option value="all">${text.all}</option>${Object.keys(theoryTopics).map(id=>`<option value="${id}">${escape(title(id))}</option>`).join('')}</select></label><button id="theory-wrong" class="button secondary" aria-pressed="${session.wrongOnly}" ${filterTheoryQuestions(session.topicFilter,answers,checked,true).length?'':'disabled'}>${text.review}</button><button id="theory-read" class="text-button">${text.read}</button></div>
+   ${wrongCount?`<p class="review-progress">${language==='th'?'แก้ถูกหลังทบทวน '+correctedCount+'/'+wrongCount+' ข้อที่เคยผิด · คะแนนครั้งแรกคงเดิม และกลับมาทบทวนข้อเหล่านี้ได้เสมอ':'Corrected after review: '+correctedCount+'/'+wrongCount+' previously wrong questions. Your first-attempt score stays unchanged.'}</p>`:''}
+   <div class="theory-layout"><article class="theory-question"><div class="theory-question-meta">${text.question} ${q.id}/60 · ${escape(title(q.topic))}${session.topicFilter!=='all'||session.wrongOnly?`<br>${language==='th'?'ข้อในชุดที่เลือก':'In this selection'} ${position+1}/${visible.length} · ${language==='th'?'ตรวจแล้ว':'Checked'} ${localDone}/${visible.length}`:''}</div>
+   ${retry?`<p class="retry-note">${language==='th'?'กำลังทบทวนข้อนี้ · คำตอบครั้งแรกไม่ถูกเปลี่ยน':'Review attempt · your original answer is preserved'}</p>`:''}
+   <fieldset><legend tabindex="-1">${escape(q.question[language])}</legend>${q.options.map((option,n)=>`<label class="theory-option ${submitted&&n===q.answer?'answer-correct':''} ${submitted&&choice===n&&!correct?'answer-wrong':''}"><input type="radio" name="theory-answer" value="${n}" ${choice===n?'checked':''} ${submitted?'disabled':''}><span><b>${String.fromCharCode(65+n)}.</b> ${escape(option[language])}</span></label>`).join('')}</fieldset>
+   ${submitted?`<div id="theory-feedback" class="theory-explanation ${correct?'correct':'wrong'}" tabindex="-1" role="status"><strong>${correct?(retry?text.corrected:text.correct):text.wrong}</strong><p>${text.answer} · ${String.fromCharCode(65+q.answer)}. ${escape(q.options[q.answer][language])}</p><h3>${text.explain}</h3><p>${escape(q.explanation[language])}</p></div>`:''}
+   <div class="theory-controls"><button id="theory-prev" class="button secondary" ${position===0?'disabled':''}>${text.previous}</button><button id="theory-next" class="button ${submitted?'primary':'secondary'}" ${position===visible.length-1?'disabled':''}>${text.next}</button>${!submitted?`<button id="theory-submit" class="button primary" ${Number.isInteger(choice)?'':'disabled'}>${text.submit}</button>`:''}${submitted&&checked[q.id]&&answers[q.id]!==q.answer?`<button id="theory-retry" class="button secondary">${text.retry}</button>`:''}</div>
+   ${checkedCount===60?`<p class="usage-note">${language==='th'?'ตรวจครบ 60 ข้อแล้ว ดูผลสรุปรายบทด้านล่างและเลือกทบทวนจุดที่ยังไม่แม่นได้เลย':'All 60 questions checked. Review your topic results below and revisit areas that need practice.'}</p>`:''}</article>
+   <div><nav class="theory-question-map" aria-label="${text.title}">${visible.map(item=>{const status=state(item);return `<button type="button" data-question="${item.id-1}" class="question-jump ${status} ${item===q?'current':''}" aria-current="${item===q?'step':'false'}" aria-label="${text.question} ${item.id} · ${status==='corrected'?text.corrected:status==='correct'?text.correct:status==='wrong'?text.wrong:status==='answered'?(language==='th'?'เลือกแล้ว ยังไม่ตรวจ':'Selected, not checked'):(language==='th'?'ยังไม่ตอบ':'Unanswered')}">${item.id}</button>`;}).join('')}</nav><p class="question-map-key">${language==='th'?'เขียว = ถูกครั้งแรก · แดง = เคยผิด · น้ำเงิน = แก้ถูกหลังทบทวน':'Green: first correct · Red: previously wrong · Blue: corrected after review'}</p></div></div>
+   <details id="theory-topic-summary" class="topic-summary" ${summaryOpen||checkedCount===60?'open':''}><summary><strong>${text.summary}</strong> · ${text.details}</summary><div class="topic-stats-grid">${stats.map(item=>{const target=questionReading(item.questionId);return `<article><h3>${escape(title(item.id))}</h3><p>${text.first}: ${item.checked?item.correct+'/'+item.checked:'—'} · ${language==='th'?'ตรวจแล้ว':'Checked'} ${item.checked}/${item.total}</p><progress value="${item.checked}" max="${item.total}" aria-label="${escape(title(item.id))}"></progress><p>${language==='th'?'เคยผิด '+item.wrong+' · แก้ถูกหลังทบทวน '+item.corrected:'Previously wrong '+item.wrong+' · Corrected '+item.corrected}</p>${item.wrong?`<p class="topic-recommendation">${language==='th'?'ควรทบทวน: ':'Review: '}${escape(language==='th'?target.title:theoryQuestions[item.questionId-1].question.en)}</p><button class="text-button" data-topic-read="${item.questionId}">${text.read}</button>`:''}<button class="button secondary" data-topic-practice="${item.id}">${language==='th'?'ทำหมวดนี้':'Practice this topic'}</button></article>`;}).join('')}</div></details>`;
+  const summary=container.querySelector('#theory-topic-summary');summary.ontoggle=()=>{summaryOpen=summary.open;};
+  container.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{session.language=b.dataset.language;save();render();});
+  container.querySelectorAll('[data-question]').forEach(b=>b.onclick=()=>navigate(Number(b.dataset.question)));
+  container.querySelectorAll('input[name="theory-answer"]').forEach(input=>input.onchange=()=>{
+   if(!chooseTheoryAnswer(session,q.id,Number(input.value)))return;
+   save();container.querySelector('#theory-submit').disabled=false;
+   if(!checked[q.id]){
+    const jump=container.querySelector(`[data-question="${q.id-1}"]`);
+    jump.className='question-jump answered current';
+    jump.setAttribute('aria-label',text.question+' '+q.id+' · '+(language==='th'?'เลือกแล้ว ยังไม่ตรวจ':'Selected, not checked'));
+   }
+  });
+  container.querySelector('#theory-prev').onclick=()=>{if(position>0)navigate(visible[position-1].id-1);};
+  container.querySelector('#theory-next').onclick=()=>{if(position<visible.length-1)navigate(visible[position+1].id-1);};
+  const submit=container.querySelector('#theory-submit');
+  if(submit)submit.onclick=()=>{if(checkTheoryAnswer(session,q.id)){save();render();container.querySelector('#theory-feedback').focus();}};
+  const retryButton=container.querySelector('#theory-retry');
+  if(retryButton)retryButton.onclick=()=>{if(beginTheoryRetry(session,q.id)){save();render();container.querySelector('legend').focus();}};
+  const picker=container.querySelector('#theory-topic');picker.value=session.topicFilter;
+  picker.onchange=()=>{session.topicFilter=picker.value;session.wrongOnly=false;session.readingReturn=null;render();save();};
+  container.querySelector('#theory-wrong').onclick=()=>{session.wrongOnly=!session.wrongOnly;session.readingReturn=null;render();save();};
+  container.querySelector('#theory-read').onclick=()=>readQuestion(q.id);
+  container.querySelectorAll('[data-topic-read]').forEach(b=>b.onclick=()=>readQuestion(Number(b.dataset.topicRead)));
+  container.querySelectorAll('[data-topic-practice]').forEach(b=>b.onclick=()=>{jumpTopic(b.dataset.topicPractice);container.querySelector('legend').focus();});
+  container.querySelector('#theory-reset').onclick=()=>confirm(language==='th'?'เริ่มข้อสอบทั้งชุดใหม่?':'Restart the entire exam?',`<p>${language==='th'?'ล้างคำตอบ คะแนนครั้งแรก และผลทบทวนทั้ง 60 ข้อ ถ้าต้องการฝึกเพียงข้อเดียวให้ใช้ “ลองตอบข้อนี้ใหม่”':'This clears all 60 first answers and review attempts. To retry just one incorrect question, use Try this question again.'}</p>`,[{label:language==='th'?'ยกเลิก':'Cancel'},{label:text.reset,primary:true,action:()=>{session.answers={};session.checked={};session.retries={};session.index=0;session.wrongOnly=false;session.readingReturn=null;save();render();}}]);
+  save();
+ }
+ render();
+ return {
+  progress:()=>({checked:Object.keys(session.checked).length,correct:theoryScore(session.answers,session.checked),wrong:filterTheoryQuestions('all',session.answers,session.checked,true).length,corrected:theoryTopicStats(session).reduce((n,t)=>n+t.corrected,0)}),
+  openTopic:jumpTopic,readingReturn:()=>session.readingReturn,
+  resumeFromReading(){if(!resumeTheoryReading(session))return false;save();render();return true;},
+  reviewWrong(){if(!filterTheoryQuestions('all',session.answers,session.checked,true).length)return false;session.topicFilter='all';session.wrongOnly=true;session.readingReturn=null;render();return true;}
+ };
 }

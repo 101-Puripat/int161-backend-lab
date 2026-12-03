@@ -1,5 +1,6 @@
 import {theoryNotes} from './theory-notes.mjs';
 import {foundationNotes,foundationChapters} from './foundation-notes.mjs';
+import {organizeReading} from './reading-organization.mjs';
 // Reading notes based on the supplied midterm and Module 3 course material.
 function topic(id, title, summary, points, code, output, remember) {
   return {id, title, summary, points, code, output, remember};
@@ -21,7 +22,7 @@ export const chapters = [
         'Status ถูกอย่างเดียวอาจยังไม่ผ่าน ถ้า JSON ขาดฟิลด์หรือชื่อไม่ตรงโจทย์'),
       topic('middleware','Middleware และลำดับการทำงาน','Middleware ทำงานระหว่างที่ Request เดินทางไป Handler เช่น อ่าน JSON ตรวจ Token หรือตรวจ Input',
         ['วาง express.json() ก่อน Route ที่ต้องใช้ req.body','เรียก next() เมื่อจะให้ Request ไปต่อ','ถ้าส่ง Response แล้ว ให้จบการทำงานของ Handler','Error Handler ของ Express มีพารามิเตอร์ err, req, res, next'],
-        "app.use(express.json());\napp.use('/api/68130500000/countries', router);\napp.use((err, req, res, next) => {\n  res.status(err.statusCode || 500).json({\n    success: false, error: { message: err.statusCode ? err.message : 'Internal server error' }\n  });\n});",
+        "app.use(express.json());\napp.use('/api/68130500000/countries', router);\napp.use((err, req, res, next) => {\n  res.status(err.statusCode || 500).json({\n    success: false, error: { message: err.statusCode && err.statusCode < 500 ? err.message : 'Internal server error' }\n  });\n});",
         'Express อ่าน JSON ก่อนเรียก Router และส่ง Error ที่เกิดขึ้นไปให้ Error Handler ด้านท้าย',
         'ลำดับ Middleware มีผลต่อข้อมูลที่ Route จะใช้ได้'),
       topic('layers','Route, Service, Repository และ async/await','แยกหน้าที่ช่วยให้ตามข้อมูลและหาจุดผิดได้ง่าย',
@@ -184,3 +185,4 @@ for (const chapter of chapters) {
 }
 const practiceChapter = chapters.splice(chapters.findIndex(chapter => chapter.id === 'midterm'), 1)[0];
 chapters.push(practiceChapter);
+export const readingAliases = organizeReading(chapters);

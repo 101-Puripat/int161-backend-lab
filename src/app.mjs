@@ -9,6 +9,7 @@ import {zipFiles,readZip} from './zip.mjs';
 import {reviewCards} from './review.mjs';
 import {setupNavigation} from './navigation.mjs';
 import {setupTheme} from './theme.mjs';
+import {latestPracticalResult} from './practice-progress.mjs';
 
 const $=selector=>document.querySelector(selector),$$=selector=>[...document.querySelectorAll(selector)];
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -38,7 +39,7 @@ editor.addEventListener('keydown',event=>{
   if(event.key==='Tab'){event.preventDefault();const {selectionStart:start,selectionEnd:end}=editor;editor.setRangeText('  ',start,end,'end');editor.dispatchEvent(new Event('input'));}
   if(event.key==='Enter'&&!event.ctrlKey&&!event.metaKey){const start=editor.selectionStart,indent=editor.value.slice(0,start).split('\n').at(-1).match(/^\s*/)[0];if(indent){event.preventDefault();editor.setRangeText('\n'+indent,start,editor.selectionEnd,'end');editor.dispatchEvent(new Event('input'));}}
 });
-document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key==='s'){event.preventDefault();saveEditor();persist();toast('บันทึกโค้ดแล้ว');}if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();if(!busy)runCode();}});
+document.addEventListener('keydown',event=>{if(view!=='practice')return;if((event.ctrlKey||event.metaKey)&&event.key==='s'){event.preventDefault();saveEditor();persist();toast('บันทึกโค้ดแล้ว');}if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();if(!busy)runCode();}});
 window.addEventListener('beforeunload',()=>{saveEditor();persist();});
 
 function openFile(path,save=true){if(save)saveEditor();if(!(path in state.projects[state.mode]))return;currentFile=path;editor.value=state.projects[state.mode][path];$('#current-file').textContent=path;$('#file-purpose').textContent=fileDescriptions[path]||'ไฟล์ JavaScript ของโปรเจกต์';updateLines();renderFiles();}
@@ -74,7 +75,7 @@ function renderMode(){
   $('#check').textContent=state.mode==='exam'?'✓ ตรวจทุกข้อ':'✓ ตรวจข้อนี้';
   renderNav();renderProblem();
 }
-$$('[data-mode]').forEach(b=>b.onclick=()=>{if(busy)return;saveEditor();state.mode=b.dataset.mode;stopRuntime();results=[];lastSummary=null;renderMode();openFile(currentFile in state.projects[state.mode]?currentFile:'src/app.js',false);renderTests();persist();});
+$$('[data-mode]').forEach(b=>b.onclick=()=>{if(busy)return;saveEditor();state.mode=b.dataset.mode;stopRuntime();results=[];lastSummary=null;renderMode();openFile(currentFile in state.projects[state.mode]?currentFile:'src/app.js',false);renderTests();updateOverview();persist();});
 $$('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 function showView(next, updateHash = true) {
   const views = ['home','practice','history','review','exam-doc','solutions','theory','lessons'];
@@ -83,12 +84,15 @@ function showView(next, updateHash = true) {
   for (const target of views) $('#' + target + '-view').classList.toggle('hidden', target !== next);
   $$('[data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === next));
   $('#practice-shortcuts').hidden = next !== 'practice';
+  $('#save-state').hidden=next!=='practice';
+  $('#current-section').textContent={home:'หน้าหลัก',lessons:'อ่านเนื้อหา',theory:'ข้อสอบทฤษฎี',practice:'ฝึกปฏิบัติ',history:'ความคืบหน้า',review:'ทบทวนก่อนสอบ','exam-doc':'ใบงานมิดเทอม',solutions:'เฉลยปฏิบัติ'}[next];
+  if (next === 'lessons') reading.refresh();
   if (next === 'history') renderHistory();
   if (next === 'home') renderHome();
   if (updateHash && location.hash !== '#' + next) window.history.pushState(null, '', '#' + next);
 }
 function renderHome() {
-  learningHub.render({reading:reading.progress(), theory:theoryExam.progress(), practical:state.history.find(item=>item.group==='all' && item.suite==='original')});
+  learningHub.render({reading:reading.progress(), theory:theoryExam.progress(), practical:latestPracticalResult(state.history,state.mode), practicalMode:state.mode});
 }
 
 function selectTab(next){tab=next;$$('[data-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.tab===next));for(const t of ['tests','request','console','database'])$('#'+t+'-pane').classList.toggle('hidden',t!==next);if(next==='database'&&booted)refreshDatabase();}
@@ -135,7 +139,7 @@ function renderTests(loading=false){
   $('#tests-pane').innerHTML=`<div class="test-summary"><span class="score-badge">${passed} / ${results.length}</span><span>เทสที่ผ่าน${max?` · ${score}/${max} คะแนน`:''}</span><span class="summary-note">${results[0].suite==='original'?'เกณฑ์ตัวตรวจเดิม · ทั้งชุดรวม 110 คะแนน คิดเต็ม 100':'เกณฑ์ตามข้อกำหนด · แสดงแยกจากคะแนนตัวตรวจเดิม'}</span></div>`+results.map((r,i)=>`<details class="test-row ${r.status}"><summary><span class="test-status">${r.passed?'✓':r.status==='blocked'?'!':'×'}</span><span class="test-name">${esc(r.name)}</span><span class="test-points">${r.points?(r.passed?r.points:0)+'/'+r.points:r.passed?'ผ่าน':r.status==='blocked'?'ติดขั้นก่อน':'ยังไม่ผ่าน'}</span></summary><div class="test-details">${r.passed?'<p>ผลการทดสอบตรงตามเกณฑ์ของเคสนี้</p>':`<p>${esc(r.message)}</p>${r.expected!==undefined?`<div class="diagnostic"><div>คาดหวัง<pre>${esc(pretty(r.expected))}</pre></div><div>ได้จริง<pre>${esc(pretty(r.actual)??'undefined')}</pre></div></div>`:''}${state.mode!=='exam'?`<p>คำใบ้: ${esc(r.hint)}</p><button data-error-file="${esc(r.file)}">เปิด ${esc(r.file.split('/').at(-1))}</button>`:''}`}${r.request?`<pre>${esc(r.request.method+' '+r.request.url)}${r.response?'\nHTTP '+r.response.status+'\n'+esc(r.response.text.slice(0,5000)):''}</pre>`:''}</div></details>`).join('');
   $$('[data-error-file]').forEach(b=>b.onclick=()=>{openFile(b.dataset.errorFile);$('#workspace').scrollIntoView({behavior:'smooth'});});
 }
-function updateOverview(){const recent=state.history.find(r=>r.suite==='original'&&r.group==='all');$('#overview-passed').textContent=`${recent?.passed||0} / 11`;}
+function updateOverview(){const recent=latestPracticalResult(state.history,state.mode);$('#overview-passed').textContent=recent?`${recent.passed} / 11`:'— / 11';$('#overview-mode').textContent='เทสเดิมล่าสุด · '+names[state.mode];}
 
 $('#send-request').onclick=async()=>{
   if(busy)return;const method=$('#request-method').value,url=$('#request-url').value.trim();
@@ -160,44 +164,39 @@ function help() {
   if (menu.open) menu.close();
   modal('วิธีใช้เว็บฝึก INT161', `
     <div class="usage-guide">
-      <section>
-        <h3>อ่านเนื้อหาก่อนฝึก</h3><p>เปิดเมนู <strong>“อ่านเนื้อหาแยกบท”</strong> เลือกบท แล้วเลือกเรื่องจากช่อง “เลือกเรื่องในบทนี้” แต่ละเรื่องมีคำอธิบาย ตัวอย่างโค้ดและจุดที่ควรจำ เว็บจะจำเรื่องที่อ่านล่าสุดไว้ให้ ใช้ช่องค้นหาเพื่อหาแนวคิดข้ามบท และกด “ทำเครื่องหมายว่าอ่านแล้ว” เพื่อเก็บความคืบหน้า ตัวอย่างประกอบแสดงทันที ส่วนคำตอบเช็กความเข้าใจและแหล่งอ้างอิงกดเปิดอ่านได้</p><p>บทเรียนใหม่เชื่อมเรื่อง 1–9 กับเนื้อหาเดิม แยก MySQL, Error Handling และ DTO เป็นบทเฉพาะ พร้อม HTTP/REST และ SQL Pagination แพทเทิร์นมิดเทอมอยู่ท้ายสุด เลือกอ่านตามบทหรือกดเรื่องก่อนหน้า/ถัดไปได้</p>
-        <h3>เริ่มฝึกเขียนโค้ด</h3>
-        <ol>
-          <li><strong>เลือก “ฝึกทีละข้อ”</strong><p>เหมาะสำหรับเริ่มต้น มีคำใบ้ช่วย ถ้าต้องการลองเหมือนวันสอบให้เลือก “จำลองสอบ”</p></li>
-          <li><strong>อ่านเมนู “อ่านโจทย์และข้อกำหนด”</strong><p>ดูว่าต้องสร้าง API อะไร รับค่าแบบไหน และต้องส่งคำตอบกลับเป็น JSON แบบใด</p></li>
-          <li><strong>เปิด “เขียนโค้ดและตรวจเทส” แล้วเลือกไฟล์</strong><p>กดชื่อไฟล์ใต้โจทย์ หรือใช้ช่อง “เปลี่ยนไฟล์” เหนือช่องเขียนโค้ด จากนั้นแก้โค้ดในช่องด้านขวา</p></li>
-          <li><strong>กด “รันโค้ด” แล้ว “ตรวจข้อนี้”</strong><p>ดูผลในแท็บ “ผลตรวจ” ถ้ายังไม่ผ่าน ให้กดแถวนั้นเพื่อดูสิ่งที่คาดหวัง ผลที่ได้จริง และคำใบ้ ถ้ารันไม่ได้ให้อ่านแท็บ Console</p></li>
-          <li><strong>แก้แล้วตรวจอีกครั้ง</strong><p>เมื่อต้องการตรวจทั้งชุด กด “ตรวจทุกข้อ” หากอยากดูวิธีทำ เปิดเมนู “เฉลยปฏิบัติ” ได้เลย</p></li>
-        </ol>
+      <section><h3>1. อ่านเนื้อหาให้เข้าใจ</h3>
+        <p>เปิด “อ่านเนื้อหาแยกบท” เลือกบทและเรื่อง หรือใช้ช่องค้นหา บทเรียงจากภาพรวมไปหลักการและตัวอย่าง โค้ดตัวอย่างแสดงทันที กดเปิดเฉลยของคำถามเช็กความเข้าใจและแหล่งอ้างอิงได้</p>
+        <p>บนมือถือกด “เลือกบท” เพื่อเปิด/ยุบรายการบท กด “ทำเครื่องหมายว่าอ่านแล้ว” เพื่อเก็บความคืบหน้าแต่ละบท เว็บจำเรื่องที่อ่านล่าสุดไว้ให้</p>
+        <p>เนื้อหาทฤษฎีจัดใหม่เป็น 54 เรื่องใน 8 บท และแพทเทิร์นมิดเทอม 5 เรื่องท้ายชุด โดยรวมเรื่องซ้ำ เช่น JWT Claims และ optional/nullable ให้อยู่หน้าเดียว เก็บตาราง คำอธิบาย และตัวอย่างเดิมครบ หากหัวข้อที่รวมเคยอ่านไม่ครบทุกส่วน ระบบจะยังไม่ทำเครื่องหมายว่าอ่านครบหัวข้อใหม่นั้น</p>
       </section>
-      <section>
-        <h3>ทำทฤษฎี 60 ข้อ</h3>
-        <ol>
-          <li>เปิดเมนู <strong>“ทำข้อสอบ 60 ข้อ” ในหมวดข้อสอบทฤษฎี</strong> แล้วเลือกคำตอบข้อละ 1 ตัวเลือก</li>
-          <li>กดหมายเลขข้อเพื่อข้ามไปข้อที่ต้องการ ปุ่ม <strong>TH / ENG</strong> ใช้เปลี่ยนภาษาโดยคำตอบยังอยู่</li>
-          <li>เลือกคำตอบแล้วกด <strong>“ตรวจข้อนี้และดูเฉลย”</strong> เพื่อดูผลและเหตุผลทันที แล้วค่อยกด “ข้อต่อไป” คะแนนคิดเฉพาะข้อที่กดตรวจแล้ว คำตอบที่ตรวจแล้วจะล็อกไว้ ถ้าอยากลองตอบใหม่ให้กด “เริ่มทำใหม่”</li><li>ช่อง <strong>“เลือกบท”</strong> แบ่ง 8 หมวดรวม 60 ข้อ ปุ่ม “ทบทวนข้อที่ผิด” กรองเฉพาะข้อที่ตรวจแล้วและตอบผิด ส่วน “อ่านบทที่เกี่ยวข้อง” พากลับไปบทเรียนของข้อนั้น</li>
-        </ol><p>ชุดนี้เป็นแนวข้อสอบที่เรียบเรียงจากเนื้อหาและรูปแบบตัวอย่าง ไม่ใช่ข้อสอบจริง เมื่อปรับชุดคำถาม ระบบจะเทียบคำถาม ตัวเลือก และเฉลย แล้วเก็บคำตอบเก่าไว้เฉพาะข้อที่ยังตรงกัน เพื่อให้คะแนนถูกต้อง ค่าภาษา โค้ดปฏิบัติ และความคืบหน้าการอ่านยังใช้ต่อได้</p>
-      </section>
-      <section>
-        <h3>ปุ่มที่อาจต้องใช้</h3>
-        <dl>
-          <dt>โหมดมืด / โหมดสว่าง</dt><dd>กดปุ่มรูปดวงจันทร์/ดวงอาทิตย์บนแถบด้านบนเพื่อสลับ Dark/Light ปุ่มบอกโหมดที่จะเปลี่ยนไป ครั้งแรกใช้ธีมตามเครื่อง แล้วจำค่าที่เลือกในเบราว์เซอร์นี้ ครอบคลุมทุกหน้าและหน้าวิธีใช้</dd>
-          <dt>ซ่อนเมนู / เปิดเมนู</dt><dd>ยุบแถบซ้ายเพื่อเพิ่มพื้นที่เขียนโค้ด แล้วเปิดกลับได้จากมุมซ้ายบน</dd>
-          <dt>ลองเรียก API</dt><dd>เลือก Method เช่น GET ใส่ URL แล้วกด “ส่ง Request” เพื่อดูผลจากโค้ดที่เขียน</dd>
-          <dt>ตรวจตามข้อกำหนด</dt><dd>เลือกชุดตรวจนี้เพื่อตรวจรายละเอียดตามใบงานเพิ่มเติมจากตัวตรวจมิดเทอมเดิม</dd>
-          <dt>ส่งออกโปรเจกต์</dt><dd>ดาวน์โหลด ZIP เพื่อเก็บงานหรือเปิดใน VS Code อ่านวิธีรันในเครื่องจาก RUN-LOCALLY.md ใน ZIP</dd>
-          <dt>เริ่มชุดนี้ใหม่ / เริ่มทำใหม่</dt><dd>เริ่มใหม่ในโหมดที่เลือก มีข้อความถามก่อนล้างงาน ควรส่งออกงานที่ต้องการเก็บไว้ก่อน</dd>
-        </dl>
-      </section>
-      <p class="usage-note"><strong>งานบันทึกอัตโนมัติในเบราว์เซอร์นี้</strong> ถ้าเปลี่ยนเครื่องหรือเบราว์เซอร์ ให้ส่งออก ZIP เก็บไว้ และนำเข้าจากปุ่มด้านล่าง</p>
-      <details class="usage-details"><summary>ข้อมูลเพิ่มเติมสำหรับการรันโค้ด</summary><p>เว็บใช้รหัสฝึก <code>68130500000</code> และฐานข้อมูลจำลอง ทุกครั้งที่กดตรวจจะคืนข้อมูลฝึกเป็น 25 ประเทศและ 83 เมืองก่อนเริ่มตรวจ ส่วนการลองเรียก API ต่อกันจะใช้ข้อมูลในรอบที่กำลังรัน</p><p>ภาคปฏิบัติยังยึด Prefix, DTO, การตรวจชื่อ/รหัสซ้ำ, PUT และ Error Envelope ตามใบงาน Countries &amp; Cities ส่วน Week 8–9 นำมาเฉพาะหลักที่ใช้ร่วมกัน ไม่เพิ่ม Spring Boot/JPA หรือเปลี่ยนเกณฑ์ตรวจของมิดเทอม</p><p>ชุดเว็บรองรับ Express/MySQL2 adapter และ SQL พื้นฐานในโจทย์ หากต้องการทดสอบกับ Node.js และ MySQL จริง ให้ส่งออก ZIP แล้วทำตาม RUN-LOCALLY.md</p></details><p><a href="./docs/CONTENT_GUIDE.md" download>ดาวน์โหลดขอบเขตเนื้อหาและแหล่งอ้างอิง .md</a></p>
-    </div>
-  `, [
-    {label:'นำเข้า ZIP โปรเจกต์', action:importProject},
-    {label:'ไปทำทฤษฎี', action:()=>showView('theory')},
-    {label:'เริ่มฝึกเขียนโค้ด', primary:true, action:()=>showView('practice')}
-  ]);
+      <section><h3>2. ทำทฤษฎีทีละข้อ</h3><ol>
+        <li>เลือกหมวดหรือทำทุกบท เลือก 1 คำตอบ แล้วกด “ตรวจข้อนี้และดูเฉลย” ผลและเหตุผลแสดงทันที คะแนนคิดจากข้อที่ตรวจแล้ว</li>
+        <li>ปุ่ม TH/ENG เปลี่ยนภาษาคำถาม ตัวเลือก และเฉลย คำตอบ หมวด และตัวกรองยังอยู่แม้รีเฟรช</li>
+        <li>ถ้าตอบผิด กด “ลองตอบข้อนี้ใหม่” เพื่อซ่อนเฉลยและลองอีกครั้ง <strong>คะแนนครั้งแรกไม่เปลี่ยน</strong> ผลตอบซ้ำแสดงแยกเป็น “แก้ถูกหลังทบทวน”</li>
+        <li>“ทบทวนข้อที่เคยผิด” แสดงข้อที่ผิดครั้งแรก รวมข้อที่แก้ถูกแล้วเพื่อกลับมาฝึกซ้ำได้ สีเขียว/✓ คือถูกครั้งแรก แดง/× คือเคยผิด และน้ำเงิน/↻ คือแก้ถูกหลังทบทวน</li>
+        <li>“อ่านเรื่องที่เกี่ยวข้อง” ไปยังเรื่องของข้อนั้นโดยตรง แล้วกด “กลับไปข้อ … ที่กำลังทำ” ในหน้าบทอ่าน เพื่อกลับมาข้อเดิมพร้อมหมวดและตัวกรองเดิม</li>
+        <li>เปิด “ผลสรุปรายบท” ใต้ข้อสอบเพื่อดูคะแนนครั้งแรก จำนวนข้อที่ตรวจและที่แก้ถูก พร้อมเรื่องที่ควรทบทวน เมื่อครบ 60 ข้อส่วนนี้จะเปิดให้อัตโนมัติ</li>
+      </ol><p>“เริ่มทั้งชุดใหม่” ล้างคำตอบและผลทบทวนทั้ง 60 ข้อโดยถามยืนยันก่อน ใช้ปุ่มลองตอบข้อนี้ใหม่หากต้องการฝึกแค่ข้อเดียว ชุดนี้เป็นแนวข้อสอบคาดการณ์จากบทเรียน ไม่ใช่ข้อสอบจริง</p></section>
+      <section><h3>3. ฝึกปฏิบัติตามมิดเทอม</h3><ol>
+        <li>เปิด “อ่านโจทย์และข้อกำหนด” ดู Endpoint, input, DTO และ status ตามใบงาน Countries &amp; Cities</li>
+        <li>เข้า “เขียนโค้ดและตรวจเทส” เลือกโหมด ฝึกทีละข้อ / จำลองสอบ / ฝึกแก้บั๊ก แล้วเลือกไฟล์จากรายการหรือช่องเปลี่ยนไฟล์</li>
+        <li>แก้โค้ด กด “รันโค้ด” แล้ว “ตรวจข้อนี้” หรือ “ตรวจทุกข้อ” เปิดแถวเทสเพื่อดู Expected/Actual และคำใบ้ ใช้ Console เมื่อโค้ดรันไม่ได้</li>
+        <li>แท็บ “ลองเรียก API” ใช้เลือก Method, URL และ JSON Body เพื่อดูผลจริงจากโค้ด ส่วน “ข้อมูลฝึก” ใช้ดูข้อมูลจำลอง</li>
+        <li>คะแนนทั้งชุดด้านบนและหน้าหลักแสดงผลล่าสุดของ <strong>โหมดที่กำลังเลือก</strong> แยกจากโหมดอื่น หากยังไม่เคยตรวจทั้งชุดจะแสดง — / 11</li>
+      </ol><p>เปิด “ดูเฉลยปฏิบัติ” เพื่ออ่านทีละไฟล์หรือดาวน์โหลด ZIP เฉลย ปุ่ม “ส่งออกโค้ด ZIP” อยู่หน้าปฏิบัติและส่งออกเฉพาะโค้ดของโหมดที่เลือก พร้อมไฟล์สำหรับรันจริง อ่าน RUN-LOCALLY.md ใน ZIP เพื่อรัน Node/MySQL</p></section>
+      <section><h3>4. ธีม เมนู และข้อมูลที่บันทึก</h3><dl>
+        <dt>โหมดมืด / โหมดสว่าง</dt><dd>กดปุ่มดวงจันทร์/ดวงอาทิตย์ด้านบน ปุ่มบอกโหมดที่จะเปลี่ยนไป ครั้งแรกตามธีมเครื่องแล้วจำค่าที่เลือกไว้ ใช้กับทุกหน้ารวมถึงวิธีใช้</dd>
+        <dt>ซ่อนเมนู / เปิดเมนู</dt><dd>ยุบแถบซ้ายเพื่อเพิ่มพื้นที่อ่านหรือเขียนโค้ด แล้วเปิดกลับได้</dd>
+        <dt>ผลการฝึกในเครื่องนี้</dt><dd>ดูสรุปการอ่านและคะแนน ส่วนประวัติปฏิบัติล่าสุด 30 ครั้งกดเปิดเมื่อต้องการ ล้างประวัติไม่ล้างโค้ด</dd>
+        <dt>นำเข้า ZIP โปรเจกต์</dt><dd>ใช้ปุ่มด้านล่างเพื่อนำโค้ดที่ส่งออกกลับมาในโหมดที่เลือก ระบบถามก่อนแทนโค้ดเดิม</dd>
+      </dl><p class="usage-note">โค้ด คำตอบ และความคืบหน้าเก็บในเบราว์เซอร์นี้ ไม่ sync ข้ามเครื่อง ผู้ใช้โปรไฟล์เดียวกันเห็นข้อมูลร่วมกัน <strong>ZIP สำรองโค้ดปฏิบัติเท่านั้น ไม่รวมคำตอบทฤษฎีหรือความคืบหน้าการอ่าน</strong></p></section>
+      <details class="usage-details"><summary>ขอบเขตชุดฝึกและการรันโค้ด</summary><p>เว็บใช้รหัสฝึก 68130500000 และข้อมูลจำลอง 25 ประเทศ/83 เมือง คืน seed ก่อนตรวจแต่ละรอบ การลองเรียก API ต่อกันใช้ข้อมูลรอบที่กำลังรัน โหมดเว็บรองรับ Express/MySQL2 adapter และ SQL พื้นฐานของโจทย์ ตัวอย่าง Prisma/JWT/Zod และตัวอย่างอื่นในบทอ่านเป็นเนื้อหาเรียน ไม่ได้มี runtime ทุกตัวในเว็บ</p><p>Week 8–9 ใช้เฉพาะหลักที่เชื่อมกัน ภาคปฏิบัติยังยึด Prefix, DTO, PUT, ตรวจรหัสหรือชื่อซ้ำ และ Error Envelope ตามมิดเทอมเดิม ไม่มี timestamp ไม่เปลี่ยนเป็น Spring Boot</p></details>
+      <p><a href="./docs/CONTENT_GUIDE.md" download>ดาวน์โหลดขอบเขตเนื้อหาและแหล่งอ้างอิง .md</a></p>
+    </div>`, [
+      {label:'นำเข้า ZIP โปรเจกต์',action:importProject},
+      {label:'ไปทำทฤษฎี',action:()=>showView('theory')},
+      {label:'เริ่มฝึกเขียนโค้ด',primary:true,action:()=>showView('practice')}
+    ]);
 }
 $('#help').onclick = help;
 $('#help-top').onclick = help;
@@ -214,7 +213,8 @@ function renderHistory() {
   const read = reading.progress();
   const theory = theoryExam.progress();
   const recent = state.history.length ? '<h3>ผลตรวจปฏิบัติล่าสุด</h3><div class="history-list">'+state.history.map(r=>`<div class="history-item"><span class="test-status">${r.passed===r.total?'✓':'◷'}</span><div><strong>${esc(names[r.mode])} · ${r.group==='all'?'ตรวจทุกข้อ':esc(taskContent[r.group]?.title||r.group)}</strong><div class="history-meta">${new Date(r.time).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})} · ${r.suite==='original'?'เกณฑ์มิดเทอมเดิม':'เกณฑ์ตามข้อกำหนด'}</div></div><span class="history-score">${r.passed}/${r.total}</span></div>`).join('')+'</div>' : '<p class="muted">ยังไม่มีผลตรวจปฏิบัติ เริ่มฝึกแล้วกดตรวจเพื่อเก็บผลได้เลย</p>';
-  $('#history-content').innerHTML = progressMarkup(read,theory) + '<p class="local-results-note">อ่านล่าสุด · '+esc(read.last)+'</p><div class="hub-links"><button id="progress-reading" class="button secondary">อ่านต่อ</button><button id="progress-theory" class="button secondary">ทำทฤษฎีต่อ</button></div>' + recent;
+  $('#clear-history').hidden=!state.history.length;
+  $('#history-content').innerHTML = progressMarkup(read,theory) + '<p class="local-results-note">อ่านล่าสุด · '+esc(read.last)+'</p><div class="hub-links"><button id="progress-reading" class="button secondary">อ่านต่อ</button><button id="progress-theory" class="button secondary">ทำทฤษฎีต่อ</button></div>' + (state.history.length?'<details class="practice-history"><summary>ดูประวัติตรวจปฏิบัติ '+state.history.length+' ครั้งล่าสุด</summary>'+recent+'</details>':recent);
   $('#progress-reading').onclick=()=>showView('lessons');
   $('#progress-theory').onclick=()=>showView('theory');
 }
@@ -255,14 +255,14 @@ editor.value=state.projects[state.mode][currentFile];renderMode();openFile(curre
 setupTheme();
 setupNavigation();
 setupExamReader();
-const theoryExam = setupTheoryExam(modal, id => {
+const theoryExam = setupTheoryExam(modal, (id,topicId) => {
   showView('lessons');
-  reading.openChapter(id);
+  reading.openChapter(id,topicId);
 });
 const reading = setupLessons(id => {
   showView('theory');
   theoryExam.openTopic(id);
-}, () => showView('practice'));
+}, () => showView('practice'), {getTheoryReturn:theoryExam.readingReturn,returnToTheory:()=>{theoryExam.resumeFromReading();showView('theory');}});
 const learningHub = setupLearningHub(showView, () => {
   showView('theory');
   theoryExam.reviewWrong();
