@@ -1,3 +1,4 @@
+import {examExtensions} from './exam-extensions.mjs';
 // Original practice questions based on the supplied course topics and midterm API contract.
 const bank = [];
 function add(topic, th, en, choices, whyTh, whyEn) {
@@ -202,4 +203,28 @@ add('filtering','hasNextPage สำหรับ page=2, limit=10, total=25 เ�
   ['true','false','null','25'],
   'page×limit=20 ยังน้อยกว่า total=25 จึงยังมีหน้าถัดไป','page×limit=20 is less than total=25, so another page exists.');
 
+// Keep the old bank for migrating local answers only when the entire question still matches.
+export const legacyTheoryQuestions = [...bank];
+const retained = {
+  http:[1,3,4,5,6], database:[], errors:[], dto:[9],
+  prisma:[13,15,16,18,19,20,21,23,24], jwt:[25,26,27,28,29,30,31,32,33,35],
+  validation:[37,38,39,40,41,43,45,46], filtering:[49,50,51,52,53,56,58,59]
+};
+bank.length = 0;
+for (const [topic, ids] of Object.entries(retained)) {
+  for (const id of ids) bank.push({...legacyTheoryQuestions[id-1],topic,id:bank.length+1});
+  for (const question of examExtensions.filter(question=>question[0]===topic)) add(...question);
+}
+export const theoryBankRevision = 'connected-lessons-1-13-v3';
+export const questionSignature = question => JSON.stringify([question.question,question.options,question.answer,question.explanation]);
+export const theoryTopics = {
+  http:{th:'HTTP / Node.js / Express / REST',en:'HTTP / Node.js / Express / REST'},
+  database:{th:'MySQL และ Repository',en:'MySQL and repositories'},
+  errors:{th:'Error Handling',en:'Error handling'},
+  dto:{th:'DTO และสัญญา JSON',en:'DTOs and JSON contracts'},
+  prisma:{th:'Prisma ORM',en:'Prisma ORM'},
+  jwt:{th:'JWT และสิทธิ์การเข้าถึง',en:'JWT and access control'},
+  validation:{th:'Input Validation / Zod',en:'Input validation / Zod'},
+  filtering:{th:'Filtering / Sorting / Pagination',en:'Filtering / Sorting / Pagination'}
+};
 export {bank as theoryQuestions};

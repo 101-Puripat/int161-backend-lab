@@ -1,4 +1,4 @@
-import {theoryQuestions} from './content/theory-questions.mjs';
+import {theoryQuestions,legacyTheoryQuestions,theoryBankRevision,questionSignature,theoryTopics} from './content/theory-questions.mjs';
 
 const labels = {
   th: {
@@ -17,6 +17,9 @@ const labels = {
   }
 };
 const storageKey = 'int161-theory-v1';
+for (const language of ['th','en']) {
+  labels[language].topics = Object.fromEntries(Object.entries(theoryTopics).map(([id,title])=>[id,title[language]]));
+}
 export function filterTheoryQuestions(topic, answers, checked, wrongOnly = false) {
   return theoryQuestions.filter(question =>
     (topic === 'all' || question.topic === topic) &&
@@ -34,11 +37,14 @@ export function theoryScore(answers, checked) {
 export function restoreTheoryAttempt(previous) {
   const answers = {};
   const checked = {};
+  const oldSignatures = previous?.signatures || Object.fromEntries(legacyTheoryQuestions.map(q=>[q.id,questionSignature(q)]));
+  const oldIds = new Map(Object.entries(oldSignatures).map(([id,signature])=>[signature,id]));
   for (const question of theoryQuestions) {
-    const choice = previous?.answers?.[question.id];
+    const oldId = oldIds.get(questionSignature(question));
+    const choice = previous?.answers?.[oldId];
     if (!Number.isInteger(choice) || choice < 0 || choice > 3) continue;
     answers[question.id] = choice;
-    if (previous?.submitted === true || previous?.checked?.[question.id] === true) {
+    if (previous?.submitted === true || previous?.checked?.[oldId] === true) {
       checked[question.id] = true;
     }
   }
@@ -50,12 +56,13 @@ export function setupTheoryExam(confirm, openReading) {
   let previous;
   try { previous = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch {}
   const {answers, checked} = restoreTheoryAttempt(previous);
-  let index = Number.isInteger(previous?.index) && previous.index>=0 && previous.index<60 ? previous.index : 0;
+  const updatedBank = Boolean(previous && previous.bankRevision !== theoryBankRevision);
+  let index = !updatedBank && Number.isInteger(previous?.index) && previous.index>=0 && previous.index<60 ? previous.index : 0;
   let language = previous?.language==='en'?'en':'th';
   let topicFilter = 'all';
   let wrongOnly = false;
   function save() {
-    try {localStorage.setItem(storageKey,JSON.stringify({version:2,answers,checked,index,language}));} catch {}
+    try {localStorage.setItem(storageKey,JSON.stringify({version:3,bankRevision:theoryBankRevision,signatures:Object.fromEntries(theoryQuestions.map(q=>[q.id,questionSignature(q)])),answers,checked,index,language}));} catch {}
   }
   function status(question) {
     if (!(question.id in answers)) return 'unanswered';
@@ -86,6 +93,8 @@ export function setupTheoryExam(confirm, openReading) {
     container.lang=language;
     container.innerHTML=`
       <div class="theory-header"><div><h2>${text.title}</h2><p>${text.intro}</p></div><div class="language-switch" role="group" aria-label="Language"><button type="button" data-language="th" aria-pressed="${language==='th'}">TH</button><button type="button" data-language="en" aria-pressed="${language==='en'}">ENG</button></div></div>
+      <p class="exam-bank-note">${language==='th'?'แนวข้อสอบเรียบเรียงตามบทเรียนและรูปแบบโจทย์ที่ให้มา เป็นการคาดการณ์เพื่อฝึก ไม่ใช่ข้อสอบจริง':'Original practice based on the supplied lessons and exam patterns. These are anticipated questions, not the actual exam.'}</p>
+      ${updatedBank?`<p class="usage-note" role="status">${language==='th'?'ปรับชุดคำถามตามเนื้อหาใหม่แล้ว คำตอบเดิมจะคงไว้เฉพาะข้อที่คำถาม ตัวเลือก และเฉลยยังตรงกัน ส่วนข้อใหม่เริ่มทำได้ทันที':'The question bank has been updated. Previous answers are retained only for unchanged questions, options and explanations; new questions start unanswered.'}</p>`:''}
       <div class="theory-status"><strong id="theory-progress"></strong><span>${Object.keys(checked).length ? text.score+' '+theoryScore(answers,checked)+' / '+Object.keys(checked).length : text.saved}</span><button id="theory-reset" class="text-button">${text.reset}</button></div>
       <div class="theory-filter-bar">
         <label>${language==='th'?'เลือกบท':'Topic'}<select id="theory-topic"><option value="all">${language==='th'?'ทุกบท · 60 ข้อ':'All topics · 60 questions'}</option>${Object.entries(text.topics).map(([id,title])=>'<option value="'+id+'">'+escape(title)+'</option>').join('')}</select></label>
@@ -139,7 +148,7 @@ export function setupTheoryExam(confirm, openReading) {
     container.querySelector('#theory-read').onclick = () => openReading?.(question.topic);
     updateProgress();
   }
-  render();
+  save();render();
   return {
     progress:() => ({checked:Object.keys(checked).length, correct:theoryScore(answers,checked), wrong:filterTheoryQuestions('all',answers,checked,true).length}),
     openTopic(id) {

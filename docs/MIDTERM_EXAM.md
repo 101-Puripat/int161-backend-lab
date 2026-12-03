@@ -366,3 +366,16 @@ node tests/test-runner.mjs 68130500000
 - ตัวตรวจเดิมยอมรับบางเงื่อนไขกว้างกว่าใบงาน เช่น duplicate 400/409 และ DELETE 200/204 ชุดตรวจตามข้อกำหนดตรวจ 409 และ 204
 - ตัวตรวจ Node ใน ZIP รัน `npm test` หรือ `node tests/test-runner.mjs 68130500000` จากโฟลเดอร์โปรเจกต์ หลังเปิด Server แล้ว
 - ข้อมูลประเทศเป็นข้อมูลตัวอย่างตามโจทย์ ใช้เพื่อฝึกและตรวจเทส
+
+
+## เนื้อหาเชื่อมโยงสำหรับเตรียมสอบ (เพิ่มเติมจากใบงาน)
+
+- HTTP/REST และ Express: ตาม Request → Route → Service → Repository แล้วกลับเป็น Response; ใช้ params/query/body ให้ถูก
+- MySQL2: await Query, อ่าน [rows, fields], ใช้ SQL parameters และใช้ insertId หลังสร้าง
+- Error Handling: AppError → Global handler ที่วางท้าย; เลือก Status และ Error Envelope ตามใบงานนี้
+- DTO: แยก Entity ออกจาก Summary/Detail; ชื่อ Field และชนิด Boolean/Number ต้องตรง
+- Pagination: ใช้ limit ที่ตรวจแล้วคำนวณ offset, ORDER BY ให้แน่นอน และ COUNT เงื่อนไขเดียวกับรายการ
+
+Week 8–9 ใช้ฝึกหลักร่วมเหล่านี้ได้ แต่ชุดนี้ยังคง Countries & Cities และเกณฑ์มิดเทอมเดิม โดยเฉพาะไม่มี timestamp, PUT ที่ตัวตรวจส่งเฉพาะ field ที่เปลี่ยน, country_code/name ไม่มี UNIQUE และต้องตรวจซ้ำเองด้วย OR ไม่เพิ่ม Spring Boot หรือเปลี่ยน JSON ตามอีกชุด
+
+อ่านคำอธิบายเต็มในเว็บที่หมวดอ่านเนื้อหา: MySQL, Error Handling, DTO และ Filtering/Pagination หรือเลือก “แพทเทิร์นข้อสอบมิดเทอม” ท้ายสุด แล้วเปิดเรื่อง “เชื่อม Week 8–9 กับมิดเทอมโดยไม่ปนข้อกำหนด”

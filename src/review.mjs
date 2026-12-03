@@ -1,10 +1,26 @@
 export const reviewCards = [
+  {chapter:'http',tag:'NODE / REST',title:'แยก Runtime, Protocol และสถาปัตยกรรม',body:`
+    <p>Node.js เป็น runtime · Express เป็น framework · HTTP เป็น protocol · REST เป็นแนวออกแบบ ไม่บังคับให้ทุก API มี timestamp หรือใช้ JSON เท่านั้น</p>
+    <p>Stateless คือ Request มีข้อมูลพอให้เข้าใจเอง ไม่ได้ห้ามใช้ DB ส่วน Idempotent ดูผลต่อข้อมูล ไม่ได้บังคับ Status ซ้ำเท่ากัน</p>
+    <p>await รอ I/O โดยไม่บล็อกทั้ง Server แต่ loop หนักยังบล็อก Event Loop แม้ใส่ async</p>`},
   {chapter:'http',tag:'HTTP / EXPRESS',title:'อ่าน Request ให้ครบก่อนเลือกคำตอบ',body:`
     <p>Method บอกการกระทำ URI บอก Resource ส่วน params มาจาก path, query มาจาก URL หลัง ? และ body คือข้อมูลที่ส่งมา</p>
     <p>Middleware ทำงานตามลำดับที่ติดตั้ง หากยังไม่ส่ง Response ให้ next() เพื่อไปต่อ Error Handler รับ err, req, res, next</p>`},
   {chapter:'prisma',tag:'PRISMA',title:'Client · Migrate · Studio',body:`
     <p>Client ใช้ Query, Migrate จัดการการเปลี่ยนโครงสร้างฐานข้อมูล และ Studio ใช้ดู/แก้ข้อมูล</p>
     <p>db pull อ่านโครงสร้างเดิมมาเป็น Schema ส่วน generate สร้าง Client จาก Schema การ generate อย่างเดียวไม่ได้เปลี่ยนตารางให้เสมอไป</p>`},
+  {chapter:'database',tag:'MYSQL / SQL',title:'rows · insertId · Placeholder',body:`
+    <p>Promise API คืน [rows, fields] · INSERT ใช้ insertId อ่านรายการใหม่ · อย่าปิด pool หลังทุก Request</p>
+    <p>แยก SQL กับค่าด้วย parameters; execute ใช้ prepared statement ส่วน query มีการ format/escape ฝั่ง Client</p>
+    <p>ชื่อคอลัมน์ ORDER BY ต้องเลือกจาก allowlist และอย่าลืม await ก่อนตรวจว่าพบ record หรือไม่</p>`},
+  {chapter:'errors',tag:'ERROR HANDLING',title:'throw · next(err) · Global Handler',body:`
+    <p>throw ส่งข้อผิดพลาด; return Error คืนค่าปกติ · Global handler มี (err, req, res, next) และวางหลัง Router</p>
+    <p>Express 5 รับ rejection ของ Promise ที่ handler คืนให้ ส่วน Express 4 ต้อง catch(next)/wrapper; detached callback ต้องจัดการเอง</p>
+    <p>400 input · 404 ไม่พบ · 409 ข้อมูลชนกัน · 500 ภายใน ห้ามส่ง stack, SQL หรือ secret ให้ Client</p>`},
+  {chapter:'dto',tag:'DTO / CONTRACT',title:'เลือก Field และแยก Metadata',body:`
+    <p>Entity คือข้อมูลภายใน · Request DTO คือข้อมูลที่รับ · Response DTO คือข้อมูลที่ส่ง ไม่ส่ง password_hash และไม่เชื่อทุก key ใน Body</p>
+    <p>Summary/Detail ต้องตรงชื่อและชนิด Field ตามสัญญา อย่าเติม timestamp จากโจทย์คนละชุด</p>
+    <p>Array ที่เพิ่ม property totalItems เองจะไม่ส่ง property นั้นใน JSON.stringify(array) ให้แยก data กับ pagination ใน object</p>`},
   {chapter:'jwt',tag:'JWT',title:'Decode · Verify · Encrypt',body:`
     <p>Decode อ่านข้อมูล ส่วน Verify ตรวจ Signature และ Claims ตาม policy การ Signing ให้ Integrity/Authenticity และ Encryption ให้ Confidentiality</p>
     <p>HS256 ใช้ Shared secret ส่วน RS256 ลงลายเซ็นด้วย Private key และตรวจด้วย Public key</p>

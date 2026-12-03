@@ -1,4 +1,5 @@
 import {theoryNotes} from './theory-notes.mjs';
+import {foundationNotes,foundationChapters} from './foundation-notes.mjs';
 // Reading notes based on the supplied midterm and Module 3 course material.
 function topic(id, title, summary, points, code, output, remember) {
   return {id, title, summary, points, code, output, remember};
@@ -20,7 +21,7 @@ export const chapters = [
         'Status ถูกอย่างเดียวอาจยังไม่ผ่าน ถ้า JSON ขาดฟิลด์หรือชื่อไม่ตรงโจทย์'),
       topic('middleware','Middleware และลำดับการทำงาน','Middleware ทำงานระหว่างที่ Request เดินทางไป Handler เช่น อ่าน JSON ตรวจ Token หรือตรวจ Input',
         ['วาง express.json() ก่อน Route ที่ต้องใช้ req.body','เรียก next() เมื่อจะให้ Request ไปต่อ','ถ้าส่ง Response แล้ว ให้จบการทำงานของ Handler','Error Handler ของ Express มีพารามิเตอร์ err, req, res, next'],
-        "app.use(express.json());\napp.use('/api/68130500000/countries', router);\napp.use((err, req, res, next) => {\n  res.status(err.statusCode || 500).json({\n    success: false, error: { message: err.message }\n  });\n});",
+        "app.use(express.json());\napp.use('/api/68130500000/countries', router);\napp.use((err, req, res, next) => {\n  res.status(err.statusCode || 500).json({\n    success: false, error: { message: err.statusCode ? err.message : 'Internal server error' }\n  });\n});",
         'Express อ่าน JSON ก่อนเรียก Router และส่ง Error ที่เกิดขึ้นไปให้ Error Handler ด้านท้าย',
         'ลำดับ Middleware มีผลต่อข้อมูลที่ Route จะใช้ได้'),
       topic('layers','Route, Service, Repository และ async/await','แยกหน้าที่ช่วยให้ตามข้อมูลและหาจุดผิดได้ง่าย',
@@ -164,17 +165,22 @@ export const chapters = [
 
 
 const sourceMap = {
-  http: ['08-INT161-prisma-orm · สไลด์ 3 (Layered System)', 'ใบงานมิดเทอม · API และโครงโปรเจกต์'],
+  http: ['2569-01-INT161-Introduction · หน้า 7–16, 20–34', '02-INT161-HttpBasics · หน้า 3–15', '03-INT161-Introduction to REST API · หน้า 4–15', '05-INT161-Express-Framework · หน้า 4–17', 'ใบงานมิดเทอม · API และโครงโปรเจกต์'],
+  database: ['04-INT161-db-conection · หน้า 2–3, 7–20', '05-INT161-Express-Framework · หน้า 11–13', 'ใบงานมิดเทอม · Schema และ Repository', 'MySQL2 documentation · Prepared Statements'],
+  errors: ['06-INT161-Error Handling · หน้า 3–15', 'Week-09 Sample exam/exam_spec_th.md · หัวข้อ 6–7 เฉพาะหลัก API ที่ใช้ร่วมกัน', 'Express documentation · Error Handling สำหรับ Express 4/5'],
+  dto: ['07-INT161-Pagination and DTO · หน้า 7, 9–12, 18–23', 'Week-08 Practice Exam Simulation · หัวข้อ 2.3', 'Week-09 Sample exam/exam_spec_th.md · หัวข้อ 4 เฉพาะ DTO contract', 'ใบงานมิดเทอม · Summary/Detail DTO'],
   prisma: ['08-INT161-prisma-orm · สไลด์ 2–12', '13-INT161-prisma-filtering-and-pagination · สไลด์ 2–5', 'ตัวอย่าง prisma-example · Schema และ Service'],
   jwt: ['10-INT161-Auth · สไลด์ 2–27 รวมภาพ Flow', 'Express-Keycloak-Simple · README และ authenticate.js'],
   validation: ['11-INT161-Validation · สไลด์ 2–21', 'zod-built-in-validation.md · หัวข้อ 1–10', 'prisma-example · schemas และ validate middleware'],
-  filtering: ['13-INT161-prisma-filtering-and-pagination · สไลด์ 6–15', 'prisma-example · product-query และ product-service'],
-  midterm: ['exam-spec · ใบงาน Countries & Cities', 'โครงไฟล์เริ่มต้นและ test-runner.mjs ของชุดสอบ']
+  filtering: ['07-INT161-Pagination and DTO · หน้า 2–8, 14–23', '13-INT161-prisma-filtering-and-pagination · สไลด์ 6–15', 'prisma-example · product-query และ product-service'],
+  midterm: ['exam-spec · ใบงาน Countries & Cities', 'โครงไฟล์เริ่มต้นและ test-runner.mjs ของชุดสอบ', 'Week-08 Practice Exam Simulation · รูปแบบใบงาน', 'Week-09 Sample exam/exam_spec_th.md · เปรียบเทียบ contract เท่านั้น']
 };
+chapters.splice(1,0,...foundationChapters);
 for (const chapter of chapters) {
   chapter.kind = chapter.id === 'midterm' ? 'practice' : 'theory';
   chapter.sources = sourceMap[chapter.id];
   chapter.topics.push(...(theoryNotes[chapter.id] || []));
+  chapter.topics.push(...(foundationNotes[chapter.id] || []));
 }
 const practiceChapter = chapters.splice(chapters.findIndex(chapter => chapter.id === 'midterm'), 1)[0];
 chapters.push(practiceChapter);
