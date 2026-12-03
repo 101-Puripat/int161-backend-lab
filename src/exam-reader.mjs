@@ -73,11 +73,11 @@ export function setupExamReader() {
   taskPicker.onchange = showTask;
   filePicker.onchange = showFile;
   showTask();
-  fetch(new URL('../docs/MIDTERM_EXAM.md',import.meta.url)).then(response=>{
+  const worksheetReady=fetch(new URL('../docs/MIDTERM_EXAM.md',import.meta.url)).then(response=>{
     if (!response.ok) throw new Error('โหลดใบงานไม่ได้');
     return response.text();
-  }).then(source=>{document.querySelector('#exam-document').innerHTML=renderMarkdown(source);}).catch(()=>{
-    document.querySelector('#exam-document').textContent='โหลดใบงานไม่สำเร็จ ลองรีเฟรชหรือดาวน์โหลดไฟล์ .md ด้านบน';
+  }).then(source=>{for(const id of ['#exam-document','#midterm-requirements-content'])document.querySelector(id).innerHTML=renderMarkdown(source);}).catch(()=>{
+    for(const id of ['#exam-document','#midterm-requirements-content'])document.querySelector(id).textContent='โหลดใบงานไม่สำเร็จ ลองรีเฟรชหรือดาวน์โหลดไฟล์ .md ในหน้าอ่านโจทย์';
   });
   document.querySelector('#download-solution').onclick = async event => {
     const button = event.currentTarget;
@@ -111,4 +111,8 @@ export function setupExamReader() {
       button.textContent = 'โหลดไม่สำเร็จ กดลองอีกครั้ง';
     } finally { button.disabled = false; }
   };
+  const dialog=document.querySelector('#midterm-requirements-dialog');
+  document.querySelector('#midterm-read-requirements').onclick=()=>dialog.showModal();
+  document.querySelector('#midterm-requirements-close').onclick=()=>{dialog.close();document.querySelector('#midterm-read-requirements').focus();};
+  return {worksheetReady};
 }

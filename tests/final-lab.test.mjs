@@ -9,7 +9,7 @@ import {createDomHarness} from './helpers/dom.mjs';
 
 function harness(initial={}){
  const env=createDomHarness(initial),messages=[],requests=[],routes=[];globalThis.document=env.doc;globalThis.localStorage=env.localStorage;
- const api=setupFinalLab(()=>{},{onNavigate:tab=>routes.push(tab),fetcher:async url=>{requests.push(String(url));return {ok:true,text:async()=>'# ข้อสอบจำลอง\n\n'+finalTasks.map(t=>'### ข้อ '+t.title+' — '+t.points+' คะแนนฝึก\n\n'+t.text).join('\n\n')};},createWorker:()=>({terminate(){},postMessage(message){messages.push(message);const result=message.action==='grade'?{revision:FINAL_GRADER_REVISION,group:message.group,results:[],passed:0,total:message.group==='all'?31:6,score:0,maxScore:message.group==='all'?100:15}:message.action==='request'?{status:200,text:'{"success":true}'}:{ready:true};queueMicrotask(()=>this.onmessage({data:{id:message.id,result}}));}})});
+ const api=setupFinalLab(()=>{},{onNavigate:tab=>routes.push(tab),fetcher:async url=>{requests.push(String(url));return {ok:true,text:async()=>'# ข้อสอบจำลอง\n\n'+finalTasks.map(t=>'### ข้อ '+t.title+' — '+t.points+' คะแนนฝึก\n\n'+t.text).join('\n\n')};},createWorker:()=>({terminate(){},postMessage(message){messages.push(message);const counts={list:9,detail:2,create:3,update:6,delete:2,validation:9};const results=finalTasks.filter(t=>message.group==='all'||message.group===t.id).flatMap(t=>Array.from({length:counts[t.id]},(_,i)=>({group:t.id,name:'Case '+i,points:1,passed:false,expected:'Test contract',response:{status:500}})));const result=message.action==='grade'?{revision:FINAL_GRADER_REVISION,group:message.group,results,passed:0,total:results.length,score:0,maxScore:results.length}:message.action==='request'?{status:200,text:'{"success":true}'}:{ready:true};queueMicrotask(()=>this.onmessage({data:{id:message.id,result}}));}})});
  return {...env,api,messages,requests,routes,host:env.hosts['#final-lab-content'],close(){api.dispose();delete globalThis.document;delete globalThis.localStorage;}};
 }
 test('in-practice worksheet opens without downloading or losing code and closes back to the editor',async()=>{
@@ -51,12 +51,16 @@ test('final lab runs, grades only the selected task, grades all, and marks chang
   const $=s=>env.doc.querySelector(s);$('#final-start').onclick();
   await $('#final-run').onclick();assert.equal(env.messages.at(-1).action,'boot');assert.equal($('#final-console-panel').hidden,false);
   $('#final-task-nav').querySelector('[data-final-task="update"]').onclick();
-  await $('#final-check-current').onclick();assert.equal(env.messages.at(-1).group,'update');assert.equal(env.api.progress(),null);
+  await $('#final-check-current').onclick();assert.equal(env.messages.at(-1).group,'update');assert.equal(env.api.progress().checkedTasks,1);
   await $('#final-check').onclick();assert.equal(env.messages.at(-1).group,'all');assert.equal(env.api.progress().total,31);
-  $('#final-code').value='// saved student work';$('#final-code').oninput();assert.equal(env.api.progress(),null);assert.match($('#final-results').innerHTML,/โค้ดเปลี่ยน/);
+  await $('#final-check-current').onclick();assert.equal(env.api.progress().checkedTasks,6);assert.equal(env.api.progress().total,31);
+  $('#final-code').value='// saved student work';$('#final-code').oninput();assert.equal(env.api.progress().checkedTasks,0);assert.equal(env.api.progress().staleTasks,6);assert.match($('#final-results').innerHTML,/โค้ดเปลี่ยน/);
   const state=JSON.parse(env.storage.get('int161-final-lab-v1'));assert.equal(state.files['src/service.js'],'// saved student work');
   $('#final-api-url').value='/api/final/products';$('#final-api-method').value='GET';await $('#final-api-send').onclick();assert.equal(env.messages.at(-1).action,'request');assert.match($('#final-api-response').textContent,/HTTP 200/);
  }finally{env.close();}
+});
+test('blocked code storage is visible and a pending run can be stopped without losing work',async()=>{
+ const env=harness();try{const $=s=>env.doc.querySelector(s);env.localStorage.setItem=()=>{throw Error('quota');};$('#final-code').value='// keep in memory';$('#final-code').oninput();assert.match($('#final-save').textContent,/บันทึกอัตโนมัติไม่ได้/);const running=$('#final-run').onclick();assert.equal($('#final-stop').disabled,false);$('#final-stop').onclick();await running;assert.equal($('#final-run').disabled,false);assert.equal($('#final-code').value,'// keep in memory');assert.match($('#final-results').textContent,/หยุดการรันแล้ว/);}finally{env.close();}
 });
 test('existing three-file work survives the final lab redesign and legacy scores are not reused',()=>{
  const initial={'int161-final-lab-v1':JSON.stringify({files:{'src/service.js':'// existing work'},current:'src/service.js',results:{passed:22,total:22}})};

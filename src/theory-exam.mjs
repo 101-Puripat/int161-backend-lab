@@ -11,7 +11,7 @@ const labels={
  th:{title:'ข้อสอบทฤษฎี 55 ข้อ',intro:'เลือกคำตอบ ตรวจและอ่านเหตุผลทีละข้อ ถ้ายังไม่ถูกสามารถลองข้อนั้นใหม่ได้ คะแนนครั้งแรกเก็บแยกจากผลทบทวน',question:'ข้อ',previous:'ข้อก่อนหน้า',next:'ข้อต่อไป',submit:'ตรวจข้อนี้และดูเฉลย',retry:'ลองตอบข้อนี้ใหม่',first:'คะแนนครั้งแรก',correct:'ตอบถูก',wrong:'ยังไม่ถูก',corrected:'แก้ถูกหลังทบทวน',answer:'คำตอบที่ถูก',explain:'คำอธิบาย',reset:'เริ่มทั้งชุดใหม่',topic:'เลือกบท',all:'ทุกบท · 55 ข้อ',review:'ทบทวนข้อที่เคยผิด',read:'อ่านเรื่องที่เกี่ยวข้อง',summary:'ผลสรุปรายบท',details:'ดูความคืบหน้าและเรื่องที่ควรทบทวน',empty:'ยังไม่ได้ตรวจคำตอบ'},
  en:{title:'Theory exam · 55 questions',intro:'Choose and check one question at a time. Retry incorrect answers while keeping your first-attempt score separate.',question:'Question',previous:'Previous',next:'Next',submit:'Check this answer',retry:'Try this question again',first:'First-attempt score',correct:'Correct',wrong:'Incorrect',corrected:'Correct after review',answer:'Correct answer',explain:'Explanation',reset:'Restart all questions',topic:'Topic',all:'All topics · 55 questions',review:'Review previously wrong answers',read:'Read the related lesson',summary:'Results by topic',details:'View progress and recommended reading',empty:'No answers checked yet'}
 };
-export function setupTheoryExam(confirm,openReading){
+export function setupTheoryExam(confirm,openReading,{onModeChange=()=>{}}={}){
  const container=document.querySelector('#theory-content');
  let previous;
  try{previous=JSON.parse(localStorage.getItem('int161-theory-v1')||'null');}catch{}
@@ -50,6 +50,7 @@ export function setupTheoryExam(confirm,openReading){
  function render(){
   if(session.timedExam.status==='running'&&timedRemaining(session.timedExam)<=0)submitTimedExam(session.timedExam);
   if(session.timedExam.status==='running'&&session.mode==='answers')session.mode='exam';
+  onModeChange(session.mode,session.timedExam.status==='running'&&timedRemaining(session.timedExam)>0);
   const timed=session.mode==='exam',running=timed&&session.timedExam.status==='running';
   if(session.mode==='answers'){
    renderTheoryAnswerKey(container,{controls:modeControls(),language:session.language,topic:session.answerTopic,query:session.answerQuery,
@@ -90,7 +91,7 @@ export function setupTheoryExam(confirm,openReading){
   container.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{session.language=b.dataset.language;save();render();});
   container.querySelectorAll('[data-question]').forEach(b=>b.onclick=()=>navigate(Number(b.dataset.question)));
   container.querySelectorAll('input[name="theory-answer"]').forEach(input=>input.onchange=()=>{
-   if(timed){chooseTimedAnswer(session.timedExam,q.id,Number(input.value));save();render();container.querySelectorAll('input[name="theory-answer"]').find(n=>Number(n.value)===Number(input.value))?.focus();return;}
+   if(timed){chooseTimedAnswer(session.timedExam,q.id,Number(input.value));save();render();[...container.querySelectorAll('input[name="theory-answer"]')].find(n=>Number(n.value)===Number(input.value))?.focus();return;}
    if(!chooseTheoryAnswer(session,q.id,Number(input.value)))return;
    save();container.querySelector('#theory-submit').disabled=false;
    if(!checked[q.id]){
@@ -120,12 +121,15 @@ export function setupTheoryExam(confirm,openReading){
   dispose:()=>clearInterval(interval),
   isExamRunning:()=>session.timedExam.status==='running'&&timedRemaining(session.timedExam)>0,
   finishExam:finish,
+  mode:()=>session.mode,
+  openPractice(){if(session.timedExam.status==='running'&&timedRemaining(session.timedExam)>0)return false;session.mode='practice';session.readingReturn=null;save();render();return true;},
 
   progress:()=>({checked:Object.keys(session.checked).length,correct:theoryScore(session.answers,session.checked),wrong:filterTheoryQuestions('all',session.answers,session.checked,true).length,corrected:theoryTopicStats(session).reduce((n,t)=>n+t.corrected,0)}),
   openAnswers(){if(session.timedExam.status==='running'&&timedRemaining(session.timedExam)>0)return false;session.mode='answers';session.readingReturn=null;save();render();return true;},
   openMock(){session.mode='exam';save();render();},
+  mockProgress(){const exam=session.timedExam;return {status:exam.status,answered:Object.keys(exam.answers).length,correct:exam.status==='submitted'?theoryScore(exam.answers,Object.fromEntries(theoryQuestions.map(q=>[q.id,true]))):null,total:theoryQuestions.length};},
   openTopic:jumpTopic,readingReturn:()=>session.readingReturn,
   resumeFromReading(){const id=session.readingReturn?.questionId;if(session.mode==='answers'){if(!id)return false;session.readingReturn=null;}else if(!resumeTheoryReading(session))return false;save();render();if(session.mode==='answers'){const list=container.querySelector('#theory-answer-list');const target=list?.querySelector('#theory-answer-'+id);target?.scrollIntoView({block:'start'});target?.focus();}return true;},
-  reviewWrong(){if(!filterTheoryQuestions('all',session.answers,session.checked,true).length)return false;session.topicFilter='all';session.wrongOnly=true;session.readingReturn=null;render();return true;}
+  reviewWrong(){if(session.timedExam.status==='running'&&timedRemaining(session.timedExam)>0)return false;if(!filterTheoryQuestions('all',session.answers,session.checked,true).length)return false;session.mode='practice';session.topicFilter='all';session.wrongOnly=true;session.readingReturn=null;save();render();return true;}
  };
 }

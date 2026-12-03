@@ -11,9 +11,10 @@ export function setupTheme({doc = document, storage, media = window.matchMedia('
     doc.documentElement.dataset.theme = theme;
     doc.documentElement.style.colorScheme = theme;
     doc.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#101b2d' : '#182a49';
-    button.textContent = theme === 'dark' ? '☀ โหมดสว่าง' : '☾ โหมดมืด';
+    button.textContent = theme === 'dark' ? '☀️' : '🌙';
     button.setAttribute('aria-label', theme === 'dark' ? 'เปลี่ยนเป็นธีม Light' : 'เปลี่ยนเป็นธีม Dark');
     button.setAttribute('aria-pressed', String(theme === 'dark'));
+    button.setAttribute('title',theme==='dark'?'เปลี่ยนเป็นโหมดสว่าง':'เปลี่ยนเป็นโหมดมืด');
   }
   button.onclick = () => {
     theme = theme === 'dark' ? 'light' : 'dark';

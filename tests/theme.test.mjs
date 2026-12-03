@@ -29,7 +29,7 @@ test('theme follows system initially, remembers an explicit choice and updates a
   assert.equal(h.values.get('int161-theme'),'dark');
   assert.equal(h.root.style.colorScheme,'dark');
   assert.equal(h.meta.content,'#101b2d');
-  assert.match(h.button.textContent,/โหมดสว่าง/);
+  assert.equal(h.button.textContent,'☀️');assert.match(h.attrs['aria-label'],/Light/);assert.match(h.attrs.title,/สว่าง/);
   h.systemChange(false);
   assert.equal(h.root.dataset.theme,'dark');
   assert.equal(harness('light',true).root.dataset.theme,'light');
