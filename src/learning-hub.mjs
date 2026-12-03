@@ -13,7 +13,7 @@ export function progressMarkup(reading, theory) {
   </div>`;
 }
 
-export function setupLearningHub(openView, reviewWrong, startReading, startMock) {
+export function setupLearningHub(openView, reviewWrong, startReading, startMock, readAnswers) {
   const host = document.querySelector('#home-content');
   return {
     render({reading, theory, practical}) {
@@ -21,7 +21,7 @@ export function setupLearningHub(openView, reviewWrong, startReading, startMock)
         <div class="hub-heading"><h1>เตรียมสอบปลายภาค INT161</h1><p>ประกาศล่าสุด: MCQ 55 ข้อ · Single Choose · 60 นาที · Close Book</p><p>Prisma Pagination / Filtering / Relations · Authentication &amp; Authorization · Input Validation</p></div>
         <div class="hub-paths">
           <article><h2>อ่านหัวข้อไฟนอล</h2><p>Prisma, Filtering/Pagination, Auth และ Zod อยู่ด้านบน ตามด้วย Exception Handler สำหรับปฏิบัติ ส่วน HTTP/MySQL และมิดเทอมเป็นพื้นฐานเสริม</p><p class="hub-detail">อ่านล่าสุด · ${escape(reading.last)}</p><button class="button primary" id="hub-start-reading">เริ่มอ่านหัวข้อสอบ</button><button class="text-button" data-hub-view="lessons">อ่านต่อจากเรื่องล่าสุด</button></article>
-          <article><h2>ทำทฤษฎี</h2><p>55 ข้อ เลือก TH/ENG ได้ ตรวจคำตอบและอ่านเหตุผลทีละข้อ เลือกฝึกเฉพาะบทได้</p><p class="hub-detail">ตรวจแล้ว ${theory.checked}/55 · ถูกครั้งแรก ${theory.correct} ข้อ · ทบทวนแก้ถูก ${theory.corrected||0} ข้อ</p><button class="button primary" data-hub-view="theory">ฝึกทฤษฎีต่อ</button><button id="hub-mock-exam" class="button secondary">จำลองสอบ 60 นาที</button>${theory.wrong?'<button id="hub-review-wrong" class="text-button">ทบทวน '+theory.wrong+' ข้อที่เคยผิด</button>':''}</article>
+          <article><h2>ทำทฤษฎี</h2><p>55 ข้อ เลือก TH/ENG ได้ ตรวจคำตอบและอ่านเหตุผลทีละข้อ เลือกฝึกเฉพาะบทได้</p><p class="hub-detail">ตรวจแล้ว ${theory.checked}/55 · ถูกครั้งแรก ${theory.correct} ข้อ · ทบทวนแก้ถูก ${theory.corrected||0} ข้อ</p><button class="button primary" data-hub-view="theory">ฝึกทฤษฎีต่อ</button><button id="hub-mock-exam" class="button secondary">จำลองสอบ 60 นาที</button><button id="hub-read-answers" class="text-button">อ่านโจทย์พร้อมเฉลยครบ 55 ข้อ</button>${theory.wrong?'<button id="hub-review-wrong" class="text-button">ทบทวน '+theory.wrong+' ข้อที่เคยผิด</button>':''}</article>
           <article><h2>ปฏิบัติไฟนอล</h2><p>Template ฝึก Express + Prisma/MySQL Adapter + Zod ครอบคลุม Filter, Pagination, Relations, Validation และ Exception Handler พร้อมใบงาน เทส และเฉลย</p><p class="hub-detail">${practical?'เทสชุดฝึกล่าสุด '+practical.passed+'/'+practical.total:'ยังไม่มีผลตรวจชุดไฟนอล'} · เวลาปฏิบัติยังไม่ระบุในประกาศ</p><button class="button primary" data-hub-view="final-lab">เปิดชุดฝึกไฟนอล</button></article>
         </div>
         <div class="hub-links"><button class="button secondary" data-hub-view="final-lab">ใบงานและเฉลยไฟนอล</button><button class="button secondary" data-hub-view="review">ทบทวนเร็ว</button><button class="button secondary" data-hub-view="history">ผลการฝึกในเครื่องนี้</button></div>
@@ -31,6 +31,7 @@ export function setupLearningHub(openView, reviewWrong, startReading, startMock)
       host.querySelectorAll('[data-hub-view]').forEach(button => button.onclick = () => openView(button.dataset.hubView));
       host.querySelector('#hub-start-reading').onclick=startReading;
       host.querySelector('#hub-mock-exam').onclick=startMock;
+      host.querySelector('#hub-read-answers').onclick=readAnswers;
       const wrong = host.querySelector('#hub-review-wrong');
       if(wrong)wrong.onclick = reviewWrong;
     }

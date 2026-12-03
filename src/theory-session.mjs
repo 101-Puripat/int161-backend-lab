@@ -33,7 +33,8 @@ export function restoreTheorySession(previous) {
   const sameBank=previous?.bankRevision===theoryBankRevision;
   const topicFilter=Object.hasOwn(theoryTopics,previous?.topicFilter)?previous.topicFilter:'all';
   const session={...base,retries,index:sameBank&&Number.isInteger(previous.index)&&previous.index>=0&&previous.index<examConfig.theory.count?previous.index:0,
-    mode:sameBank&&previous?.mode==='exam'?'exam':'practice',timedExam:sameBank?restoreTimedExam(previous?.timedExam):newTimedExam(),language:previous?.language==='en'?'en':'th',topicFilter,wrongOnly:previous?.wrongOnly===true,readingReturn:null};
+    mode:sameBank&&['exam','answers'].includes(previous?.mode)?previous.mode:'practice',timedExam:sameBank?restoreTimedExam(previous?.timedExam):newTimedExam(),language:previous?.language==='en'?'en':'th',topicFilter,wrongOnly:previous?.wrongOnly===true,readingReturn:null,
+    answerTopic:Object.hasOwn(theoryTopics,previous?.answerTopic)?previous.answerTopic:'all',answerQuery:typeof previous?.answerQuery==='string'?previous.answerQuery.slice(0,200):''};
   const context=previous?.readingReturn;
   if(sameBank&&theoryQuestions.some(q=>q.id===context?.questionId))session.readingReturn={questionId:context.questionId,topicFilter:Object.hasOwn(theoryTopics,context.topicFilter)?context.topicFilter:'all',wrongOnly:context.wrongOnly===true};
   return session;
