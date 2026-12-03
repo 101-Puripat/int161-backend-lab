@@ -33,7 +33,7 @@ try{
   await page.locator('[data-theory-destination="practice"]').click();await audit(theme+'/theory/practice');
   const radios=page.locator('input[name="theory-answer"]');if(!await radios.first().isDisabled()){await radios.first().check();await page.locator('#theory-submit').click();}await audit(theme+'/theory/feedback');
   await page.locator('[data-theory-destination="answers"]').click();await expand('#theory-content');await audit(theme+'/theory/answers');
-  await page.locator('[data-language="en"]').click();await expand('#theory-content');await audit(theme+'/theory/answers-en');await page.locator('[data-language="th"]').click();
+  await page.locator('[data-answer-language="en"]').click();await expand('#theory-content');await audit(theme+'/theory/answers-en');await page.locator('[data-answer-language="th"]').click();
   await page.locator('[data-theory-destination="exam"]').click();
   if(!await page.locator('#theory-exam-start').count()){await page.locator('#theory-reset').click();await page.locator('#dialog-actions button.primary').click();}
   if(await page.locator('#theory-exam-start').count()){await audit(theme+'/theory/lobby');await page.locator('#theory-exam-start').click();await page.locator('input[name="theory-answer"]').first().check();await audit(theme+'/theory/running');await page.locator('#theory-exam-submit').click();await audit(theme+'/theory/submit','#dialog');await page.locator('#dialog-actions button.primary').click();}
@@ -61,4 +61,4 @@ try{
  }
  const unique=new Map();for(const report of reports)for(const issue of report.issues){const key=JSON.stringify([report.label.split('/')[0],issue.element,issue.class,issue.foreground,issue.background,issue.disabled]);if(!unique.has(key))unique.set(key,{page:report.label,...issue});}
  console.log('CONTRAST_AUDIT '+JSON.stringify({states:reports.length,textChecks:reports.reduce((n,r)=>n+r.checked,0),issues:[...unique.values()]}));assert.equal(errors.length,0,errors.join('\n'));assert.equal(unique.size,0,'Unreadable text remains: '+JSON.stringify([...unique.values()].slice(0,30)));console.log('PASS contrast: every reading topic, both practical editors, solutions, worksheets, API fields, readonly/disabled states, theory and mobile in light/dark themes');
-}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+}finally{console.log('CONTRAST_PARTIAL '+JSON.stringify({states:reports.length,issues:reports.flatMap(r=>r.issues.map(i=>({page:r.label,...i}))).slice(0,50)}));await browser?.close();await new Promise(resolve=>server.close(resolve));}
