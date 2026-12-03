@@ -24,6 +24,8 @@ jobs:
       - run: npm run build
       - name: Verify final exam navigation and worksheet in Chrome
         run: node tests/browser-final-smoke.mjs
+      - name: Verify readable text and code in light and dark themes
+        run: node tests/browser-contrast.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

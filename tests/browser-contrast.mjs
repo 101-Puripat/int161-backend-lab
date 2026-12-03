@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs/promises';
+import {chromium} from '../.browser-deps/node_modules/playwright/index.mjs';
+import {chapters} from '../src/content/lessons.mjs';
+import {inspectContrast} from './helpers/contrast.mjs';
+const root=new URL('../dist/',import.meta.url),types={html:'text/html',mjs:'text/javascript',js:'text/javascript',css:'text/css',md:'text/plain',json:'application/json',svg:'image/svg+xml'};
+const server=http.createServer(async(req,res)=>{try{let name=new URL(req.url,'http://localhost').pathname;if(name==='/')name='/index.html';const target=new URL('.'+name,root);if(!target.href.startsWith(root.href))throw Error('Outside build');res.writeHead(200,{'Content-Type':(types[name.split('.').at(-1)]||'text/plain')+'; charset=utf-8'});res.end(await fs.readFile(target));}catch{res.writeHead(404);res.end('Not found');}});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const base='http://127.0.0.1:'+server.address().port;let browser;
+const reports=[],errors=[];
+try{
+ try{browser=await chromium.launch({channel:'chrome'});}catch{browser=await chromium.launch();}
+ const page=await browser.newPage({viewport:{width:1920,height:1080},colorScheme:'light'});page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
+ const route=async(name,ready)=>{await page.goto(base+'/#'+name);await page.locator(ready).waitFor();};
+ const expand=async scope=>page.locator(scope+' details').evaluateAll(nodes=>nodes.forEach(d=>d.open=true));
+ const audit=async(label,scope='body')=>reports.push(await inspectContrast(page,label,scope));
+ const shot=async(name,selector)=>{const data=(await page.locator(selector).screenshot({type:'jpeg',quality:55})).toString('base64');for(let i=0;i<data.length;i+=8000)console.log('QA_SCREENSHOT '+name+' '+i+' '+data.slice(i,i+8000));};
+ await route('home','#hub-start-reading');
+ // Prove the scanner catches both the reported transparent editor bug and dim text.
+ await page.evaluate(()=>{const node=document.createElement('div');node.id='qa-contrast-fixture';node.style.cssText='background:white;padding:10px;color:black';node.innerHTML='<span id="qa-pass" style="color:black">Visible text</span><span id="qa-fail" style="color:white">Invisible text</span><span id="qa-opacity" style="color:black;opacity:.2">Dim text</span><textarea id="qa-input" readonly style="color:white;background:transparent">Invisible code</textarea>';document.body.append(node);});
+ const fixture=await inspectContrast(page,'fixture','#qa-contrast-fixture');assert(!fixture.issues.some(i=>i.element.includes('qa-pass')));for(const id of ['qa-fail','qa-opacity','qa-input'])assert(fixture.issues.some(i=>i.element.includes(id)),'Scanner did not detect '+id);await page.locator('#qa-contrast-fixture').evaluate(el=>el.remove());
+ for(const theme of ['light','dark']){
+  if(await page.evaluate(()=>document.documentElement.dataset.theme)!==theme)await page.locator('#theme-toggle').click();
+  await route('home','#hub-start-reading');await expand('#home-content');await audit(theme+'/home');
+  await page.locator('#help-top').click();await expand('#dialog');await audit(theme+'/help','#dialog');await page.locator('#dialog-close').click();
+  await route('lessons','#reading-topic-select');
+  for(const chapter of chapters){
+   await page.locator('[data-chapter="'+chapter.id+'"]').evaluate(el=>el.click());
+   for(const topic of chapter.topics){await page.locator('#reading-topic-select').selectOption(topic.id);await expand('#lessons-content');await audit(theme+'/reading/'+chapter.id+'/'+topic.id);}
+  }
+  await route('review','#review-content');await expand('#review-content');await audit(theme+'/review');
+  await page.locator('[data-theory-destination="practice"]').click();await audit(theme+'/theory/practice');
+  const radios=page.locator('input[name="theory-answer"]');if(!await radios.first().isDisabled()){await radios.first().check();await page.locator('#theory-submit').click();}await audit(theme+'/theory/feedback');
+  await page.locator('[data-theory-destination="answers"]').click();await expand('#theory-content');await audit(theme+'/theory/answers');
+  await page.locator('[data-language="en"]').click();await expand('#theory-content');await audit(theme+'/theory/answers-en');await page.locator('[data-language="th"]').click();
+  await page.locator('[data-theory-destination="exam"]').click();
+  if(!await page.locator('#theory-exam-start').count()){await page.locator('#theory-reset').click();await page.locator('#dialog-actions button.primary').click();}
+  if(await page.locator('#theory-exam-start').count()){await audit(theme+'/theory/lobby');await page.locator('#theory-exam-start').click();await page.locator('input[name="theory-answer"]').first().check();await audit(theme+'/theory/running');await page.locator('#theory-exam-submit').click();await audit(theme+'/theory/submit','#dialog');await page.locator('#dialog-actions button.primary').click();}
+  await expand('#theory-content');await audit(theme+'/theory/result');
+  await route('exam-doc','#exam-document h1');await expand('#exam-doc-view');await audit(theme+'/midterm/worksheet');
+  await route('practice','#editor');assert(await page.locator('#file-select').isVisible(),'File picker must remain visible on a wide screen');
+  for(const file of await page.locator('#file-select').evaluate(el=>[...el.options].map(o=>o.value))){await page.locator('#file-select').selectOption(file);await audit(theme+'/midterm/editor/'+file);}
+  await page.locator('#file-select').selectOption('src/app.js');const midterm=await page.locator('#editor').inputValue();await shot(theme+'-midterm-code','#practice-view .code-panel');
+  await page.locator('#editor').fill('while(true){}\n'+midterm);await page.locator('#run').click();await audit(theme+'/midterm/readonly');await page.locator('#midterm-stop').click();await page.waitForFunction(()=>!document.querySelector('#run').disabled);await page.locator('#editor').fill(midterm);
+  await page.locator('#check-all').click();await page.locator('#tests-pane .test-row').first().waitFor();await expand('#tests-pane');await audit(theme+'/midterm/tests');
+  for(const tab of ['request','console','database']){await page.locator('[data-tab="'+tab+'"]').click();if(tab==='request')await page.locator('#request-body').fill('{"name":"Example"}');await audit(theme+'/midterm/'+tab);}
+  await page.locator('#midterm-read-requirements').click();await audit(theme+'/midterm/reader','#midterm-requirements-dialog');await page.locator('#midterm-requirements-close').click();
+  await route('solutions','#answer-code');for(const file of await page.locator('#answer-file').evaluate(el=>[...el.options].map(o=>o.value))){await page.locator('#answer-file').selectOption(file);await audit(theme+'/midterm/solution/'+file);}
+  await route('final-doc','#final-doc h1');await expand('#final-doc-panel');await audit(theme+'/final/worksheet');
+  await route('final-lab','#final-code');
+  for(const file of ['src/schemas.js','src/service.js','src/errors.js']){await page.locator('#final-file').selectOption(file);await audit(theme+'/final/editor/'+file);}
+  await page.locator('.final-template').evaluate(el=>el.open=true);for(const file of await page.locator('#final-template-file').evaluate(el=>[...el.options].map(o=>o.value))){await page.locator('#final-template-file').selectOption(file);await audit(theme+'/final/template/'+file);}
+  await page.locator('#final-file').selectOption('src/service.js');const service=await page.locator('#final-code').inputValue();await shot(theme+'-final-code','.final-code-area');await page.locator('#final-code').fill('while(true){}\n'+service);await page.locator('#final-run').click();await audit(theme+'/final/readonly');await page.locator('#final-stop').click();await page.waitForFunction(()=>!document.querySelector('#final-run').disabled);await page.locator('#final-code').fill(service);
+  await page.locator('#final-check').click();await page.waitForFunction(()=>document.querySelector('#final-results h2')?.textContent.includes('/31'));await expand('#final-results');await audit(theme+'/final/tests');
+  for(const tab of ['api','console','data']){await page.locator('[data-final-result="'+tab+'"]').click();if(tab==='api')await page.locator('#final-api-body').fill('{"price":100,"stock":0}');await audit(theme+'/final/'+tab);}
+  await page.locator('#final-read-requirements').click();await audit(theme+'/final/reader','#final-requirements-dialog');await page.locator('#final-requirements-close').click();
+  await route('final-solutions','#final-answer-code');for(const file of ['src/schemas.js','src/service.js','src/errors.js']){await page.locator('#final-answer-file').selectOption(file);await audit(theme+'/final/solution/'+file);}
+  await route('history','#history-content');await expand('#history-content');await audit(theme+'/progress');
+  await page.setViewportSize({width:390,height:844});for(const [view,ready] of [['practice','#editor'],['final-lab','#final-code'],['lessons','#reading-heading'],['theory','.exam-mode-switch']]){await route(view,ready);await audit(theme+'/mobile/'+view);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow in '+theme+'/'+view);}await page.setViewportSize({width:1920,height:1080});
+ }
+ const unique=new Map();for(const report of reports)for(const issue of report.issues){const key=JSON.stringify([report.label.split('/')[0],issue.element,issue.class,issue.foreground,issue.background,issue.disabled]);if(!unique.has(key))unique.set(key,{page:report.label,...issue});}
+ console.log('CONTRAST_AUDIT '+JSON.stringify({states:reports.length,textChecks:reports.reduce((n,r)=>n+r.checked,0),issues:[...unique.values()]}));assert.equal(errors.length,0,errors.join('\n'));assert.equal(unique.size,0,'Unreadable text remains: '+JSON.stringify([...unique.values()].slice(0,30)));console.log('PASS contrast: every reading topic, both practical editors, solutions, worksheets, API fields, readonly/disabled states, theory and mobile in light/dark themes');
+}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
