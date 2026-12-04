@@ -427,3 +427,15 @@ pre code{font:inherit;color:inherit;background:transparent}.request-grid textare
 }
 
 @media(max-width:360px){.theory-question-map{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+#dialog:has(.tutorial){width:min(860px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+.tutorial{padding-bottom:1rem;border-bottom:1px solid var(--line)}
+.tutorial h3{margin:0}
+.tutorial video{display:block;width:100%;aspect-ratio:16/9;background:#102b45;border-radius:8px}
+.tutorial-controls{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}
+.tutorial-controls label{display:grid;gap:4px;min-width:0}
+.tutorial-controls select{max-width:100%;min-height:44px}
+.tutorial-controls a,.tutorial summary{display:inline-flex;align-items:center;min-height:44px}
+.tutorial summary{display:list-item;cursor:pointer;line-height:44px}
+.tutorial ol{padding-inline-start:1.7rem}
+.tutorial li{margin:0 0 .5rem}
