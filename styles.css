@@ -382,7 +382,7 @@ pre code{font:inherit;color:inherit;background:transparent}.request-grid textare
   .theory-filter-bar>label{grid-column:1/-1;min-width:0}
   .theory-filter-bar>.button,.theory-filter-bar>.text-button{width:100%;margin:0}
   .theory-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .theory-controls>.button{width:100%;margin-left:0}
+  .theory-controls>.button{width:100%;margin-left:0;min-height:44px}
   #theory-submit,#theory-retry{grid-column:1/-1}
   #practice-view .workspace-header{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   #practice-view .mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
@@ -392,6 +392,7 @@ pre code{font:inherit;color:inherit;background:transparent}.request-grid textare
   #practice-view .file-picker{width:100%;max-width:100%}
   #practice-view .file-picker>span{flex-shrink:0}
   #practice-view .file-picker select{flex:1;width:100%;min-width:0;max-width:100%;font-size:16px}
+  #practice-view .run-bar .button,.final-worksheet-toc .button,.sidebar-help,.answer-key-filters select,.answer-key-filters input{min-height:44px}
   #practice-view .run-bar>div,.final-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}
   #final-reset{grid-column:1/-1}
   .final-question .hub-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}

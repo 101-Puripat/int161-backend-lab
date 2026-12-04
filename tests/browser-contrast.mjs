@@ -9,7 +9,7 @@ const root=new URL('../dist/',import.meta.url),types={html:'text/html',mjs:'text
 const server=http.createServer(async(req,res)=>{try{let name=new URL(req.url,'http://localhost').pathname;if(name==='/')name='/index.html';const target=new URL('.'+name,root);if(!target.href.startsWith(root.href))throw Error('Outside build');res.writeHead(200,{'Content-Type':(types[name.split('.').at(-1)]||'text/plain')+'; charset=utf-8'});res.end(await fs.readFile(target));}catch{res.writeHead(404);res.end('Not found');}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base='http://127.0.0.1:'+server.address().port;let browser;
-const reports=[],errors=[];
+const reports=[],errors=[],layoutIssues=[];
 try{
  try{browser=await chromium.launch({channel:'chrome'});}catch{browser=await chromium.launch();}
  const page=await browser.newPage({viewport:{width:1920,height:1080},colorScheme:'light'});page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
@@ -74,7 +74,7 @@ try{
      }
      return problems;
     });
-    assert.deepEqual(issues,[],theme+'/'+viewport.width+'/'+view+': '+JSON.stringify(issues));
+    for(const issue of issues)layoutIssues.push({page:theme+'/'+viewport.width+'/'+view,issue});
     if(view==='lessons'){
      const rows=await page.locator('.reading-pagination>.button').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};}));assert(Math.abs(rows[0].y-rows[1].y)<1);assert(Math.abs(rows[0].width-rows[1].width)<1);
      if((viewport.width===390||viewport.width===820)&&theme==='light')await shot('responsive-reading-'+viewport.width,'.reading-controls');
@@ -92,5 +92,6 @@ try{
 
  }
  const unique=new Map();for(const report of reports)for(const issue of report.issues){const key=JSON.stringify([report.label.split('/')[0],issue.element,issue.class,issue.foreground,issue.background,issue.disabled]);if(!unique.has(key))unique.set(key,{page:report.label,...issue});}
+ console.log('RESPONSIVE_AUDIT '+JSON.stringify({viewports:[320,390,768,820,1024,1180,1366],issues:layoutIssues}));assert.deepEqual(layoutIssues,[],'Responsive layout issues: '+JSON.stringify(layoutIssues));
  console.log('CONTRAST_AUDIT '+JSON.stringify({states:reports.length,textChecks:reports.reduce((n,r)=>n+r.checked,0),issues:[...unique.values()]}));assert.equal(errors.length,0,errors.join('\n'));assert.equal(unique.size,0,'Unreadable text remains: '+JSON.stringify([...unique.values()].slice(0,30)));console.log('PASS contrast: every reading topic, both practical editors, solutions, worksheets, API fields, readonly/disabled states, theory and mobile in light/dark themes');
 }finally{console.log('CONTRAST_PARTIAL '+JSON.stringify({states:reports.length,issues:reports.flatMap(r=>r.issues.map(i=>({page:r.label,...i}))).slice(0,50)}));await browser?.close();await new Promise(resolve=>server.close(resolve));}
