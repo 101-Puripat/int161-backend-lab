@@ -1,4 +1,3 @@
-import {serveVideo} from '../scripts/serve-video.mjs';
 // Run against the built site in CI, with a real browser and real download events.
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -10,9 +9,9 @@ import {F,finalEditableFiles,finalSolution} from '../src/content/final-project.m
 import {readZip} from '../src/zip.mjs';
 import {theoryQuestions} from '../src/content/theory-questions.mjs';
 const root=new URL('../dist/',import.meta.url);
-const types={'.mp4':'video/mp4','.jpg':'image/jpeg','.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.md':'text/plain','.json':'application/json','.svg':'image/svg+xml'};
+const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.md':'text/plain','.json':'application/json','.svg':'image/svg+xml'};
 const server=http.createServer(async(req,res)=>{
- try{let name=new URL(req.url,'http://localhost').pathname;if(name==='/')name='/index.html';const target=new URL('.'+name,root);if(!target.href.startsWith(root.href))throw Error('Outside build');const body=await fs.readFile(target);if(name.endsWith('.mp4')){serveVideo(req,res,body);return;}res.writeHead(200,{'Content-Type':types[name.slice(name.lastIndexOf('.'))]||'text/plain','Content-Length':body.length});res.end(body);}catch{res.writeHead(404);res.end('Not found');}
+ try{let name=new URL(req.url,'http://localhost').pathname;if(name==='/')name='/index.html';const target=new URL('.'+name,root);if(!target.href.startsWith(root.href))throw Error('Outside build');const body=await fs.readFile(target);res.writeHead(200,{'Content-Type':(types[name.slice(name.lastIndexOf('.'))]||'text/plain')+'; charset=utf-8'});res.end(body);}catch{res.writeHead(404);res.end('Not found');}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base='http://127.0.0.1:'+server.address().port;
@@ -71,21 +70,9 @@ try{
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'Mobile page overflows horizontally');
  await page.locator('#theme-toggle').click();assert(['🌙','☀️'].includes(await page.locator('#theme-toggle').innerText()));await page.evaluate(()=>window.scrollTo(0,0));await shot('mobile-code');
  await page.getByRole('button',{name:'วิธีใช้',exact:true}).click();
- const guide=page.locator('#tutorial-player video');
- await guide.waitFor();
- await page.waitForFunction(()=>document.querySelector('#tutorial-player video')?.currentTime > 0);
- assert(await guide.evaluate(v=>v.duration>129 && v.duration<132 && !v.muted && v.videoWidth===1280));
- await page.locator('#tutorial-chapter').selectOption({index:15});
- await page.waitForFunction(()=>document.querySelector('#tutorial-player video').currentTime>83);
- assert.equal(await page.locator('#tutorial-player ol li').count(),22);
- await page.getByRole('button',{name:'ข้ามไปอ่านคู่มือ'}).click();
- assert(await guide.evaluate(v=>v.paused));
- assert(await page.locator('#written-guide-start').evaluate(el=>{
-   const bounds=el.getBoundingClientRect(),dialog=el.closest('dialog').getBoundingClientRect();
-   return el===document.activeElement && bounds.top>=dialog.top && bounds.bottom<=dialog.bottom;
- }));
+ const helpDialog=page.locator('#dialog[open]');
+ await helpDialog.getByRole('heading',{name:'เริ่มใช้งานใน 4 ขั้น'}).waitFor();
+ assert.equal(await helpDialog.locator('video, audio').count(),0);
  await page.locator('#dialog-close').click();
- await page.waitForFunction(()=>document.querySelector('#tutorial-player video').paused);
- console.log('PASS Thai tutorial playback, chapter seeking, transcript and pause on close at mobile viewport');
  assert.equal(errors.length,0,errors.join('\n'));console.log('PASS browser: mobile drawer closes for task selection, worksheet returns to saved code, theme toggle and no horizontal overflow');
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
