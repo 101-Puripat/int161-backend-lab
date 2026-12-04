@@ -58,7 +58,38 @@ try{
   await page.locator('#final-read-requirements').click();await audit(theme+'/final/reader','#final-requirements-dialog');await page.locator('#final-requirements-close').click();
   await route('final-solutions','#final-answer-code');await page.locator('#final-answer-scope').selectOption('all');for(const file of finalEditableFiles){await page.locator('#final-answer-file').selectOption(file);await audit(theme+'/final/solution/'+file);}
   await route('history','#history-content');await expand('#history-content');await audit(theme+'/progress');
-  await page.setViewportSize({width:390,height:844});for(const [view,ready] of [['practice','#editor'],['final-lab','#final-code'],['lessons','#reading-heading'],['theory','.exam-mode-switch']]){await route(view,ready);await audit(theme+'/mobile/'+view);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow in '+theme+'/'+view);}await page.setViewportSize({width:1920,height:1080});
+  for(const viewport of [{width:320,height:740},{width:390,height:844},{width:768,height:1024},{width:820,height:1180},{width:1024,height:1366},{width:1180,height:820},{width:1366,height:1024}]){
+   await page.setViewportSize(viewport);
+   for(const [view,ready] of [['home','#hub-start-reading'],['lessons','#reading-heading'],['theory','.exam-mode-switch'],['practice','#editor'],['final-lab','#final-code'],['final-doc','#final-doc h1'],['exam-doc','#exam-document h1'],['solutions','#answer-code'],['final-solutions','#final-answer-code'],['history','#history-content']]){
+    await route(view,ready);await page.evaluate(()=>document.fonts.ready);await audit(theme+'/responsive/'+viewport.width+'/'+view);
+    const issues=await page.evaluate(()=>{
+     const visible=el=>el.checkVisibility()&&el.getBoundingClientRect().width>0;
+     const controls=[...document.querySelectorAll('main button,main a.button,main select,main input:not([type="radio"]),.topbar button')].filter(visible).map(el=>({id:el.id||el.textContent.trim().slice(0,55),el,r:el.getBoundingClientRect()}));
+     const problems=[];
+     if(document.documentElement.scrollWidth>innerWidth+1)problems.push('Page overflows horizontally');
+     for(const {id,r,el} of controls){if(r.x< -1||r.right>innerWidth+1)problems.push('Control outside screen: '+id);if(r.height<43.5)problems.push('Touch control too short: '+id+' '+r.height);}
+     for(let i=0;i<controls.length;i++)for(let j=i+1;j<controls.length;j++){
+      const a=controls[i],b=controls[j];if(a.el.contains(b.el)||b.el.contains(a.el))continue;
+      if(Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left)>2&&Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top)>2)problems.push('Controls overlap: '+a.id+' / '+b.id);
+     }
+     return problems;
+    });
+    assert.deepEqual(issues,[],theme+'/'+viewport.width+'/'+view+': '+JSON.stringify(issues));
+    if(view==='lessons'){
+     const rows=await page.locator('.reading-pagination>.button').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};}));assert(Math.abs(rows[0].y-rows[1].y)<1);assert(Math.abs(rows[0].width-rows[1].width)<1);
+     if((viewport.width===390||viewport.width===820)&&theme==='light')await shot('responsive-reading-'+viewport.width,'.reading-controls');
+    }
+   }
+   await route('home','#hub-start-reading');
+   if(viewport.width<=1100){
+    await page.locator('#menu-toggle').click();assert(await page.locator('#menu-drawer').evaluate(el=>el.open));await audit(theme+'/responsive/'+viewport.width+'/drawer','#menu-drawer');
+    assert.equal(await page.locator('#sidebar').evaluate(el=>getComputedStyle(el).backgroundColor),theme==='light'?'rgb(246, 249, 254)':'rgb(16, 27, 45)');
+    if((viewport.width===390||viewport.width===1024)&&theme==='light')await shot('responsive-menu-'+viewport.width,'#menu-drawer');
+    await page.locator('[data-view="final-lab"]').click();assert.equal(await page.locator('#menu-drawer').evaluate(el=>el.open),false);
+   }
+  }
+  await page.setViewportSize({width:1920,height:1080});
+
  }
  const unique=new Map();for(const report of reports)for(const issue of report.issues){const key=JSON.stringify([report.label.split('/')[0],issue.element,issue.class,issue.foreground,issue.background,issue.disabled]);if(!unique.has(key))unique.set(key,{page:report.label,...issue});}
  console.log('CONTRAST_AUDIT '+JSON.stringify({states:reports.length,textChecks:reports.reduce((n,r)=>n+r.checked,0),issues:[...unique.values()]}));assert.equal(errors.length,0,errors.join('\n'));assert.equal(unique.size,0,'Unreadable text remains: '+JSON.stringify([...unique.values()].slice(0,30)));console.log('PASS contrast: every reading topic, both practical editors, solutions, worksheets, API fields, readonly/disabled states, theory and mobile in light/dark themes');

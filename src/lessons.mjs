@@ -93,11 +93,11 @@ export function setupLessons(openTheory, openPractice, {getTheoryReturn=()=>null
             <details class="reading-sources"><summary>อ้างอิงจากไฟล์ที่เรียน</summary><ul>${chapter.sources.map(source => '<li>'+escape(source)+'</li>').join('')}</ul>${topic.id==='metadata-version' ? '<p>ตรวจข้อแตกต่างของเวอร์ชันเพิ่มเติมจาก <a href="https://zod.dev/v4/changelog" target="_blank" rel="noopener">Zod Migration Guide</a> และ <a href="https://zod.dev/blog/zod-4-5" target="_blank" rel="noopener">Zod 4.5</a></p>' : ''}</details>
             <button id="reading-complete" class="button secondary" aria-pressed="${completed.has(key)}">${completed.has(key)?'อ่านเรื่องนี้แล้ว ✓':'ทำเครื่องหมายว่าอ่านแล้ว'}</button>
             <div class="reading-controls">
-              <button id="reading-prev" class="button secondary" ${before?'':'disabled'}>เรื่องก่อนหน้า</button>
-              <button id="reading-next" class="button secondary" ${after?'':'disabled'}>${after && after.chapter!==chapter?'บทถัดไป':'เรื่องถัดไป'}</button>
-              <button id="reading-theory" class="button primary">${returnContext?'กลับไปข้อ '+returnContext.questionId+' ที่กำลังทำ':(['background','midterm'].includes(chapter.examFocus)?'ไปชุดทฤษฎีไฟนอล':'ทำทฤษฎีบทนี้')}</button>
+              <div class="reading-pagination" role="group" aria-label="เลื่อนเรื่องที่อ่าน"><button id="reading-prev" class="button secondary" ${before?'':'disabled'}>เรื่องก่อนหน้า</button>
+              <button id="reading-next" class="button secondary" ${after?'':'disabled'}>${after && after.chapter!==chapter?'บทถัดไป':'เรื่องถัดไป'}</button></div>
+              <div class="reading-practice-actions" role="group" aria-label="ฝึกจากบทนี้"><button id="reading-theory" class="button primary">${returnContext?'กลับไปข้อ '+returnContext.questionId+' ที่กำลังทำ':(['background','midterm'].includes(chapter.examFocus)?'ไปชุดทฤษฎีไฟนอล':'ทำทฤษฎีบทนี้')}</button>
               ${['theory-lab','lab'].includes(chapter.examFocus)?'<button id="reading-final-practice" class="button secondary">ไปฝึกปฏิบัติไฟนอล</button>':''}
-              ${chapter.kind === 'practice' ? '<button id="reading-practice" class="button secondary">ไปฝึกปฏิบัติ</button>' : ''}
+              ${chapter.kind === 'practice' ? '<button id="reading-practice" class="button secondary">ไปฝึกปฏิบัติ</button>' : ''}</div>
             </div>
           </article>
         </div>

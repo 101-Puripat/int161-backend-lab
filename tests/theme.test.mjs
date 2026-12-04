@@ -32,7 +32,7 @@ test('theme follows system initially, remembers an explicit choice and updates a
   assert.equal(h.button.textContent,'☀️');assert.match(h.attrs['aria-label'],/Light/);assert.match(h.attrs.title,/สว่าง/);
   h.systemChange(false);
   assert.equal(h.root.dataset.theme,'dark');
-  assert.equal(harness('light',true).root.dataset.theme,'light');
+  const light=harness('light',true);assert.equal(light.root.dataset.theme,'light');assert.equal(light.meta.content,'#f6f9fe');
 });
 
 test('theme can still switch when browser storage is blocked', () => {

@@ -4,7 +4,7 @@ export function setupNavigation() {
   const toggle = document.querySelector('#menu-toggle');
   const close = document.querySelector('#menu-close');
   const label = document.querySelector('#menu-label');
-  const compact = matchMedia('(max-width: 980px)');
+  const compact = matchMedia('(max-width: 1100px)');
   const layout = document.documentElement;
   const anchor = document.createComment('desktop navigation');
   sidebar.before(anchor);

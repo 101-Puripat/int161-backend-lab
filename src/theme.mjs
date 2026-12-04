@@ -10,7 +10,7 @@ export function setupTheme({doc = document, storage, media = window.matchMedia('
   function apply() {
     doc.documentElement.dataset.theme = theme;
     doc.documentElement.style.colorScheme = theme;
-    doc.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#101b2d' : '#182a49';
+    doc.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#101b2d' : '#f6f9fe';
     button.textContent = theme === 'dark' ? '☀️' : '🌙';
     button.setAttribute('aria-label', theme === 'dark' ? 'เปลี่ยนเป็นธีม Light' : 'เปลี่ยนเป็นธีม Dark');
     button.setAttribute('aria-pressed', String(theme === 'dark'));
