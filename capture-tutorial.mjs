@@ -1,0 +1,50 @@
+import fs from 'node:fs/promises';
+import {chromium} from './.browser-deps/node_modules/playwright/index.mjs';
+const out='capture';
+await fs.mkdir(out,{recursive:true});
+const browser=await chromium.launch({channel:'chrome'});
+const page=await browser.newPage({viewport:{width:1180,height:780},deviceScaleFactor:1.25,reducedMotion:'reduce'});
+page.setDefaultTimeout(10000);
+const $=s=>page.locator(s).first();
+const click=s=>$(s).click();
+const nav=name=>click('[data-view="'+name+'"]');
+const mode=name=>click('[data-theory-destination="'+name+'"]');
+let photos=[];
+async function shot(id,s){
+ const element=$(s);await element.waitFor();await element.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));await page.waitForTimeout(180);
+ const b=await element.boundingBox(),vp=page.viewportSize();
+ const width=Math.min(850,vp.width), height=Math.min(430,vp.height);
+ const px=b.x+Math.min(b.width*.65,210),py=b.y+Math.min(b.height*.5,46);
+ const x=Math.round(Math.max(0,Math.min(vp.width-width,px-width*.47))),y=Math.round(Math.max(0,Math.min(vp.height-height,py-height*.48)));
+ const img=await page.screenshot({type:'jpeg',quality:86});
+ const clip=await browser.newPage({viewport:{width:width,height:height},deviceScaleFactor:1.25});
+ await clip.setContent('<style>*{margin:0}body{overflow:hidden}img{position:absolute}</style><img>');
+ await clip.locator('img').evaluate(async(e,p)=>{e.src=p.src; await e.decode();Object.assign(e.style,{width:p.vw+'px',left:-p.x+'px',top:-p.y+'px'})},{src:'data:image/jpeg;base64,'+img.toString('base64'),vw:vp.width,x,y});
+ const file=id+'-'+photos.filter(p=>p.id===id).length+'.jpg';
+ await clip.screenshot({path:out+'/'+file,type:'jpeg',quality:88});await clip.close();
+ photos.push({id,file,w:width,h:height,x:Math.round(px-x),y:Math.round(py-y)});console.log('Captured',file);
+}
+try{
+ await page.goto('http://127.0.0.1:4173');await shot('home','#hub-start-reading');
+ await page.setViewportSize({width:480,height:760});await click('#menu-toggle');await shot('menu','[data-view="lessons"]');await nav('lessons');await click('#theme-toggle');await shot('menu','#theme-toggle');await click('#theme-toggle');await page.setViewportSize({width:1180,height:780});
+ await $('#reading-search').fill('Zod');await shot('reading','#reading-search-results');await $('#reading-search').fill('');
+ await click('#reading-complete');await shot('mark','#reading-complete');await shot('mark','#reading-theory');
+ await nav('review');await shot('review','#review-content h3');
+ await mode('practice');await click('[data-language="en"]');await shot('theory','[data-language="en"]');await click('[data-language="th"]');await $('input[name="theory-answer"][value="0"]').check();await shot('theory','#theory-submit');await click('#theory-submit');await shot('feedback','#theory-feedback');await shot('feedback','#theory-read');
+ await mode('answers');await $('#answer-key-search').fill('JWT');await shot('answers','#answer-key-search');await shot('answers','.answer-key-card');
+ await mode('exam');await shot('mock','#theory-exam-start');await click('#theory-exam-start');await $('input[name="theory-answer"]').check();await shot('mock','#theory-exam-clock');
+ await click('#theory-exam-submit');await shot('submit','#dialog-actions .primary');await click('#dialog-actions .primary');await shot('submit','#theory-feedback');
+ await nav('final-doc');await shot('doc','#final-doc h1');await shot('doc','#final-doc h2');
+ await click('#final-downloads>summary');await shot('files','#final-export');await shot('files','#final-import');await click('#final-start');
+ await shot('code','#final-file');await $('#final-code').fill('// ฝึกเชื่อม Router\n'+await $('#final-code').inputValue());await shot('code','#final-code');
+ await click('#final-read-requirements');await shot('worksheet','#final-requirements-content h1');await click('#final-requirements-close');
+ await click('#final-run');await page.waitForFunction(()=>!document.querySelector('#final-run').disabled);await shot('run','#final-check-current');await click('#final-check');await $('#final-results details').first().waitFor();await shot('run','#final-results h2');
+ await click('#final-results details summary');await shot('results','#final-results details[open] .test-details');await shot('results','#final-results details[open] h3:nth-of-type(2)');
+ await click('[data-final-result="api"]');await $('#final-api-url').fill('/api/final/brands');await shot('api','#final-api-url');await click('#final-api-send');await page.waitForFunction(()=>document.querySelector('#final-api-response').textContent.includes('200'));await shot('api','#final-api-response');
+ await click('[data-final-result="console"]');await shot('console','#final-console');await click('[data-final-result="data"]');await click('#final-data-refresh');await shot('console','#final-data');
+ await click('#final-hint');await shot('hint','#final-hints');await click('#final-task-answer');await shot('hint','#final-answer-file');
+ await click('#midterm-navigation>summary');await nav('practice');await click('[data-mode="debug"]');await shot('midterm','[data-mode="debug"]');await shot('midterm','#suite');
+ await click('#reset');await shot('reset','#dialog-actions');await click('#dialog-close');await nav('exam-doc');await click('#midterm-downloads>summary');await shot('reset','#export');
+ await nav('history');await shot('history','#history-view h2');await shot('history','#history-content');
+ await fs.writeFile(out+'/shots.json',JSON.stringify(photos,null,2));
+}finally{await browser.close()}
