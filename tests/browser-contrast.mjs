@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import {chromium} from '../.browser-deps/node_modules/playwright/index.mjs';
+import {finalEditableFiles,F} from '../src/content/final-project.mjs';
 import {chapters} from '../src/content/lessons.mjs';
 import {inspectContrast} from './helpers/contrast.mjs';
 const root=new URL('../dist/',import.meta.url),types={html:'text/html',mjs:'text/javascript',js:'text/javascript',css:'text/css',md:'text/plain',json:'application/json',svg:'image/svg+xml'};
@@ -49,13 +50,13 @@ try{
   await route('solutions','#answer-code');for(const file of await page.locator('#answer-file').evaluate(el=>[...el.options].map(o=>o.value))){await page.locator('#answer-file').selectOption(file);await audit(theme+'/midterm/solution/'+file);}
   await route('final-doc','#final-doc h1');await expand('#final-doc-panel');await audit(theme+'/final/worksheet');
   await route('final-lab','#final-code');
-  for(const file of ['src/schemas.js','src/service.js','src/errors.js']){await page.locator('#final-file').selectOption(file);await audit(theme+'/final/editor/'+file);}
+  for(const file of finalEditableFiles){await page.locator('#final-file').selectOption(file);await audit(theme+'/final/editor/'+file);}
   await page.locator('.final-template').evaluate(el=>el.open=true);for(const file of await page.locator('#final-template-file').evaluate(el=>[...el.options].map(o=>o.value))){await page.locator('#final-template-file').selectOption(file);await audit(theme+'/final/template/'+file);}
-  await page.locator('#final-file').selectOption('src/service.js');const service=await page.locator('#final-code').inputValue();await shot(theme+'-final-code','.final-code-area');await page.locator('#final-code').fill('while(true){}\n'+service);await page.locator('#final-run').click();await audit(theme+'/final/readonly');await page.locator('#final-stop').click();await page.waitForFunction(()=>!document.querySelector('#final-run').disabled);await page.locator('#final-code').fill(service);
+  await page.locator('#final-file').selectOption(F.service);const service=await page.locator('#final-code').inputValue();await shot(theme+'-final-code','.final-code-area');await page.locator('#final-code').fill('while(true){}\n'+service);await page.locator('#final-run').click();await audit(theme+'/final/readonly');await page.locator('#final-stop').click();await page.waitForFunction(()=>!document.querySelector('#final-run').disabled);await page.locator('#final-code').fill(service);
   await page.locator('#final-check').click();await page.waitForFunction(()=>document.querySelector('#final-results h2')?.textContent.includes('/31'));await expand('#final-results');await audit(theme+'/final/tests');
   for(const tab of ['api','console','data']){await page.locator('[data-final-result="'+tab+'"]').click();if(tab==='api')await page.locator('#final-api-body').fill('{"price":100,"stock":0}');await audit(theme+'/final/'+tab);}
   await page.locator('#final-read-requirements').click();await audit(theme+'/final/reader','#final-requirements-dialog');await page.locator('#final-requirements-close').click();
-  await route('final-solutions','#final-answer-code');for(const file of ['src/schemas.js','src/service.js','src/errors.js']){await page.locator('#final-answer-file').selectOption(file);await audit(theme+'/final/solution/'+file);}
+  await route('final-solutions','#final-answer-code');await page.locator('#final-answer-scope').selectOption('all');for(const file of finalEditableFiles){await page.locator('#final-answer-file').selectOption(file);await audit(theme+'/final/solution/'+file);}
   await route('history','#history-content');await expand('#history-content');await audit(theme+'/progress');
   await page.setViewportSize({width:390,height:844});for(const [view,ready] of [['practice','#editor'],['final-lab','#final-code'],['lessons','#reading-heading'],['theory','.exam-mode-switch']]){await route(view,ready);await audit(theme+'/mobile/'+view);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow in '+theme+'/'+view);}await page.setViewportSize({width:1920,height:1080});
  }

@@ -1,11 +1,11 @@
-export const FINAL_GRADER_REVISION=2;
+export const FINAL_GRADER_REVISION=3;
 export async function gradeFinal(request,{group='all',fixtures,probeError,onResult}={}){
  const results=[];let last;
  const call=async(method,path,body)=>{const r=await request({method,url:'/api/final'+path,body,headers:{'content-type':'application/json'}});let json;try{json=JSON.parse(r.text);}catch{}last={request:{method,url:'/api/final'+path,...(body===undefined?{}:{body})},response:{status:r.status,body:json??r.text}};return {...r,json};};
  const assert=(ok,message)=>{if(!ok)throw new Error(message);};
  const check=async(task,points,name,expected,run)=>{
   if(group!=='all'&&group!==task)return;
-  last=undefined;const result={id:task+'-'+(results.length+1),group:task,points,name,expected,file:task==='validation'?'src/schemas.js / src/errors.js':'src/service.js'};
+  last=undefined;const result={id:task+'-'+(results.length+1),group:task,points,name,expected,file:task==='validation'?'src/schemas/product-schema.js / src/middlewares/error-handler.js':'src/routes/route.js / src/services/service.js / src/repositories/repository.js'};
   try{await run();result.passed=true;}catch(e){result.passed=false;result.message=e.message;}
   Object.assign(result,last);results.push(result);onResult?.(result);
  };

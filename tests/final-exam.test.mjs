@@ -5,7 +5,7 @@ import {examConfig} from '../src/content/exam-config.mjs';
 import {theoryQuestions} from '../src/content/theory-questions.mjs';
 import {startTimedExam,timedRemaining,chooseTimedAnswer,submitTimedExam,restoreTimedExam} from '../src/theory-timer.mjs';
 import {createPrismaSimulator} from '../src/engine/prisma-simulator.mjs';
-import {finalSeed,finalProjectFiles} from '../src/content/final-project.mjs';
+import {finalSeed,finalProjectFiles,F} from '../src/content/final-project.mjs';
 import {loadFinalProject} from '../src/engine/final-runtime.mjs';
 import {gradeFinal} from '../src/engine/final-grader.mjs';
 import {setupTheoryExam} from '../src/theory-exam.mjs';
@@ -53,8 +53,21 @@ test('final solution passes all API cases with real Zod and Prisma simulator', {
 test('final starter fails behavior checks and a missing count filter is detected',{skip:!hasZod},async()=>{
  let runtime=await loadFinalProject(finalProjectFiles(false),options);
  try{assert.equal((await gradeFinal(runtime.request,runtime)).passed,0);}finally{runtime.dispose();}
- const files=finalProjectFiles(true);files['src/service.js']=files['src/service.js'].replace('prisma.products.count({where})','prisma.products.count({})');
+ const files=finalProjectFiles(true);files[F.repository]=files[F.repository].replace('prisma.products.count({where})','prisma.products.count({})');
  runtime=await loadFinalProject(files,options);
  try{const result=await gradeFinal(runtime.request,runtime);assert(result.results.some(r=>r.name.includes('matching count')&&!r.passed));}finally{runtime.dispose();}
 });
 test('CI must prepare the real Zod package before running browser-runtime tests',()=>{if(process.env.CI)assert(hasZod,'Run vendor-zod.mjs before npm test');});
+
+test('real request grading detects missing app wiring, skipped validation and incorrect statuses',{skip:!hasZod},async()=>{
+ const variants=[
+  [F.app,s=>s.replace("app.use('/api/final/products', productRouter);",''),'list'],
+  [F.validation,s=>s.replace('return next(parsed.error)','return next()'),'validation'],
+  [F.route,s=>s.replace('res.status(201)','res.status(200)'),'create'],
+  [F.app,s=>s.replace('app.use(errorHandler);',''),'validation']
+ ];
+ for(const [path,mutate,group] of variants){
+  const files=finalProjectFiles(true);files[path]=mutate(files[path]);const runtime=await loadFinalProject(files,options);
+  try{const result=await gradeFinal(runtime.request,{...runtime,group});assert(result.passed<result.total,`Undetected broken wiring: ${path}`);}finally{runtime.dispose();}
+ }
+});

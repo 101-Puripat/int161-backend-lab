@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {finalTasks,finalProjectFiles} from '../src/content/final-project.mjs';
+import {finalTasks,finalProjectFiles,F,finalEditableFiles,restoreFinalWork} from '../src/content/final-project.mjs';
 import {FINAL_GRADER_REVISION} from '../src/engine/final-grader.mjs';
 import {restoreFinalProgress,recordFinalResult,finalProgress} from '../src/final-progress.mjs';
 import {parseFinalImport} from '../src/final-import.mjs';
@@ -21,11 +21,18 @@ test('edited code invalidates scores without deleting earlier diagnostics and re
 test('legacy full final results migrate using their original code version',()=>{
  const state=restoreFinalProgress({version:5,checkedVersion:4,lastAll:summary('all')});const p=finalProgress(state);assert.equal(p.checkedTasks,0);assert.equal(p.staleTasks,6);
 });
-test('final ZIP import restores only the three editable files, including a wrapped project folder',()=>{
+test('final ZIP restores eight editable files and rejects missing or ambiguous paths',()=>{
  const files=finalProjectFiles(true),zip=Object.fromEntries(Object.entries(files).map(([name,content])=>['project/'+name,content]));
- const imported=parseFinalImport(zip);assert.deepEqual(Object.keys(imported),['src/schemas.js','src/service.js','src/errors.js']);assert.equal(imported['src/service.js'],files['src/service.js']);
- delete zip['project/src/errors.js'];assert.throws(()=>parseFinalImport(zip),/errors.js/);
- zip['project/src/errors.js']=files['src/errors.js'];zip['src/service.js']='duplicate';assert.throws(()=>parseFinalImport(zip),/service.js/);
+ zip['project/previous-work/src/service.js']='backup must not be imported';
+ const imported=parseFinalImport(zip);assert.deepEqual(Object.keys(imported.files),finalEditableFiles);assert.equal(imported.files[F.service],files[F.service]);assert.equal(imported.migrated,false);
+ delete zip['project/'+F.errors];assert.throws(()=>parseFinalImport(zip),/error-handler.js/);
+ zip['project/'+F.errors]=files[F.errors];zip[F.service]='duplicate';assert.throws(()=>parseFinalImport(zip),/service.js/);
+});
+test('legacy ZIP preserves raw code and rewrites only moved service imports',()=>{
+ const legacy={'src/schemas.js':'// schemas','src/service.js':"import {prisma} from './db.js';\nimport {AppError} from './errors.js';\n// saved work",'src/errors.js':'// errors'};
+ const restored=parseFinalImport(legacy);assert(restored.migrated);assert.deepEqual(restored.legacyBackup,legacy);assert.match(restored.files[F.service],/configs\/db-config.js/);assert.match(restored.files[F.service],/middlewares\/error-handler.js/);assert.equal(restored.files[F.schema],'// schemas');assert.equal(Object.keys(restored.files).length,8);
+ const partial={...finalProjectFiles(true)};delete partial[F.repository];Object.assign(partial,legacy);assert.throws(()=>parseFinalImport(partial),/repository.js/);
+ assert.equal(restoreFinalWork(restored.files).migrated,false);
 });
 test('reviewing previously wrong questions exits answer-reader mode, while active exams remain protected',()=>{
  const env=createDomHarness();globalThis.document=env.doc;globalThis.localStorage=env.localStorage;let actions;

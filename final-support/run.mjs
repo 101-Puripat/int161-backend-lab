@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {gradeFinal} from './grader.mjs';
 import {makeFinalFixtures,makeFinalErrorProbe} from './final-test-support.mjs';
-import {prisma} from '../src/db.js';
-import {errorHandler} from '../src/errors.js';
+import {prisma} from '../src/configs/db-config.js';
+import {errorHandler} from '../src/middlewares/error-handler.js';
 const base=process.env.API_BASE||'http://127.0.0.1:3001';
 const request=async({method,url,body,headers})=>{const r=await fetch(base+url,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,text:await r.text()};};
 try{

@@ -1,5 +1,5 @@
 import fs from 'node:fs/promises';
-import {finalTasks,finalSeed} from '../src/content/final-project.mjs';
+import {finalTasks,finalSeed,finalEditableFiles,finalFileDescriptions,F} from '../src/content/final-project.mjs';
 const json=value=>JSON.stringify(value,null,2);
 const statusRules={
  list:'200 เมื่อประมวลผลสำเร็จ แม้ไม่มีข้อมูล; 400 VALIDATION_ERROR เมื่อ Query ผิดข้อกำหนด',
@@ -33,8 +33,8 @@ const worksheet=`# ใบงานข้อสอบปฏิบัติกา�
 | สถานการณ์ | พัฒนา REST API จัดการสินค้าและแบรนด์สำหรับร้านอุปกรณ์อิเล็กทรอนิกส์ |
 | จำนวนข้อ | 6 ข้อ คะแนนฝึกรวม 100 คะแนน |
 | หัวข้อที่ประเมิน | Prisma Pagination, Data Filtering, Relations, Input Validation, Exception Handler |
-| สิ่งที่มีให้ | Project Template, Routing, Prisma Schema/Config, Database Seed และตัวตรวจ |
-| ไฟล์ที่ต้องพัฒนา | src/schemas.js, src/service.js, src/errors.js |
+| สิ่งที่มีให้ | Project Template ที่เว้น YOUR CODE HERE, Prisma Schema/Config, Database Seed และตัวตรวจ |
+| ไฟล์ที่ต้องพัฒนา | 8 ไฟล์ตามตารางโครงสร้าง Project ในส่วนที่ 3 |
 | เวลาปฏิบัติ | ประกาศล่าสุดยังไม่ระบุ ชุดนี้จึงไม่กำหนดเวลาแทนอาจารย์ |
 
 ### คำชี้แจง
@@ -45,7 +45,7 @@ const worksheet=`# ใบงานข้อสอบปฏิบัติกา�
 4. ตรวจ Input ก่อนดำเนินการกับข้อมูล และส่ง Error ไปยัง Exception Handler กลาง
 5. Endpoint ที่สำเร็จต้องตอบ Status และ JSON ตามที่กำหนด ทุกกรณีไม่ต้องมี timestamp
 6. การเพิ่ม แก้ไข และลบต้องเปลี่ยนข้อมูลจริง Input ที่ไม่ผ่าน Validation ต้องไม่ทำให้ข้อมูลเดิมเปลี่ยน
-7. ไม่แก้ Router, ชื่อ Model, Seed, กติกา Response หรือตัวตรวจเพื่อให้ได้คะแนน
+7. เติม Route, Middleware, Service, Repository และ DTO ตามโจทย์ โดยไม่เปลี่ยนชื่อ Model, Seed, สัญญา API หรือตัวตรวจเพื่อให้ได้คะแนน
 
 ## 2. โครงสร้างฐานข้อมูล (Database Schema)
 
@@ -85,22 +85,31 @@ ${finalSeed.products.map(p=>`| ${p.id} | ${p.sku} | ${p.name} | ${p.brandId} | $
 
 ID ของสินค้าที่เพิ่มใหม่ให้ฐานข้อมูลสร้าง ไม่กำหนดว่าต้องต่อจากเลขใด และไม่จำเป็นต้องเรียงติดกันหลังการลบหรือทดสอบซ้ำ
 
-## 3. Project Template และไฟล์งาน
+## 3. โครงสร้าง Project และไฟล์ที่ต้องพัฒนา (Project Structure)
 
-| ไฟล์ | สิ่งที่มีให้ / สิ่งที่ต้องทำ |
+Template มีโครงให้เติมและแก้ไขตามบทบาทของแต่ละไฟล์ คล้ายรูปแบบมิดเทอม โดยใช้ Prisma แทน Repository ที่เขียน SQL และเพิ่ม Zod Validation ตามหัวข้อไฟนอล
+
+| ไฟล์ | สถานะและหน้าที่ |
 | --- | --- |
-| package.json | มี Express, MySQL2/Adapter, Prisma และ Zod |
-| src/app.js | มี Router, Validation Middleware และการเรียก Service ให้แล้ว |
-| src/db.js | เตรียม Prisma Client และ Driver Adapter ให้แล้ว |
-| prisma/schema.prisma | มี Model, Relation และ Unique Constraint ให้แล้ว |
-| prisma.config.ts | ตั้งค่าฐานข้อมูลไว้แล้ว |
-| src/schemas.js | ให้พัฒนา paramsSchema, querySchema, createSchema, updateSchema |
-| src/service.js | ให้พัฒนา listProducts, getProduct, createProduct, updateProduct, deleteProduct |
-| src/errors.js | ให้พัฒนา AppError และ errorHandler(err, req, res, next) |
+${finalEditableFiles.map(path=>`| ${path} | ให้พัฒนา: ${finalFileDescriptions[path]} |`).join('\n')}
+| src/configs/db-config.js | เตรียม Prisma Client และ Driver Adapter ให้แล้ว |
+| prisma/schema.prisma / prisma.config.ts | กำหนด Model, Relation และ Config ให้แล้ว |
+| data/seed.json / scripts/seed.mjs | ข้อมูลเริ่มต้นและคำสั่ง Seed ให้แล้ว |
+| package.json / compose.yaml | Dependencies, Scripts และ MySQL สำหรับรันบนเครื่อง |
 
-Base path ของ API: /api/final
+Base path ของ API: /api/final/products
 
-GET /api/final/brands เป็น Endpoint ตัวอย่างที่ให้มา ใช้ตรวจการเชื่อมต่อ ไม่คิดคะแนน แก้ 3 ไฟล์ที่ระบุโดยคงชื่อ export เดิม Router จะส่งผลที่ผ่าน Schema ไปให้ Service
+### 3.1 งานเตรียมระบบก่อนทำข้อ 1 (Application Setup)
+
+1. ประกอบ Express Application ใน src/app.js ให้รับ JSON ได้
+2. ติดตั้ง productRouter ที่ Path /api/final/products แล้วติดตั้ง errorHandler หลัง Router
+3. เติม Router ตาม Method และ Path ที่กำหนด โดยตรวจ Input ก่อนเรียก Service และตอบ HTTP Status/Envelope ตามข้อกำหนด
+4. เติม Service, Repository, Mapper และ Middleware โดยคงชื่อฟังก์ชัน Export ให้ตรง Template
+5. รับ Error จาก Route/Service ไปจัดการที่ errorHandler กลาง การรัน Server ได้อย่างเดียวยังไม่ถือว่าพัฒนาข้อสอบสำเร็จ
+
+GET /api/final/brands เป็น Endpoint ตรวจการเชื่อมต่อที่ทำไว้ให้ ไม่คิดคะแนน ไม่ต้องสร้าง Endpoint ระบุตัวตนหรือ JWT เพิ่มในชุดปฏิบัตินี้
+
+ชุดฝึกใช้โฟลเดอร์ routes / services / repositories / mappers / middlewares แบบที่ฝึกในมิดเทอม โดยชื่อโฟลเดอร์และ Path ในชุดนี้เป็นข้อกำหนดจำลอง ไม่ได้ยืนยันว่าไฟนอลจริงจะใช้ชื่อเดียวกัน
 
 Template ชุดฝึกใช้ Prisma 7 + adapter-mariadb เชื่อม MySQL และ MySQL2 สำหรับ Seed ในวันสอบจริงให้ใช้ Version, Adapter และโครงสร้าง Import ตาม Template ที่อาจารย์แจก
 
@@ -207,7 +216,7 @@ Pagination: เรียง id ASC; skip=(page−1)×limit; take=limit; total �
 
 ## 7. การรันและตรวจงาน (Testing)
 
-ในเว็บ: เปิด “เขียนโค้ดและตรวจเทส” เลือกข้อจากเมนูซ้าย กด “รันโค้ด” แล้ว “ตรวจข้อนี้” หรือ “ตรวจทั้งชุด” เปิดอ่านใบโจทย์ฉบับนี้ระหว่างทำได้ด้วยปุ่ม “อ่านโจทย์และข้อกำหนด” โดยไม่ต้องดาวน์โหลด
+ในเว็บ: อ่านส่วนที่ 3.1 เพื่อเชื่อม Application ก่อน แล้วเปิด “เขียนโค้ดและตรวจเทส” เลือกข้อจากเมนูซ้าย กด “รันโค้ด” แล้ว “ตรวจข้อนี้” หรือ “ตรวจทั้งชุด” เปิดอ่านใบโจทย์ฉบับนี้ระหว่างทำได้ด้วยปุ่ม “อ่านโจทย์และข้อกำหนด” โดยไม่ต้องดาวน์โหลด
 
 ตัวตรวจมี 31 เคส รวม 100 คะแนนฝึก ตรวจทั้ง HTTP Status, JSON, Pagination, Relation, การเปลี่ยนข้อมูล และ Exception Handler โดยตรงสำหรับ Error บางประเภท แต่ละรอบตรวจในเว็บคืน Seed เริ่มต้นให้ ข้อ PUT/DELETE มีข้อมูลทดสอบเตรียมแยกจาก POST จึงตรวจรายข้อได้
 
@@ -227,6 +236,7 @@ npm test
 
 ## 8. รายการตรวจสอบก่อนส่งงาน (Submission Checklist)
 
+- [ ] app.js เชื่อม Router ถูก Base path และติดตั้ง errorHandler หลัง Router
 - [ ] ชื่อไฟล์และ Export ตรง Template และรันได้โดยไม่มี Syntax/Import Error
 - [ ] Status และ Response Envelope ตรงข้อกำหนดทุก Endpoint
 - [ ] Input ผ่าน Validation ก่อนใช้ และรับค่า 0 ได้ถูกต้อง

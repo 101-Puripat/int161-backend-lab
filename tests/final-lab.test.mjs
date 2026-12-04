@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {setupFinalLab} from '../src/final-lab.mjs';
-import {finalTasks,finalProjectFiles} from '../src/content/final-project.mjs';
+import {finalTasks,finalProjectFiles,F,finalEditableFiles} from '../src/content/final-project.mjs';
 import {gradeFinal,FINAL_GRADER_REVISION} from '../src/engine/final-grader.mjs';
 import {loadFinalProject} from '../src/engine/final-runtime.mjs';
 import {createDomHarness} from './helpers/dom.mjs';
@@ -20,7 +20,7 @@ test('in-practice worksheet opens without downloading or losing code and closes 
   $('#final-read-requirements').onclick();assert($('#final-requirements-dialog').open);assert.equal($('#final-code-panel').hidden,false);
   assert.match($('#final-requirements-content').innerHTML,/final-modal-sheet-update/);assert.equal(env.requests.length,1);assert.equal(env.messages.length,0);
   $('#final-requirements-close').onclick();assert.equal($('#final-requirements-dialog').open,false);assert.equal($('#final-code').value,'// keep this exact work');assert.equal(env.storage.get('int161-final-lab-v1'),stored);assert.equal(env.doc.activeElement,$('#final-read-requirements'));
-  env.api.open('doc');env.api.open('code');assert.equal($('#final-file').value,'src/service.js');assert.equal($('#final-code').value,'// keep this exact work');
+  env.api.open('doc');env.api.open('code');assert.equal($('#final-file').value,F.route);assert.equal($('#final-code').value,'// keep this exact work');
  }finally{env.close();}
 });
 test('downloads are separated from reading and each file action explicitly says download',()=>{
@@ -39,11 +39,11 @@ test('final worksheet opens before coding, has concrete requests and task-specif
   assert.equal($('#final-doc-panel').hidden,false);assert.equal($('#final-code-panel').hidden,true);
   $('#final-start').onclick();assert.equal($('#final-code-panel').hidden,false);
   const nav=$('#final-task-nav');assert.equal(nav.querySelectorAll('[data-final-task]').length,6);
-  nav.querySelector('[data-final-task="create"]').onclick();assert.equal($('#final-file').value,'src/service.js');
+  nav.querySelector('[data-final-task="create"]').onclick();assert.equal($('#final-file').value,F.route);
   let q=$('#final-question');assert.match(q.innerHTML,/POST/);assert.match(q.innerHTML,/MY-001/);
   q.querySelector('#final-hint').onclick();q=$('#final-question');assert.match(q.querySelector('#final-hints').innerHTML,/strictObject/);
   q.querySelector('#final-task-answer').onclick();assert.equal($('#final-answer').hidden,false);assert.equal($('#final-answer-task').value,'create');assert.match($('#final-answer-explanation').textContent,/createSchema/);
-  $('#final-answer-back').onclick();assert.equal($('#final-code-panel').hidden,false);
+  assert.equal($('#final-answer-file').querySelectorAll('option').length,finalTasks.find(t=>t.id==='create').files.length);$('#final-answer-scope').value='all';$('#final-answer-scope').onchange();assert.equal($('#final-answer-file').querySelectorAll('option').length,8);$('#final-answer-back').onclick();assert.equal($('#final-code-panel').hidden,false);
  }finally{env.close();}
 });
 test('final lab runs, grades only the selected task, grades all, and marks changed code stale',async()=>{
@@ -55,7 +55,7 @@ test('final lab runs, grades only the selected task, grades all, and marks chang
   await $('#final-check').onclick();assert.equal(env.messages.at(-1).group,'all');assert.equal(env.api.progress().total,31);
   await $('#final-check-current').onclick();assert.equal(env.api.progress().checkedTasks,6);assert.equal(env.api.progress().total,31);
   $('#final-code').value='// saved student work';$('#final-code').oninput();assert.equal(env.api.progress().checkedTasks,0);assert.equal(env.api.progress().staleTasks,6);assert.match($('#final-results').innerHTML,/โค้ดเปลี่ยน/);
-  const state=JSON.parse(env.storage.get('int161-final-lab-v1'));assert.equal(state.files['src/service.js'],'// saved student work');
+  const state=JSON.parse(env.storage.get('int161-final-lab-v1'));assert.equal(state.files[F.route],'// saved student work');
   $('#final-api-url').value='/api/final/products';$('#final-api-method').value='GET';await $('#final-api-send').onclick();assert.equal(env.messages.at(-1).action,'request');assert.match($('#final-api-response').textContent,/HTTP 200/);
  }finally{env.close();}
 });
@@ -64,7 +64,7 @@ test('blocked code storage is visible and a pending run can be stopped without l
 });
 test('existing three-file work survives the final lab redesign and legacy scores are not reused',()=>{
  const initial={'int161-final-lab-v1':JSON.stringify({files:{'src/service.js':'// existing work'},current:'src/service.js',results:{passed:22,total:22}})};
- const env=harness(initial);try{assert.equal(env.host.querySelector('#final-code').value,'// existing work');assert.equal(env.api.progress(),null);assert.match(env.host.querySelector('#final-results').innerHTML,/ยังไม่ได้ตรวจ/);}finally{env.close();}
+ const env=harness(initial);try{assert.equal(env.host.querySelector('#final-code').value,'// existing work');assert.equal(env.api.progress(),null);assert.match(env.host.querySelector('#final-results').innerHTML,/ยังไม่ได้ตรวจ/);const saved=JSON.parse(env.storage.get('int161-final-lab-v1'));assert.equal(saved.legacyBackup['src/service.js'],'// existing work');assert.equal(saved.files[F.service],'// existing work');assert.equal(Object.keys(saved.files).length,8);assert(env.host.querySelector('#final-migration-note'));}finally{env.close();}
 });
 test('final task score weights add to 100 and worksheet includes every endpoint example',()=>{
  assert.equal(finalTasks.reduce((n,t)=>n+t.points,0),100);
@@ -76,7 +76,7 @@ const hasZod=fs.existsSync(new URL('../assets/vendor/zod/index.js',import.meta.u
 let sequence=0;
 const options={makeUrl:source=>'data:text/javascript;base64,'+Buffer.from(source+'\n// task-test '+sequence++).toString('base64')};
 test('PUT and DELETE checks pass independently when POST remains unimplemented',{skip:!hasZod},async()=>{
- const files=finalProjectFiles(true);files['src/service.js']=files['src/service.js'].replace('export async function createProduct(data){await ensureBrand(data.brandId);return dto(await prisma.products.create({data,select}));}',"export async function createProduct(){throw new AppError(501,'TODO','Not implemented');}");
+ const files=finalProjectFiles(true);files[F.service]=files[F.service].replace(/export async function createProduct\(data\) \{[\s\S]*?\n\}/,"export async function createProduct(){throw new AppError(501,'TODO','Not implemented');}");
  const runtime=await loadFinalProject(files,options);
  try{for(const group of ['update','delete']){runtime.simulator.reset();const result=await gradeFinal(runtime.request,{...runtime,group});assert(result.results.every(r=>r.group===group));assert.equal(result.passed,result.total,JSON.stringify(result));assert.equal(runtime.simulator.snapshot().products.length,8);}const result=await gradeFinal(runtime.request,{...runtime,group:'create'});assert.equal(result.passed,0);}finally{runtime.dispose();}
 });

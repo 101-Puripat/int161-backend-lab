@@ -10,6 +10,6 @@ export async function loadFinalProject(files,options={}){
   '@prisma/client':`export class PrismaClient { constructor(){return globalThis.__int161Runtime.prisma;} }`,
   '@prisma/adapter-mariadb':`export class PrismaMariaDb {constructor(config){this.config=config;}}`
  }});
- const {errorHandler}=await runtime.importFile('src/errors.js');
+ const {errorHandler}=await runtime.importFile('src/middlewares/error-handler.js');
  return {...runtime,simulator,fixtures:makeFinalFixtures(simulator.prisma),probeError:makeFinalErrorProbe(errorHandler)};
 }
