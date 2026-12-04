@@ -21,7 +21,7 @@
   --blue-pale: #eaf2ff;
   --line: #d6dfea;
   --nav-width: 248px;
-  --mono: ui-monospace, Consolas, monospace;
+  --mono: ui-monospace, Consolas, 'Liberation Mono', 'Courier New', 'IBM Plex Sans Thai', Tahoma, monospace;
   --code-bg:#eef3f9;
   --code-ink:#172b45;
   --code-muted:#50647d;
@@ -34,6 +34,7 @@
 * {box-sizing:border-box}
 body {margin:0}
 button,input,select,textarea {font:inherit}
+code,kbd,samp {font-family:var(--mono)}
 textarea {color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px}
 input::placeholder,textarea::placeholder {color:var(--quiet);opacity:1}
 button {cursor:pointer;border:0;color:inherit;background:none}
@@ -334,4 +335,4 @@ select,input,.request-grid textarea {border:1px solid var(--line);border-radius:
 @media(max-width:600px){.answer-key-filters label{width:100%}.answer-key-search{min-width:0!important}.answer-key-card h3{font-size:18px}}
 
 /* Code foreground and background must always change together, including readonly fields. */
-pre code{color:inherit;background:transparent}.request-grid textarea,#final-api-body{font:13px/1.8 var(--mono);background:var(--code-bg);color:var(--code-ink);caret-color:var(--code-ink)}.final-editor{caret-color:var(--code-ink)}.text-editor textarea::selection,.final-editor::selection,pre::selection,pre *::selection{background:var(--code-selection);color:var(--code-selection-ink)}.text-editor textarea:read-only,.final-editor:read-only{color:var(--code-ink);-webkit-text-fill-color:var(--code-ink);opacity:1}
+pre code{font:inherit;color:inherit;background:transparent}.request-grid textarea,#final-api-body{font:13px/1.8 var(--mono);background:var(--code-bg);color:var(--code-ink);caret-color:var(--code-ink)}.final-editor{caret-color:var(--code-ink)}.text-editor textarea::selection,.final-editor::selection,pre::selection,pre *::selection{background:var(--code-selection);color:var(--code-selection-ink)}.text-editor textarea:read-only,.final-editor:read-only{color:var(--code-ink);-webkit-text-fill-color:var(--code-ink);opacity:1}
