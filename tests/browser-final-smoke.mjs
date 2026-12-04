@@ -1,3 +1,4 @@
+import {serveVideo} from '../scripts/serve-video.mjs';
 // Run against the built site in CI, with a real browser and real download events.
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -11,7 +12,7 @@ import {theoryQuestions} from '../src/content/theory-questions.mjs';
 const root=new URL('../dist/',import.meta.url);
 const types={'.mp4':'video/mp4','.jpg':'image/jpeg','.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.md':'text/plain','.json':'application/json','.svg':'image/svg+xml'};
 const server=http.createServer(async(req,res)=>{
- try{let name=new URL(req.url,'http://localhost').pathname;if(name==='/')name='/index.html';const target=new URL('.'+name,root);if(!target.href.startsWith(root.href))throw Error('Outside build');const body=await fs.readFile(target);res.writeHead(200,{'Content-Type':types[name.slice(name.lastIndexOf('.'))]||'text/plain','Content-Length':body.length});res.end(body);}catch{res.writeHead(404);res.end('Not found');}
+ try{let name=new URL(req.url,'http://localhost').pathname;if(name==='/')name='/index.html';const target=new URL('.'+name,root);if(!target.href.startsWith(root.href))throw Error('Outside build');const body=await fs.readFile(target);if(name.endsWith('.mp4')){serveVideo(req,res,body);return;}res.writeHead(200,{'Content-Type':types[name.slice(name.lastIndexOf('.'))]||'text/plain','Content-Length':body.length});res.end(body);}catch{res.writeHead(404);res.end('Not found');}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base='http://127.0.0.1:'+server.address().port;

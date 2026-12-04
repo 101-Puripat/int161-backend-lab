@@ -1,3 +1,4 @@
+import {serveVideo} from './serve-video.mjs';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -13,6 +14,7 @@ const server=http.createServer(async(req,res)=>{
     if(!target.startsWith(root+path.sep)&&target!==path.join(root,'index.html')){res.writeHead(403);res.end();return;}
     if(name.split('/').some(p=>p.startsWith('.')&&p!=='.env.example')){res.writeHead(403);res.end();return;}
     const bytes=await fs.readFile(target);
+    if(path.extname(target)==='.mp4'){serveVideo(req,res,bytes);return;}
     res.writeHead(200,{'Content-Type':types[path.extname(target)]||'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(bytes);
   }catch{res.writeHead(404,{'Content-Type':'text/plain'});res.end('Not Found');}
 });
