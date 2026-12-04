@@ -115,6 +115,7 @@ export function mountTutorial(host, startPlaying) {
   host.innerHTML = `<section class="tutorial" aria-labelledby="tutorial-title">
     <h3 id="tutorial-title">คลิปสาธิตการใช้เว็บ</h3>
     <p>2 นาที 11 วินาที · เสียงและซับไทย เลือกหัวข้อด้านล่างเพื่อข้ามไปดูได้</p>
+    <p>ใต้คลิปมีคู่มืออธิบายวิธีใช้ทีละขั้น <button type="button" class="text-button" data-read-guide>ข้ามไปอ่านคู่มือ</button></p>
     <video controls playsinline preload="metadata" poster="./assets/tutorial/int161-guide-poster.jpg" aria-label="วิธีใช้ INT161 Backend Lab พร้อมเสียงบรรยายและคำบรรยายไทย">
       <source src="./assets/tutorial/int161-guide-th.mp4" type="video/mp4">
     </video>
@@ -123,6 +124,12 @@ export function mountTutorial(host, startPlaying) {
     <details><summary>อ่านคำบรรยายทั้งหมด</summary><ol></ol></details>
   </section>`;
   const video = host.querySelector('video');
+  host.querySelector('[data-read-guide]').onclick = () => {
+    video.pause();
+    const heading = document.getElementById('written-guide-start');
+    heading.focus({preventScroll: true});
+    heading.scrollIntoView({block: 'start'});
+  };
   const selector = host.querySelector('select');
   const transcript = host.querySelector('ol');
   for (const chapter of chapters) {

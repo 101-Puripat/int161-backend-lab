@@ -70,7 +70,7 @@ try{
  const mobileWork=await page.locator('#final-code').inputValue();await page.locator('#final-read-requirements').click();await visible('#final-requirements-dialog[open]');await page.locator('#final-requirements-close').click();assert.equal(await page.locator('#final-code').inputValue(),mobileWork);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'Mobile page overflows horizontally');
  await page.locator('#theme-toggle').click();assert(['🌙','☀️'].includes(await page.locator('#theme-toggle').innerText()));await page.evaluate(()=>window.scrollTo(0,0));await shot('mobile-code');
- await page.getByRole('button',{name:'ดูวิธีใช้',exact:true}).click();
+ await page.getByRole('button',{name:'วิธีใช้',exact:true}).click();
  const guide=page.locator('#tutorial-player video');
  await guide.waitFor();
  await page.waitForFunction(()=>document.querySelector('#tutorial-player video')?.currentTime > 0);
@@ -78,6 +78,12 @@ try{
  await page.locator('#tutorial-chapter').selectOption({index:15});
  await page.waitForFunction(()=>document.querySelector('#tutorial-player video').currentTime>83);
  assert.equal(await page.locator('#tutorial-player ol li').count(),22);
+ await page.getByRole('button',{name:'ข้ามไปอ่านคู่มือ'}).click();
+ assert(await guide.evaluate(v=>v.paused));
+ assert(await page.locator('#written-guide-start').evaluate(el=>{
+   const bounds=el.getBoundingClientRect(),dialog=el.closest('dialog').getBoundingClientRect();
+   return el===document.activeElement && bounds.top>=dialog.top && bounds.bottom<=dialog.bottom;
+ }));
  await page.locator('#dialog-close').click();
  await page.waitForFunction(()=>document.querySelector('#tutorial-player video').paused);
  console.log('PASS Thai tutorial playback, chapter seeking, transcript and pause on close at mobile viewport');
